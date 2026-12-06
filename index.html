@@ -50,21 +50,42 @@ canvas{display:block}
 #cpbtn{position:fixed;top:calc(88px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);font-size:22px;color:#fff;z-index:6;display:none}
 #gmoney,#gprice{font-size:15px;color:#ddd;text-shadow:0 2px 6px #000}
 #gbtns button{font-size:19px;padding:10px 16px}
+
+:root{--vh:1vh;--gold:#ffc61a;--sf:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+.hud{background:rgba(13,15,19,.82);border-left:6px solid var(--gold);border-radius:10px;padding:3px 12px}
+#goal{background:rgba(13,15,19,.82);left:50%!important;right:auto!important;transform:translateX(-50%);border-left:0;border-bottom:4px solid var(--gold);border-radius:12px;padding:4px 16px;white-space:nowrap}
+.pad{position:fixed!important;align-items:center;justify-content:center;text-align:center;color:#fff;font:900 clamp(15px,calc(var(--vh)*3.3),24px)/1.1 Tahoma,Arial,sans-serif;text-shadow:0 2px 3px rgba(0,0,0,.55);border:3px solid;border-radius:clamp(14px,calc(var(--vh)*3.6),26px);box-shadow:0 4px 0 rgba(0,0,0,.35);padding:0;box-sizing:border-box;touch-action:none;z-index:4}
+.pad.on,.pad:active{filter:brightness(1.35);transform:translateY(3px)}
+#bB{left:calc(var(--sf) + var(--vh)*2.2);bottom:calc(var(--vh)*3.7 + var(--sb));width:calc(var(--vh)*26);height:calc(var(--vh)*26);background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 2px,transparent 2px 9px),linear-gradient(#c93232,#a32323);border-color:#f08a8a}
+#bD{left:calc(var(--sf) + var(--vh)*2.2 + var(--vh)*27.4);bottom:calc(var(--vh)*3.7 + var(--sb));width:calc(var(--vh)*22);height:calc(var(--vh)*18);background:linear-gradient(#3aa0d8,#1a6aa0);border-color:#9bd6f0}
+#bD.on{background:linear-gradient(#ffd23a,#e0a000);color:#222;border-color:#fff2b0}
+#bH{left:calc(var(--sf) + var(--vh)*2.2 + var(--vh)*27.4 + var(--vh)*23.4);bottom:calc(var(--vh)*3.7 + var(--sb));width:calc(var(--vh)*10.5);height:calc(var(--vh)*10.5);border-radius:50%;background:rgba(20,22,28,.7);border-color:var(--gold);font-size:clamp(14px,calc(var(--vh)*3.6),22px)}
+#bL,#bR{width:calc(var(--vh)*15);height:calc(var(--vh)*15);bottom:calc(var(--vh)*3.7 + var(--sb));background:rgba(20,22,28,.62);border-color:rgba(255,198,26,.9);font-size:clamp(22px,calc(var(--vh)*6),40px)}
+#bL{left:calc(50% - var(--vh)*15.6)}#bR{left:calc(50% + var(--vh)*.6)}
+#bG{right:calc(var(--sr) + var(--vh)*2.2);bottom:calc(var(--vh)*3.7 + var(--sb));width:calc(var(--vh)*20);height:calc(var(--vh)*34);background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 3px,transparent 3px 10px),linear-gradient(#2f9e44,#1f7a33);border-color:#9be7a8}
+#bHB{right:calc(var(--sr) + var(--vh)*2.2 + var(--vh)*22);bottom:calc(var(--vh)*3.7 + var(--sb));width:calc(var(--vh)*18);height:calc(var(--vh)*18);background:linear-gradient(#444a56,#262a32);border-color:#ff7a1a;font-size:clamp(11px,calc(var(--vh)*2.6),16px)}
+#cpbtn{right:calc(var(--sr) + 14px);top:calc(88px + env(safe-area-inset-top,0px));bottom:auto;width:46px;height:46px;border-radius:50%;background:rgba(20,22,28,.7);border-color:var(--gold);font-size:22px}
+#cpk{position:fixed;left:50%;bottom:0;width:max(100vw,235.7vh);aspect-ratio:1584/672;transform:translate(-50%,27%);pointer-events:none;z-index:2;display:none}
+#cpk img,#cpk canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#gcard{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));top:50%;transform:translateY(-50%);text-align:right;direction:rtl;background:rgba(13,15,19,.84);border:2px solid rgba(255,198,26,.35);border-right:7px solid var(--gold);border-radius:16px;padding:12px 18px;min-width:210px;pointer-events:none}
+#gt{margin:0 0 6px;font-size:16px;color:var(--gold);text-shadow:none}
+#gname{font-size:22px;font-weight:900;margin:0 0 6px;text-shadow:none}#gcap,#gprice,#gmoney{font-size:15px;color:#ddd;margin:2px 0}
+#gbtns button{background:rgba(16,19,24,.78);color:#fff;border:3px solid var(--gold);border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#gok{background:var(--gold)!important;color:#101216!important}
 </style></head><body>
 <div id="mm-wrap"></div><canvas id="mm" width="300" height="300"></canvas>
 <div class="hud" id="money">0 ج</div><div class="hud" id="pax"></div><div class="hud" id="spd"></div>
 <div class="hud" id="goal"></div><div id="toast"></div>
 <div class="bar" id="bt"></div><div class="bar" id="bb"></div><div id="sub"></div><div id="skip">تخطي ⏭</div>
-<div class="btn" id="bL" style="left:calc(14px + env(safe-area-inset-left,0px))">◀</div>
-<div class="btn" id="bR" style="left:calc(100px + env(safe-area-inset-left,0px))">▶</div>
-<div class="btn pedal" id="bB"><span>فرامل</span></div>
-<div class="btn pedal gas" id="bG"><span>بنزين</span></div>
-<div id="start"><h1>الموقف</h1><div style="margin-top:8px;color:#ddd">ميكروباص · مدينة السلام · القاهرة</div><div id="road"><div id="rfill"></div><div id="rbus">🚐</div></div><div id="lbl"><span>🚏 موقف السلام</span><span>موقف عدلي منصور 🚏</span></div><div id="rpct">0%</div><div id="ld" style="margin-top:6px"></div><button id="go" style="display:none">يلا بينا على الموقف ياسطى 🚐</button><div style="margin-top:14px;font-size:11px;color:#888">نسخة 10</div></div>
+<div class="btn pad" id="bL">◀</div><div class="btn pad" id="bR">▶</div>
+<div class="btn pad" id="bB"><span>فرامل</span></div><div class="btn pad" id="bD"><span>دريفت</span></div><div class="btn pad" id="bH">📣</div>
+<div class="btn pad" id="bG"><span>بنزين</span></div><div class="btn pad" id="bHB"><span>هاند بريك</span></div>
+<div id="start"><h1>الموقف</h1><div style="margin-top:8px;color:#ddd">ميكروباص · مدينة السلام · القاهرة</div><div id="road"><div id="rfill"></div><div id="rbus">🚐</div></div><div id="lbl"><span>🚏 موقف السلام</span><span>موقف عدلي منصور 🚏</span></div><div id="rpct">0%</div><div id="ld" style="margin-top:6px"></div><button id="go" style="display:none">يلا بينا على الموقف ياسطى 🚐</button><div style="margin-top:14px;font-size:11px;color:#888">نسخة 11</div></div>
 <div id="err"></div>
 <div id="bigmap"><canvas id="bm"></canvas><div id="bmt">اضغط على محطة عشان تروحلها</div><button id="bmx">✕</button><div id="bmz"><button id="bmp">＋</button><button id="bmm">－</button></div></div>
 <div id="rot">📱↻<br>لف الموبايل بالعرض عشان تلعب</div>
-<div id="garage"><div id="gt">الجراج</div><div id="gname"></div><div id="gcap"></div><div id="gprice"></div><div id="gmoney"></div><div id="gbtns"><button id="gL">◀</button><button id="gbuy">اشتري</button><button id="gsel">اختار</button><button id="gok">اخرج 🚐</button><button id="gR">▶</button></div></div>
-<div id="fade"></div><div id="flash"></div><div id="vig"></div><canvas id="cp"></canvas><button id="cpbtn">🎥</button>
+<div id="garage"><div id="gcard"><div id="gt">🔧 الجراج</div><div id="gname"></div><div id="gcap"></div><div id="gprice"></div><div id="gmoney"></div></div><div id="gbtns"><button id="gL">◀</button><button id="gbuy">اشتري</button><button id="gsel">اختار</button><button id="gok">اخرج 🚐</button><button id="gR">▶</button></div></div>
+<div id="fade"></div><div id="flash"></div><div id="vig"></div><div id="cpk"><img id="cpi" alt="" draggable="false"><canvas id="cpg" width="1584" height="672"></canvas><canvas id="cpw" style="display:none;will-change:transform"></canvas></div><button id="cpbtn" class="btn pad">🎥</button>
 <script>
 (function(){var w=window;
 w.__err=function(m){var e=document.getElementById('err');if(e){e.style.display='block';e.textContent=m}};
