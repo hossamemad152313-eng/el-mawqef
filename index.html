@@ -72,6 +72,26 @@ canvas{display:block}
 #gname{font-size:22px;font-weight:900;margin:0 0 6px;text-shadow:none}#gcap,#gprice,#gmoney{font-size:15px;color:#ddd;margin:2px 0}
 #gbtns button{background:rgba(16,19,24,.78);color:#fff;border:3px solid var(--gold);border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
 #gok{background:var(--gold)!important;color:#101216!important}
+
+.pad::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0) 46%);pointer-events:none}
+.pad{overflow:hidden}
+#gearbtn{right:calc(var(--sr) + 14px);top:calc(142px + env(safe-area-inset-top,0px));bottom:auto;width:46px;height:46px;border-radius:50%;background:rgba(20,22,28,.72);border-color:var(--gold);font-size:22px}
+.nohide{display:none!important}
+body.editing .pad{outline:3px dashed #fff;outline-offset:3px}
+body.editing .pad.sel{outline-color:#3be26b}
+#dragzone{position:fixed;inset:0;z-index:3;display:none;touch-action:none}
+#set{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center}
+#setbox{width:min(580px,92vw);max-height:90vh;overflow:auto;background:linear-gradient(#1b1e25,#0f1115);border:2px solid var(--gold);border-radius:20px;padding:16px 18px;direction:rtl;text-align:right;box-shadow:0 0 30px rgba(255,198,26,.25)}
+#setbox h3{margin:0 0 10px;color:var(--gold);font-size:22px}
+.srow{margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.srow label{min-width:130px;font-weight:bold}
+.seg{display:flex;gap:6px}
+.seg button,.sbtn{background:linear-gradient(#2a2e38,#0d0f13);color:#fff;border:2px solid #555;border-radius:14px;padding:8px 14px;font:bold 15px Tahoma}
+.seg button.on,.sbtn.on{border-color:var(--gold);box-shadow:0 0 12px rgba(255,198,26,.5);color:var(--gold)}
+#edbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:61;display:none;gap:8px;align-items:center;background:rgba(13,15,19,.92);border:2px solid var(--gold);border-radius:16px;padding:8px 12px;font-size:14px;white-space:nowrap}
+#edbar button{width:42px;height:42px;border-radius:12px;border:2px solid var(--gold);background:#111;color:#fff;font-size:20px;font-weight:bold}
+#gbtns button{background:linear-gradient(#323744,#0c0e12 70%);color:#fff;border:2px solid rgba(255,198,26,.85);border-radius:18px;padding:12px 20px;font:900 20px Tahoma;box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.55),0 6px 14px rgba(0,0,0,.55),0 0 14px rgba(255,198,26,.25);text-shadow:0 0 8px rgba(255,198,26,.45)}
+#gbtns button:active{transform:translateY(2px);filter:brightness(1.3)}
+#gok{background:linear-gradient(#3a3f4d,#0a0b0e 70%)!important;color:#ffd55a!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.6),0 6px 14px rgba(0,0,0,.55),0 0 22px rgba(255,198,26,.55)!important}
 </style></head><body>
 <div id="mm-wrap"></div><canvas id="mm" width="300" height="300"></canvas>
 <div class="hud" id="money">0 ج</div><div class="hud" id="pax"></div><div class="hud" id="spd"></div>
@@ -79,12 +99,20 @@ canvas{display:block}
 <div class="bar" id="bt"></div><div class="bar" id="bb"></div><div id="sub"></div><div id="skip">تخطي ⏭</div>
 <div class="btn pad" id="bL">◀</div><div class="btn pad" id="bR">▶</div>
 <div class="btn pad" id="bB"><span>فرامل</span></div><div class="btn pad" id="bD"><span>دريفت</span></div><div class="btn pad" id="bH">📣</div>
-<div class="btn pad" id="bG"><span>بنزين</span></div><div class="btn pad" id="bHB"><span>هاند بريك</span></div>
-<div id="start"><h1>الموقف</h1><div style="margin-top:8px;color:#ddd">ميكروباص · مدينة السلام · القاهرة</div><div id="road"><div id="rfill"></div><div id="rbus">🚐</div></div><div id="lbl"><span>🚏 موقف السلام</span><span>موقف عدلي منصور 🚏</span></div><div id="rpct">0%</div><div id="ld" style="margin-top:6px"></div><button id="go" style="display:none">يلا بينا على الموقف ياسطى 🚐</button><div style="margin-top:14px;font-size:11px;color:#888">نسخة 11</div></div>
+<div class="btn pad" id="bG"><span>بنزين</span></div><button id="gearbtn" class="btn pad">⚙️</button><div class="btn pad" id="bHB"><span>هاند بريك</span></div>
+<div id="start"><h1>الموقف</h1><div style="margin-top:8px;color:#ddd">ميكروباص · مدينة السلام · القاهرة</div><div id="road"><div id="rfill"></div><div id="rbus">🚐</div></div><div id="lbl"><span>🚏 موقف السلام</span><span>موقف عدلي منصور 🚏</span></div><div id="rpct">0%</div><div id="ld" style="margin-top:6px"></div><button id="go" style="display:none">يلا بينا على الموقف ياسطى 🚐</button><div style="margin-top:14px;font-size:11px;color:#888">نسخة 12</div></div>
 <div id="err"></div>
 <div id="bigmap"><canvas id="bm"></canvas><div id="bmt">اضغط على محطة عشان تروحلها</div><button id="bmx">✕</button><div id="bmz"><button id="bmp">＋</button><button id="bmm">－</button></div></div>
 <div id="rot">📱↻<br>لف الموبايل بالعرض عشان تلعب</div>
 <div id="garage"><div id="gcard"><div id="gt">🔧 الجراج</div><div id="gname"></div><div id="gcap"></div><div id="gprice"></div><div id="gmoney"></div></div><div id="gbtns"><button id="gL">◀</button><button id="gbuy">اشتري</button><button id="gsel">اختار</button><button id="gok">اخرج 🚐</button><button id="gR">▶</button></div></div>
+<div id="dragzone"></div>
+<div id="set"><div id="setbox"><h3>⚙️ الإعدادات</h3>
+<div class="srow"><label>طريقة التوجيه</label><div class="seg" id="sMode"><button data-m="btn">أزرار</button><button data-m="tilt">إمالة</button><button data-m="drag">سحب</button></div></div>
+<div class="srow" id="rTilt"><label>حساسية الإمالة</label><input type="range" id="sSens" min="0.4" max="2.2" step="0.1"><button class="sbtn" id="sCal">اضبط المركز</button><button class="sbtn" id="sInv">عكس الاتجاه</button></div>
+<div class="srow"><label>حجم كل الأزرار</label><input type="range" id="sScale" min="0.7" max="1.5" step="0.05"></div>
+<div class="srow"><button class="sbtn" id="sEdit">تعديل أماكن وأحجام الأزرار</button><button class="sbtn" id="sReset">رجوع للوضع الأصلي</button></div>
+<div class="srow"><button class="sbtn" id="sClose">تم ✔</button></div></div></div>
+<div id="edbar">اسحب الزرار لتحريكه · اختاره واضغط ＋ أو －<button id="edP">＋</button><button id="edM">－</button><button id="edOk">تم</button></div>
 <div id="fade"></div><div id="flash"></div><div id="vig"></div><div id="cpk"><img id="cpi" alt="" draggable="false"><canvas id="cpg" width="1584" height="672"></canvas><canvas id="cpw" style="display:none;will-change:transform"></canvas></div><button id="cpbtn" class="btn pad">🎥</button>
 <script>
 (function(){var w=window;
