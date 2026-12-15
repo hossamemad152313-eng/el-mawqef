@@ -92,6 +92,7 @@
         }
         if (want === 'Idle') {
           if (sit) want = 'Sitting Idle';
+          else if (wave > 1.5 && d.clips['Wave']) want = 'Wave';
           else if (wave > 0.5) want = 'Pointing';
           else if (a2 >= 0.05) {
             want = a2 < 0.8 ? 'Walk' : 'Run';
