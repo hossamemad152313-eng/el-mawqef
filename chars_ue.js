@@ -54,7 +54,7 @@
     const g = new T.Group(), o = T.SkeletonUtils.clone(d.scene), mats = [];
     o.scale.setScalar(d.k);
     o.position.y = d.yoff || 0;
-    o.rotation.y = PI;
+    o.rotation.y = 0;
     g.add(o);
     o.traverse(n => {
       if (n.isSkinnedMesh) {
