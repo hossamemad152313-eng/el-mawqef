@@ -18,9 +18,9 @@
     scene.traverse(n => {
       if (!n.isSkinnedMesh) return;
       const conv = m => new T.MeshLambertMaterial({
-        map: m.map || null, vertexColors: !!m.vertexColors, skinning: true,
+        map: m.map || null, vertexColors: false, skinning: true,
         color: m.color ? m.color.clone() : new T.Color(0.92, 0.92, 0.92), emissive: new T.Color(0.05, 0.05, 0.06),
-        side: m.side, alphaTest: m.transparent ? 0.5 : (m.alphaTest || 0)
+        side: m.side, alphaTest: 0
       });
       n.material = Array.isArray(n.material) ? n.material.map(conv) : conv(n.material);
       n.frustumCulled = false;
