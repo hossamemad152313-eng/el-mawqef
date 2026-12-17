@@ -293,11 +293,11 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
-  const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];
+  const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?24:15,plw=3.6,pyaw=Math.atan2(s.tx,s.tz),plam=new THREE.MeshLambertMaterial({color:0xc9c4ba});const slab=new THREE.Mesh(new THREE.BoxGeometry(plw,.12,plen),plam);slab.position.set(s.x-rx*.5,SWH+.06,s.z-rz*.5);slab.rotation.y=pyaw;slab.receiveShadow=true;S.add(slab);const kk=new THREE.Mesh(new THREE.BoxGeometry(plw+.5,.2,plen+.5),new THREE.MeshLambertMaterial({color:0xb3aea4}));kk.position.set(s.x-rx*.5,SWH-.07,s.z-rz*.5);kk.rotation.y=pyaw;S.add(kk);s.slab=[s.x-rx*.5,s.z-rz*.5,pyaw,plen,plw];{const sp=plen/2-1.0,sgn=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:signTex(s.n),side:THREE.DoubleSide}));const sx=s.x-rx*1.4+s.tx*sp,sz=s.z-rz*1.4+s.tz*sp;sgn.position.set(sx,SWH+2.5,sz);sgn.rotation.y=Math.atan2(-rx,-rz);S.add(sgn);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.45,8),new THREE.MeshLambertMaterial({color:0x8a8a8a}));pole.position.set(sx,SWH+1.22,sz);S.add(pole)}
   offs.forEach(o0=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
    const bx=s.x+s.tx*o,bz=s.z+s.tz*o;if(bs){const b=bs.scene.clone(true);b.position.set(bx,0,bz);b.rotation.y=Math.atan2(rx,rz);b.scale.setScalar(1.2);S.add(b)}
-   if(NMC.length)for(let k=0;k<3;k++){const p=mkPerson(),x=bx-rx*rnd(.3,1.0)+s.tx*rnd(-1.4,1.4),z=bz-rz*rnd(.3,1.0)+s.tz*rnd(-1.4,1.4);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
+   if(NMC.length)for(let k=0;k<3;k++){const p=mkPerson(),x=bx-rx*rnd(.5,1.4)+s.tx*rnd(-1.5,1.5),z=bz-rz*rnd(.5,1.4)+s.tz*rnd(-1.5,1.5);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(0,0,pt?1:(on?2:0),0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
@@ -471,9 +471,9 @@ function placeProps(){const o0=D.s[0],byD=(a,b)=>Math.hypot(a[0]-o0[0],a[1]-o0[1
   for(let k=0;k<5;k++){const x=p[0]+tx*(13.4+k*1.7)+ix*(.5+.38*k),z=p[1]+tz*(13.4+k*1.7)+iz*(.5+.38*k);if(!inBld(x,z,.5))cn.push([x,z,0,1])}});
  inst(G('models2/p_jersey'),jr);inst(G('models2/p_cone'),cn);
  const tl=[];ADJ.forEach((a,n)=>{if(a.length<3)return;let bw=0;a.forEach(([ei])=>{bw=Math.max(bw,D.e[ei][2])});if(bw<11)return;const p=D.n[n],f=freeSpot(p[0],p[1],bw/2+3,45,1,.3);if(f&&!nearStop(f[0],f[1],8))tl.push([f[0],f[1],Math.atan2(p[0]-f[0],p[1]-f[1]),1.15])});inst(G('models2/p_tlight'),tl.sort(byD).slice(0,40));
- const farFromStops=(x,z)=>{for(const s of STOPS)if(Math.hypot(s.x-x,s.z-z)<10)return false;return true};
- inst(G('models2/p_kiosk'),STOPS.map(s=>{const f=freeSpot(s.x+s.tx*26,s.z+s.tz*26,0,34,1,.8);return f&&farFromStops(f[0],f[1])?[f[0],f[1],Math.atan2(s.px-f[0],s.pz-f[1]),1]:null}).filter(Boolean));
- inst(G('models2/p_pharm'),[0,2].map(i=>{const s=STOPS[i],f=freeSpot(s.x-s.tx*28,s.z-s.tz*28,0,38,1,3.5);return f&&farFromStops(f[0],f[1])?[f[0],f[1],Math.atan2(s.px-f[0],s.pz-f[1]),1]:null}).filter(Boolean))}
+ const farFromStops=(x,z)=>{for(const s of STOPS)if(Math.hypot(s.x-x,s.z-z)<17)return false;return true};
+ inst(G('models2/p_kiosk'),STOPS.map(s=>{const f=freeSpot(s.x+s.tx*30,s.z+s.tz*30,0,40,1,.8);return f&&farFromStops(f[0],f[1])?[f[0],f[1],Math.atan2(s.px-f[0],s.pz-f[1]),1]:null}).filter(Boolean));
+ inst(G('models2/p_pharm'),[0,2].map(i=>{const s=STOPS[i],f=freeSpot(s.x-s.tx*32,s.z-s.tz*32,0,44,1,3.5);return f&&farFromStops(f[0],f[1])?[f[0],f[1],Math.atan2(s.px-f[0],s.pz-f[1]),1]:null}).filter(Boolean))}
 /* ===== الحلقة الرئيسية ===== */
 function setup(){buildCity();BUS=new THREE.Group();S.add(BUS);for(const k in V3)buildTplM3(k);for(const k in N2L)buildTplN2(k);
  if(!TPL.micro)throw new Error('موديل الميكروباص مش موجود');
@@ -483,7 +483,7 @@ function setup(){buildCity();BUS=new THREE.Group();S.add(BUS);for(const k in V3)
 function hud(){if(st.mode!=='drive'&&st.mode!=='board')return;const fx=Math.sin(st.h),fz=Math.cos(st.h),s=STOPS[st.t];rT-=.016;if(rT<=0){rT=4;newRoute()}while(PATH.length>1&&Math.hypot(PATH[0][0]-st.x,PATH[0][1]-st.z)<30)PATH.shift();
  const w=PATH.find(p=>Math.hypot(p[0]-st.x,p[1]-st.z)>40)||[s.px,s.pz],vx=w[0]-st.x,vz=w[1]-st.z,ang=Math.atan2(-vx*fz+vz*fx,vx*fx+vz*fz),dist=Math.hypot(s.px-st.x,s.pz-st.z);
  $('goal').innerHTML='<span id="arrow" style="transform:rotate('+(ang*180/PI)+'deg)">⬆</span> '+s.n+' · '+(dist>1000?(dist/1000).toFixed(1)+' كم':Math.round(dist)+' م');
- $('money').textContent=st.money+' ج';$('pax').textContent='الركاب: '+st.pax+'/'+st.cap;$('spd').textContent=Math.round(Math.abs(st.v)*3.6)+' كم/س';STOPS.forEach((q,i)=>q.beam.visible=i===st.t);if(++mf%3===0)drawMap()}
+ $('money').textContent=st.money+' ج';$('pax').textContent='الركاب: '+st.pax+'/'+st.cap;$('spd').textContent=Math.round(Math.abs(st.v)*3.6)+' كم/س';STOPS.forEach((q,i)=>q.beam.visible=i===st.t&&Math.hypot(st.x-q.px,st.z-q.pz)>70);if(++mf%3===0)drawMap()}
 /* ===== دريفت: دخان وعلامات كاوتش ===== */
 const SMK=[],SMT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(235,235,235,.9)');gr.addColorStop(1,'rgba(235,235,235,0)');q.fillStyle=gr;q.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 function smoke(x,y,z,col,vy){let s=SMK.find(q=>!q.visible);if(!s){if(SMK.length>=46)return;s=new THREE.Sprite(new THREE.SpriteMaterial({map:SMT,transparent:true,depthWrite:false,opacity:.5,color:0xdddddd}));SMK.push(s);S.add(s)}s.visible=true;s.position.set(x,y,z);s.material.color.set(col||0xdddddd);s.userData={t:0,vx:rnd(-.6,.6),vz:rnd(-.6,.6),vy:vy||.8};s.scale.setScalar(.8)}
