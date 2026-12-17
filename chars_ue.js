@@ -17,13 +17,12 @@
     d.scene = scene;
     scene.traverse(n => {
       if (!n.isSkinnedMesh) return;
-      const m = n.material;
-      const lm = new T.MeshLambertMaterial({
+      const conv = m => new T.MeshLambertMaterial({
         map: m.map || null, vertexColors: !!m.vertexColors, skinning: true,
-        color: new T.Color(0.92, 0.92, 0.92), emissive: new T.Color(0.05, 0.05, 0.06),
+        color: m.color ? m.color.clone() : new T.Color(0.92, 0.92, 0.92), emissive: new T.Color(0.05, 0.05, 0.06),
         side: m.side, alphaTest: m.transparent ? 0.5 : (m.alphaTest || 0)
       });
-      n.material = lm;
+      n.material = Array.isArray(n.material) ? n.material.map(conv) : conv(n.material);
       n.frustumCulled = false;
     });
     const PN = d.pel || 'pelvis', pel = scene.getObjectByName(PN);
@@ -59,12 +58,12 @@
     o.traverse(n => {
       if (n.isSkinnedMesh) {
         n.castShadow = n.receiveShadow = false;
-        n.material = n.material.clone();
-        mats.push(n.material);
+        if (Array.isArray(n.material)) { n.material = n.material.map(m => m.clone()); n.material.forEach(m => mats.push(m)); }
+        else { n.material = n.material.clone(); mats.push(n.material); }
       }
     });
     const PAL = d.pal || [[.92,.92,.92],[.84,.9,1],[1,.9,.82],[.88,1,.9],[.95,.85,.95]], TN = PAL[Math.floor(Math.random() * PAL.length)];
-    mats.forEach(m => m.color.setRGB(TN[0], TN[1], TN[2]));
+    mats.forEach(m => m.color.multiply(new T.Color(TN[0], TN[1], TN[2])));
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
       const a = mx.clipAction(d.clips[k]);
