@@ -298,7 +298,7 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
    const bx=s.x+s.tx*o,bz=s.z+s.tz*o;if(bs){const b=bs.scene.clone(true);b.position.set(bx,0,bz);b.rotation.y=Math.atan2(rx,rz);b.scale.setScalar(1.2);S.add(b)}
    if(NMC.length)for(let k=0;k<3;k++){const p=mkPerson(),x=bx-rx*rnd(.3,1.0)+s.tx*rnd(-1.4,1.4),z=bz-rz*rnd(.3,1.0)+s.tz*rnd(-1.4,1.4);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,45,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,22,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(0,0,pt?1:(on?2:0),0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){const T=BINST.t,idx=st.seated.length;if(!T.slots||!T.slots[idx]){p.visible=false;u.walk=0;st.seated.push(p);return}
@@ -444,7 +444,7 @@ const FACN=['n1','n2','n5','n6','n7','n8'];
 function buildCity(){maskBuild();
  const gm=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshLambertMaterial({map:sandTex(),color:0xffffff}));gm.rotation.x=-PI/2;gm.position.set(1500,0,-500);gm.receiveShadow=true;S.add(gm);
  const M=(map,c)=>new THREE.MeshLambertMaterial({map,color:c||0xffffff});
- mk(ribbon(e=>e[2]>=11?e[2]+8.5:0,.012,6),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
+ mk(ribbon(e=>e[2]>=11?e[2]+11.5:0,.012,5),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
  const stW=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.AlwaysStencilFunc;t.stencilZPass=THREE.ReplaceStencilOp;m.renderOrder=1},stT=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.NotEqualStencilFunc;t.stencilFail=t.stencilZFail=t.stencilZPass=THREE.KeepStencilOp;m.renderOrder=2};
  stT(mk(ribbon(e=>e[2]<11?e[2]+3.5:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
  stT(mk(ribbon(e=>e[2]>=11?e[2]+3.5:0,SWH,3),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
