@@ -105,7 +105,7 @@ const V3={
  vaz:{f:'vaz_2101',y:-PI/2,len:4.1,cap:4,nm:'لادا ٢١٠١',price:800,cp:'car',w:3},
  damas:{f:'damas',y:-PI/2,len:3.6,cap:6,nm:'شيفروليه داماس',price:1800,cp:'car',w:3},
  isuzu:{f:'isuzu_bus',y:PI/2,len:10.5,cap:30,nm:'أتوبيس إيسوزو',price:9000,cp:'bus',w:1},
- maz:{f:'maz_500',y:-PI/2,len:6.7,cap:2,nm:'ماز ٥٠٠',price:5000,cp:'bus',w:1,nogar:1}};
+ maz:{f:'minicab',y:-PI/2,len:5.2,cap:2,nm:'ماز ٥٠٠',price:5000,cp:'car',w:1,nogar:1}};
 const N2L={tempra:4.4,soul:4,vesta:4.4,fiat147:3.7,fiat148:3.7,car06:3.95,granfury:6.3,truck01:5.3,furgao:5.3,pickup:5.3,bus2:11,tuk1:3.3,tuk2:3.1,tuk3:3.1,ambuE:4.6,policeE:5,garbage:8,foodtruck:6.4,fire:7.7,tow:6.6,mixer:9.3,tanker:9.2,scania:8.8,'1950pickup':5.3,'1950roadster':4.4,'1960conv':4.8,'1990off':4.3,offroad4:4.6,rob3:4.3,tro1:4.1,hiace:5.25};
 const N2NAME={tuk1:'توك توك',bus2:'أتوبيس مدينة'};
 const TPL={},LAMC=new Map();
