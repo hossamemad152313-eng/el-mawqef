@@ -64,13 +64,31 @@
       o.traverse(n => { if (n.isSkinnedMesh && n.skeleton) n.skeleton.bones.forEach(b => { b.getWorldPosition(v); bb.expandByPoint(v); }); });
       return bb;
     };
-    let bbB = boneBox(), hb = bbB.max.y - bbB.min.y;
-    if (hb > 0.02 && Math.abs(hb - d.h) > 0.05) {
-      o.scale.multiplyScalar(d.h / hb);
+    /* الطول من العضم نفسه مش من بوكس الهندسة: مسافة عظمة الراس عن اقل عظمة في القدم.
+       ده مستقل عن وحدة الموديل وعن اسكال الهيكل، فبيظبط أي موديل Mixamo أيا كانت وحدته. */
+    const gb = (ns) => { for (const n of ns) { const b = o.getObjectByName(n); if (b) return b } return null };
+    const headB = gb(['Head', 'head']);
+    const feetB = ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'].map(n => o.getObjectByName(n)).filter(Boolean);
+    const wy = (b) => { const v = new T.Vector3(); b.getWorldPosition(v); return v.y };
+    if (headB && feetB.length) {
       o.updateMatrixWorld(true);
-      bbB = boneBox();
+      const footY = Math.min.apply(null, feetB.map(wy));
+      const span = wy(headB) - footY;
+      if (span > 1e-5) {
+        const sc = (d.h * 0.88) / span;
+        if (Math.abs(sc - 1) > 0.02) { o.scale.multiplyScalar(sc); o.updateMatrixWorld(true); }
+        const footY2 = Math.min.apply(null, feetB.map(wy));
+        d.yoff = -footY2; o.position.y = d.yoff;
+      }
+    } else {
+      let bbB = boneBox(), hb = bbB.max.y - bbB.min.y;
+      if (hb > 0.002 && Math.abs(hb - d.h) > 0.05) {
+        o.scale.multiplyScalar(d.h / hb);
+        o.updateMatrixWorld(true);
+        bbB = boneBox();
+      }
+      if (isFinite(bbB.min.y)) { d.yoff = -bbB.min.y; o.position.y = d.yoff; }
     }
-    if (isFinite(bbB.min.y)) { d.yoff = -bbB.min.y; o.position.y = d.yoff; }
     o.traverse(n => {
       if (n.isSkinnedMesh) {
         n.castShadow = n.receiveShadow = false;

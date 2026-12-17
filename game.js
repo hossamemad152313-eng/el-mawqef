@@ -184,10 +184,23 @@ function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.ro
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const UEW=[{f:'w_norm',file:'w_norm',h:1.78,g:'m',ue:1},{f:'w_tall',file:'w_tall',h:1.88,g:'m',ue:1},{f:'w_fat',file:'w_fat',h:1.74,g:'m',ue:1},{f:'w_afr',file:'w_afr',h:1.8,g:'m',ue:1},{f:'w_asian',file:'w_asian',h:1.7,g:'m',ue:1}];
 const PALN=[[1,1,1],[1.12,.8,.82],[.82,.9,1.12],[.88,1.1,.9],[1.1,1,.72],[1,.82,1.1],[.95,.95,.95]];
-const UEO=[{f:'o_man',file:'p3_man',rig:'man',h:1.8,g:'m',pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_biz',file:'p3_biz',rig:'biz',h:1.8,g:'m',pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_teen',file:'p3_teen',rig:'teen',h:1.65,g:'m',kid:1,pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_nurse1',file:'p3_nurse',rig:'nurse',h:1.68,g:'f',pel:'Hips',hand:'RightHand',head:'Head',ue:1,pal:PALN},{f:'o_nurse2',file:'p3_nurse',rig:'nurse',h:1.62,g:'f',pel:'Hips',hand:'RightHand',head:'Head',ue:1,pal:PALN}];
+const UEO=[{f:'o_man',file:'p3_man',rig:'man',h:1.8,g:'m',pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_biz',file:'p3_biz',rig:'biz',h:1.8,g:'m',pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_teen',file:'p3_teen',rig:'teen',h:1.65,g:'m',kid:1,pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_nurse1',file:'p3_nurse',rig:'nurse',h:1.75,g:'f',pel:'Hips',hand:'RightHand',head:'Head',ue:1,pal:PALN},{f:'o_nurse2',file:'p3_nurse',rig:'nurse',h:1.62,g:'f',pel:'Hips',hand:'RightHand',head:'Head',ue:1,pal:PALN}];
+const MXU=[
+ {file:'mx_soldier',url:'https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/Soldier.glb',h:1.75,g:'m'},
+ {file:'mx_michelle',url:'https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/Michelle.glb',h:1.75,g:'f'},
+ {file:'mx_xbot',url:'https://cdn.jsdelivr.net/gh/mrdoob/three.js@dev/examples/models/gltf/Xbot.glb',h:1.75,g:'m'}];
 const NMC=[];
 async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
- try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}}
+ try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}
+ try{const JM=await fetch('models3/characters/anims_o_man.json').then(r=>r.json());
+  const MXP={'mixamorig:Hips':'Hips','mixamorig:Spine':'Spine','mixamorig:Spine1':'Spine01','mixamorig:Spine2':'Spine02','mixamorig:Neck':'neck'};
+  for(const f of MXU){
+   const gl=await new Promise(res=>{try{GLd.load(f.url,g=>res(g),undefined,()=>res(null))}catch(e){res(null)}});
+   if(!gl||!gl.scene)continue;
+   gl.scene.traverse(o=>{if(o.name&&o.name.indexOf('mixamorig:')===0)o.name=MXP[o.name]||o.name.slice(10)});
+   const d={f:f.file,file:f.file,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'RightHand',head:'Head',head2:'Head'};
+   UE.setup(d,gl,JM);for(let i=0;i<4;i++)NMC.push(d);
+  }}catch(e){FAILS.push('mx:'+e.message)}}
 function mkPerson(){const d=NMC[(Math.random()*NMC.length)|0],cw=UE.make(d);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
 
 /* ===== اللعبة ===== */
