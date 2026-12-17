@@ -104,6 +104,21 @@
       a.play(); a.setEffectiveWeight(0);
       A[k] = a; W[k] = 0;
     }
+    /* القدم على الأرض بعد ما الـidle يشتغل فعلاً: مسار الحوض في كليبات Mixamo
+       بيحمل إزاحة رأسية خاصة بيه، فقياس القدم في وضع البايند بيطلع غلط وبيخلّي
+       الشخصية عايمة أو غرقانة. بنشغّل الـidle بوزن كامل، بنخطّي فريمين، وبعدين
+       بنقيس أقل عظمة قدم ونظبّط yoff عليها. نفس المسار لكل الموديلات. */
+    try {
+      for (const k in A) { A[k].setEffectiveWeight(k === 'Idle' ? 1 : 0); W[k] = (k === 'Idle') ? 1 : 0; }
+      mx.update(0.06); mx.update(0.06);
+      g.updateMatrixWorld(true);
+      const fbP = ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'].map(n => o.getObjectByName(n)).filter(Boolean);
+      if (fbP.length) {
+        const vP = new T.Vector3(); let minP = Infinity;
+        fbP.forEach(b => { b.getWorldPosition(vP); if (vP.y < minP) minP = vP.y; });
+        if (isFinite(minP)) { d.yoff = (d.yoff || 0) - minP; o.position.y = d.yoff; }
+      }
+    } catch (e) {}
     const handB = o.getObjectByName(d.hand || 'hand_r');
     const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
     const cw = {
