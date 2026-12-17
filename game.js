@@ -193,11 +193,11 @@ const NMC=[];
 async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}
  try{const JM=await fetch('models3/characters/anims_o_man.json').then(r=>r.json());
-  const MXP={'mixamorig:Hips':'Hips','mixamorig:Spine':'Spine','mixamorig:Spine1':'Spine01','mixamorig:Spine2':'Spine02','mixamorig:Neck':'neck'};
+  const MXP={'Hips':'Hips','Spine':'Spine','Spine1':'Spine01','Spine2':'Spine02','Neck':'neck','Head':'Head'};
   for(const f of MXU){
    const gl=await new Promise(res=>{try{GLd.load(f.url,g=>res(g),undefined,()=>res(null))}catch(e){res(null)}});
    if(!gl||!gl.scene)continue;
-   gl.scene.traverse(o=>{if(o.name&&o.name.indexOf('mixamorig:')===0)o.name=MXP[o.name]||o.name.slice(10)});
+   gl.scene.traverse(o=>{if(o.name&&o.name.indexOf('mixamorig')===0){const k=o.name.replace(/^mixamorig:?/,'');o.name=MXP[k]||k}});
    const d={f:f.file,file:f.file,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'RightHand',head:'Head',head2:'Head'};
    UE.setup(d,gl,JM);for(let i=0;i<4;i++)NMC.push(d);
   }}catch(e){FAILS.push('mx:'+e.message)}}
