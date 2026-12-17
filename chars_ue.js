@@ -55,17 +55,22 @@
     o.position.y = 0;
     o.rotation.y = 0;
     g.add(o);
-    /* تطبيع الطول: بعض الموديلات مقياسها الداخلي مختلف، فنقيس الطول الفعلي بعد التكبير
-       ونصحّحه لـ d.h بالضبط، ونحط أرضية الموديل على y=0 (الرجل على الأرض مش تحتها) */
+    /* تطبيع الطول من الهيكل العضمي: الاسكين بيمدّ الرأس بالعضم، وبعض الموديلات
+       هندستها مقياسها غير مقياس عضمها (p3_*) فتطلع عملاق لو قسناها بالبوكس.
+       نقيس مسافة العضم بعد التكبير، نظبّطها على d.h، ونحط أقل عضم على y=0 */
     o.updateMatrixWorld(true);
-    let bb2 = new T.Box3().setFromObject(o), hh = bb2.max.y - bb2.min.y;
-    if (hh > 0.02 && Math.abs(hh - d.h) > 0.05) {
-      o.scale.multiplyScalar(d.h / hh);
+    const boneBox = () => {
+      const bb = new T.Box3(), v = new T.Vector3();
+      o.traverse(n => { if (n.isSkinnedMesh && n.skeleton) n.skeleton.bones.forEach(b => { b.getWorldPosition(v); bb.expandByPoint(v); }); });
+      return bb;
+    };
+    let bbB = boneBox(), hb = bbB.max.y - bbB.min.y;
+    if (hb > 0.02 && Math.abs(hb - d.h) > 0.05) {
+      o.scale.multiplyScalar(d.h / hb);
       o.updateMatrixWorld(true);
-      bb2 = new T.Box3().setFromObject(o);
+      bbB = boneBox();
     }
-    d.yoff = -bb2.min.y;
-    o.position.y = d.yoff;
+    if (isFinite(bbB.min.y)) { d.yoff = -bbB.min.y; o.position.y = d.yoff; }
     o.traverse(n => {
       if (n.isSkinnedMesh) {
         n.castShadow = n.receiveShadow = false;
