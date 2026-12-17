@@ -52,9 +52,20 @@
   function make(d) {
     const g = new T.Group(), o = T.SkeletonUtils.clone(d.scene), mats = [];
     o.scale.setScalar(d.k);
-    o.position.y = d.yoff || 0;
+    o.position.y = 0;
     o.rotation.y = 0;
     g.add(o);
+    /* تطبيع الطول: بعض الموديلات مقياسها الداخلي مختلف، فنقيس الطول الفعلي بعد التكبير
+       ونصحّحه لـ d.h بالضبط، ونحط أرضية الموديل على y=0 (الرجل على الأرض مش تحتها) */
+    o.updateMatrixWorld(true);
+    let bb2 = new T.Box3().setFromObject(o), hh = bb2.max.y - bb2.min.y;
+    if (hh > 0.02 && Math.abs(hh - d.h) > 0.05) {
+      o.scale.multiplyScalar(d.h / hh);
+      o.updateMatrixWorld(true);
+      bb2 = new T.Box3().setFromObject(o);
+    }
+    d.yoff = -bb2.min.y;
+    o.position.y = d.yoff;
     o.traverse(n => {
       if (n.isSkinnedMesh) {
         n.castShadow = n.receiveShadow = false;
