@@ -65,7 +65,7 @@
       return bb;
     };
     let bbB = boneBox(), hb = bbB.max.y - bbB.min.y;
-    if (hb > 0.02 && Math.abs(hb - d.h) > 0.05) {
+    if (hb > 0.002 && Math.abs(hb - d.h) > 0.05) {
       o.scale.multiplyScalar(d.h / hb);
       o.updateMatrixWorld(true);
       bbB = boneBox();
