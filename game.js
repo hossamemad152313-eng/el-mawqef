@@ -198,7 +198,7 @@ async function setupChars(){try{const jr=await fetch('models3/characters/anims_u
    const gl=await new Promise(res=>{try{GLd.load(f.url,g=>res(g),undefined,()=>res(null))}catch(e){res(null)}});
    if(!gl||!gl.scene)continue;
    gl.scene.traverse(o=>{if(o.name&&o.name.indexOf('mixamorig')===0){const k=o.name.replace(/^mixamorig:?/,'');o.name=MXP[k]||k}});
-   gl.scene.traverse(o=>{if(o.isMesh&&o.material){const m=o.material;if(m.map){m.map.colorSpace=THREE.SRGBColorSpace;m.map.needsUpdate=true;}m.needsUpdate=true;}});
+   gl.scene.traverse(o=>{if(o.isMesh&&o.material){const m=o.material;if(m.map&&m.map.image&&m.map.image.width){const im=m.map.image;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.flipY=m.map.flipY;tx.wrapS=m.map.wrapS;tx.wrapT=m.map.wrapT;tx.needsUpdate=true;m.map=tx;}catch(e){}}if(m.isMeshStandardMaterial){m.metalness=0;m.roughness=0.9;}m.needsUpdate=true;}});
    const d={f:f.file,file:f.file,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'RightHand',head:'Head',head2:'Head'};
    UE.setup(d,gl,JM);for(let i=0;i<2;i++)NMC.push(d);
   }}catch(e){FAILS.push('mx:'+e.message)}}
