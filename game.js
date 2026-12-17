@@ -198,6 +198,7 @@ async function setupChars(){try{const jr=await fetch('models3/characters/anims_u
    const gl=await new Promise(res=>{try{GLd.load(f.url,g=>res(g),undefined,()=>res(null))}catch(e){res(null)}});
    if(!gl||!gl.scene)continue;
    gl.scene.traverse(o=>{if(o.name&&o.name.indexOf('mixamorig')===0){const k=o.name.replace(/^mixamorig:?/,'');o.name=MXP[k]||k}});
+   gl.scene.traverse(o=>{if(o.isMesh&&o.material){const m=o.material;if(m.map){m.map.colorSpace=THREE.SRGBColorSpace;m.map.needsUpdate=true;}m.needsUpdate=true;}});
    const d={f:f.file,file:f.file,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'RightHand',head:'Head',head2:'Head'};
    UE.setup(d,gl,JM);for(let i=0;i<2;i++)NMC.push(d);
   }}catch(e){FAILS.push('mx:'+e.message)}}
