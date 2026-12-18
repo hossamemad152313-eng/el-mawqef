@@ -123,6 +123,11 @@
         if (isFinite(minP)) { d.yoff = (d.yoff || 0) - minP; o.position.y = d.yoff; }
       }
     } catch (e) {}
+    /* الأرض من هندسة الموديل نفسها: عضم MPFB بوحدة مختلفة عن الميش، فأي ضبط
+       على عظمة القدم بيغرق الشخصية. نقيس أقل نقطة في الهندسة بعد الـidle. */
+    o.updateMatrixWorld(true);
+    const gb2 = new T.Box3().setFromObject(o);
+    if (isFinite(gb2.min.y)) { o.position.y -= gb2.min.y; d.yoff = o.position.y; }
     const handB = o.getObjectByName(d.hand || 'hand_r');
     const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
     const cw = {
