@@ -184,18 +184,18 @@ function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.travers
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
- {f:'mh00',file:'mawqef-c00-v3',h:1.78,g:'m'},
- {f:'mh01',file:'mawqef-c00-v3',h:1.74,g:'m'},
- {f:'mh02',file:'mawqef-c00-v3',h:1.69,g:'m'},
- {f:'mh03',file:'mawqef-c00-v3',h:1.82,g:'m'},
- {f:'mh04',file:'mawqef-c00-v3',h:1.76,g:'m'},
- {f:'mh05',file:'mawqef-c00-v3',h:1.86,g:'m'},
- {f:'mh06',file:'mawqef-c00-v3',h:1.62,g:'f'},
- {f:'mh07',file:'mawqef-c00-v3',h:1.58,g:'f'},
- {f:'mh08',file:'mawqef-c00-v3',h:1.55,g:'f'},
- {f:'mh09',file:'mawqef-c00-v3',h:1.66,g:'f'},
- {f:'mh10',file:'mawqef-c00-v3',h:1.75,g:'m'},
- {f:'mh11',file:'mawqef-c00-v3',h:1.60,g:'f'}];
+ {f:'mh00',file:'mawqef-c00-v4',h:1.78,g:'m'},
+ {f:'mh01',file:'mawqef-c00-v4',h:1.74,g:'m'},
+ {f:'mh02',file:'mawqef-c00-v4',h:1.69,g:'m'},
+ {f:'mh03',file:'mawqef-c00-v4',h:1.82,g:'m'},
+ {f:'mh04',file:'mawqef-c00-v4',h:1.76,g:'m'},
+ {f:'mh05',file:'mawqef-c00-v4',h:1.86,g:'m'},
+ {f:'mh06',file:'mawqef-c00-v4',h:1.62,g:'f'},
+ {f:'mh07',file:'mawqef-c00-v4',h:1.58,g:'f'},
+ {f:'mh08',file:'mawqef-c00-v4',h:1.55,g:'f'},
+ {f:'mh09',file:'mawqef-c00-v4',h:1.66,g:'f'},
+ {f:'mh10',file:'mawqef-c00-v4',h:1.75,g:'m'},
+ {f:'mh11',file:'mawqef-c00-v4',h:1.60,g:'f'}];
 const PALN=[[1,1,1],[1.12,.8,.82],[.82,.9,1.12],[.88,1.1,.9],[1.1,1,.72],[1,.82,1.1],[.95,.95,.95]];
 const NMC=[];
 async function setupChars(){try{
@@ -316,7 +316,7 @@ function spawnWalkers(n){for(let i=0;i<n&&NMC.length;i++){const p=mkPerson();S.a
 function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;if(w.s<0||w.s>L){w.d=-w.d;w.s=Math.max(0,Math.min(L,w.s))}
  const P=polyAt(w.e,w.s),off=w.sd*(D.e[w.e][2]/2+1.3);w.x=P.x-P.fz*off;w.z=P.z+P.fx*off;const dd=Math.hypot(w.x-st.x,w.z-st.z);
  if(dd>110||onRoad(w.x,w.z,.3)){w.g.visible=false;if(dd>520)walkPick(w);return}
- w.g.visible=true;w.g.position.set(w.x,SWH,w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/1.35*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
+ w.g.visible=true;w.g.position.set(w.x,SWH,w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/(1.04*w.g.scale.y*w.g.children[0].scale.y)*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
