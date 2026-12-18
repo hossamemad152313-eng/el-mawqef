@@ -164,11 +164,23 @@ function stripWheels(sc,wp){sc.updateMatrixWorld(true);const L=wp.la==='x'?0:2,W
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U.length)ng.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(N.length)ng.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.geometry=ng})}
 function buildTplM3(k){const d=V3[k],g=GM['models3/vehicles/'+d.f];if(!g)return;const sc=g.scene;
  sc.traverse(o=>{if(o.isMesh){o.material=toLam(o.material,d.gl);o.castShadow=true;o.frustumCulled=false}});
+ if(k==='micro')carveDoor(sc,DOORB);
  const out=new THREE.Group(),mid=new THREE.Group();mid.add(sc);mid.rotation.y=d.y+PI;out.add(mid);out.updateMatrixWorld(true);
  const b=new THREE.Box3().setFromObject(out),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),kk=d.len/Math.max(s.x,s.z);
  mid.scale.setScalar(kk);mid.position.set(-c.x*kk,-b.min.y*kk+.07,-c.z*kk);mid.updateMatrix();
  const dpos=k==='micro'?new THREE.Vector3(-.21,0,(DOORB.z0+DOORB.z1)/2).applyMatrix4(mid.matrix):new THREE.Vector3(-s.x*kk/2,0,0);
- let fl=.35,slots=null;if(k==='micro'){fl=new THREE.Vector3(0,DOORB.y0,0).applyMatrix4(mid.matrix).y+.05;slots=buildCab(out,dpos.z,fl)}
+ let fl=.35,slots=null;if(k==='micro'){fl=new THREE.Vector3(0,DOORB.y0,0).applyMatrix4(mid.matrix).y+.05;slots=buildCab(out,dpos.z,fl)
+  let dm=null;sc.traverse(o=>{if(o.name==='SLIDEDOOR')dm=o});
+  if(dm){dm.geometry.computeBoundingBox();const bb=dm.geometry.boundingBox,pm=dm.material,col=pm&&pm.color?pm.color.getHex():0xdedede;
+   const bx=(w,h,d,x,y,z,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.castShadow=false;return m};
+   const z0=bb.min.z,z1=bb.max.z,y0=bb.min.y,y1=bb.max.y,xf=bb.max.x,t=0.008,fr=new THREE.MeshLambertMaterial({color:col});
+   sc.add(bx(t,y1-y0+.02,.012,xf+t,(y0+y1)/2,z0-.006,fr));sc.add(bx(t,y1-y0+.02,.012,xf+t,(y0+y1)/2,z1+.006,fr));
+   sc.add(bx(t,.012,z1-z0+.02,xf+t,y1+.008,(z0+z1)/2,fr));sc.add(bx(t,.02,z1-z0+.02,xf+t,y0-.008,(z0+z1)/2,fr));
+   const glass=new THREE.MeshLambertMaterial({color:0x101c24,transparent:true,opacity:.82});
+   dm.add(bx(.006,(y1-y0)*.42,(z1-z0)*.72,bb.min.x-.002,y1-(y1-y0)*.28,(z0+z1)/2,glass));
+   dm.add(bx(.010,.018,.030,bb.min.x-.008,y0+.10,z1-.030,new THREE.MeshLambertMaterial({color:0x24262a})));
+   dm.add(bx(.006,.012,.020,bb.min.x-.006,y0+.155,z1-.035,new THREE.MeshLambertMaterial({color:0x1a1c20})));
+   sc.add(bx(.010,.014,z1-z0+.16,xf+.004,y1+.030,(z0+z1)/2,new THREE.MeshLambertMaterial({color:0x2a2d31})))}}
  TPL[k]={floorY:fl,slots,g:out,l:Math.max(s.x,s.z)*kk,w:Math.min(s.x,s.z)*kk,hh:s.y*kk,d,door:dpos,hasDoor:k==='micro',ws:1,wr:d.len>8?.5:.36,cp:d.cp,slide:(DOORB.z1-DOORB.z0)*kk*1.02,key:k}}
 function buildTplN2(k){const v=VEHN['n_'+k],g=GM['models2/n_'+k];if(!g||!v)return;const o=g.scene;wrapWheels(o);o.traverse(m=>{if(m.isMesh){m.material=toLam(m.material);m.castShadow=true;m.frustumCulled=false}});tireTint(o);
  const root=new THREE.Group(),pv=new THREE.Group();pv.add(o);root.add(pv);const bb=new THREE.Box3().setFromObject(o),ct=bb.getCenter(new THREE.Vector3());o.position.set(-ct.x,-bb.min.y,-ct.z);pv.rotation.y=v.fs>0?0:PI;
@@ -180,12 +192,7 @@ function wrapWheels(sc){sc.updateMatrixWorld(true);const G={},all=[];sc.traverse
  const top=all.filter(o=>{for(let p=o.parent;p&&p!==sc;p=p.parent)if(all.includes(p))return false;return true});
  top.forEach(o=>{const b=o.name.replace(/_\d+$/,'');(G[b]=G[b]||[]).push(o)});
  for(const b in G){const bb=new THREE.Box3();G[b].forEach(o=>bb.expandByObject(o));if(bb.isEmpty())continue;const pv=new THREE.Group();pv.name=b;pv.userData.pv=1;pv.position.copy(bb.getCenter(new THREE.Vector3()));sc.add(pv);pv.updateMatrixWorld(true);G[b].forEach(o=>pv.attach(o))}}
-function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});if(door){g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(door),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
-  const card=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.3,sz.z*.96),Math.max(.3,sz.y*.96)),new THREE.MeshBasicMaterial({color:0x0b0a09,side:THREE.DoubleSide}));
-  card.rotation.y=Math.PI/2;card.position.set(ct.x+.10,ct.y,ct.z);door.parent.add(card)}
- if(!door&&t.door){const card=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.28),new THREE.MeshBasicMaterial({color:0x0b0a09,side:THREE.DoubleSide}));
-  card.rotation.y=Math.PI/2;card.position.set(t.door.x-0.03,0.62,t.door.z);g.add(card)}
- return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
+function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
@@ -339,16 +346,23 @@ function payOff(){let m='';if(st.pax){const g=st.pax*5+10;st.money+=g;m='نزّ�
 function stopHere(){const s=STOPS[st.t],al=s.people.filter(p=>p.visible);if(!al.length){arrive();return}st.msg=payOff();st.mode='board';st.vx=st.vz=0;st.bp=0;st.btm=0;st.cam=null;st.crew=al.slice(0,st.cap);st.crew.forEach((p,i)=>{p.userData.st=0;p.userData.dl=1+i*.5;p.userData.u=0;p.userData.ph=0})}
 function arrive(){const s=STOPS[st.t];const m=payOff();toast(m||'وصلت '+s.n);st.t=(st.t+1)%STOPS.length;st.cool=4;newRoute()}
 function finishBoard(){let m=st.msg||'';const cr=st.crew;st.pax=cr.length;m+=(m?' — ':'')+'ركب '+st.pax+' 🚐';save();toast(m);st.t=(st.t+1)%STOPS.length;st.cool=4;st.mode='drive';st.vx=st.vz=0;newRoute()}
+function boardStep(dt,climbOK,out){const T=BINST.t,sx=T.door.x<0?-1:1;
+ const inn=dW(T.door.x-sx*.55,0,T.door.z);
+ const qnx=out.x-inn.x,qnz=out.z-inn.z,qnl=Math.hypot(qnx,qnz)||1,qtx=-qnz/qnl,qtz=qnx/qnl;
+ st.crew.forEach((p,ci)=>{const u=p.userData;const qx=out.x+qtx*ci*.62,qz=out.z+qtz*ci*.62,front=ci===0||st.crew.slice(0,ci).every(q=>q.userData.st>=3||!q.visible);if(u.st===4)return;if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
+  if(u.st===1){const dx=qx-p.position.x,dz=qz-p.position.z,d=Math.hypot(dx,dz);if(d<.12){if(front&&climbOK){u.st=2;u.u=0;u.yaw=p.rotation.y}else{p.rotation.y=Math.atan2(qnx,qnz);u.cw.set(0,0,0,0)}}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
+  if(u.st===2){u.u=Math.min(1,u.u+dt*4);const face=Math.atan2(inn.x-out.x,inn.z-out.z),df=((face-u.yaw+PI*3)%(PI*2))-PI;p.rotation.y=u.yaw+df*u.u;u.cw.set(0,0,0,0);if(u.u>=1){u.st=3;u.u=0}}
+  if(u.st===3){u.u=Math.min(1,u.u+dt/1.5);const e=u.u,b2=Math.max(0,Math.min(1,(e-.38)/.62)),sm=b2*b2*(3-2*b2);p.position.set(out.x+(inn.x-out.x)*sm,.40*sm,out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}})}
 function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.userData.cw.set(0,0,0,1);const fx=Math.sin(st.h),fz=Math.cos(st.h),T=BINST.t,sx=T.door.x<0?-1:1;
  if(st.bp===0){st.v*=Math.exp(-5*dt);st.x+=fx*st.v*dt;st.z+=fz*st.v*dt;BUS.position.set(st.x,0,st.z);wheelStep(BINST,st.v,0,dt);if(Math.abs(st.v)<.3||st.btm>2.5){st.v=0;st.bp=1;st.btm=0}}
- else if(st.bp===1){doorSet(Math.min(1,st.door+dt/.8));if(st.door>=1||!BINST.door){st.bp=2;st.btm=0}}
- else if(st.bp===2){let done=0;const out=dW(T.door.x+sx*.95,0,T.door.z),inn=dW(T.door.x-sx*.55,0,T.door.z);
-  const qnx=out.x-inn.x,qnz=out.z-inn.z,qnl=Math.hypot(qnx,qnz)||1,qtx=-qnz/qnl,qtz=qnx/qnl;
-  st.crew.forEach((p,ci)=>{const u=p.userData;const qx=out.x+qtx*ci*.62,qz=out.z+qtz*ci*.62,front=ci===0||st.crew.slice(0,ci).every(q=>q.userData.st>=3||!q.visible);if(u.st===4){done++;return}if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
-   if(u.st===1){const dx=qx-p.position.x,dz=qz-p.position.z,d=Math.hypot(dx,dz);if(d<.12){if(front){u.st=2;u.u=0;u.yaw=p.rotation.y}else{p.rotation.y=Math.atan2(qnx,qnz);u.cw.set(0,0,0,0)}}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
-   if(u.st===2){u.u=Math.min(1,u.u+dt*4);const face=Math.atan2(inn.x-out.x,inn.z-out.z),df=((face-u.yaw+PI*3)%(PI*2))-PI;p.rotation.y=u.yaw+df*u.u;u.cw.set(0,0,0,0);if(u.u>=1){u.st=3;u.u=0}}
-   if(u.st===3){u.u=Math.min(1,u.u+dt/1.5);const e=u.u,b2=Math.max(0,Math.min(1,(e-.38)/.62)),sm=b2*b2*(3-2*b2);p.position.set(out.x+(inn.x-out.x)*sm,.40*sm,out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}});
-  if(done>=st.crew.length||st.btm>18){st.bp=3;st.btm=0}}
+ else if(st.bp===1){const o1=dW(T.door.x+sx*.95,0,T.door.z),f=st.crew[0];
+  boardStep(dt,false,o1);
+  if(!f||f.userData.st>=2||Math.hypot(f.position.x-o1.x,f.position.z-o1.z)<.34)doorSet(Math.min(1,st.door+dt/.5));
+  if(st.door>=1||!BINST.door){st.bp=2;st.btm=0}}
+ else if(st.bp===2){const out=dW(T.door.x+sx*.95,0,T.door.z);
+  boardStep(dt,true,out);
+  if(st.crew.every(p=>p.userData.st===4)||st.btm>18){st.bp=3;st.btm=0}}
+
  else{doorSet(Math.max(0,st.door-dt/.8));if(st.door<=0){finishBoard();return}}
  const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z);
  if(st.bp===2&&!st.cam){const dx=-sx*rx*5.2-fx*1.2,dz=-sx*rz*5.2-fz*1.2,dl=Math.hypot(dx,dz);
