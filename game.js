@@ -184,18 +184,18 @@ function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.travers
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
- {f:'mh00',file:'mawqef-assets/characters/c00',h:1.78,g:'m'},
- {f:'mh01',file:'mawqef-assets/characters/c01',h:1.74,g:'m'},
- {f:'mh02',file:'mawqef-assets/characters/c02',h:1.69,g:'m'},
- {f:'mh03',file:'mawqef-assets/characters/c03',h:1.82,g:'m'},
- {f:'mh04',file:'mawqef-assets/characters/c04',h:1.76,g:'m'},
- {f:'mh05',file:'mawqef-assets/characters/c05',h:1.86,g:'m'},
- {f:'mh06',file:'mawqef-assets/characters/c06',h:1.62,g:'f'},
- {f:'mh07',file:'mawqef-assets/characters/c07',h:1.58,g:'f'},
- {f:'mh08',file:'mawqef-assets/characters/c08',h:1.55,g:'f'},
- {f:'mh09',file:'mawqef-assets/characters/c09',h:1.66,g:'f'},
- {f:'mh10',file:'mawqef-assets/characters/c10',h:1.75,g:'m'},
- {f:'mh11',file:'mawqef-assets/characters/c11',h:1.60,g:'f'}];
+ {f:'mh00',file:'mawqef-assets/crowd/c00',h:1.78,g:'m'},
+ {f:'mh01',file:'mawqef-assets/crowd/c01',h:1.74,g:'m'},
+ {f:'mh02',file:'mawqef-assets/crowd/c02',h:1.69,g:'m'},
+ {f:'mh03',file:'mawqef-assets/crowd/c03',h:1.82,g:'m'},
+ {f:'mh04',file:'mawqef-assets/crowd/c04',h:1.76,g:'m'},
+ {f:'mh05',file:'mawqef-assets/crowd/c05',h:1.86,g:'m'},
+ {f:'mh06',file:'mawqef-assets/crowd/c06',h:1.62,g:'f'},
+ {f:'mh07',file:'mawqef-assets/crowd/c07',h:1.58,g:'f'},
+ {f:'mh08',file:'mawqef-assets/crowd/c08',h:1.55,g:'f'},
+ {f:'mh09',file:'mawqef-assets/crowd/c09',h:1.66,g:'f'},
+ {f:'mh10',file:'mawqef-assets/crowd/c10',h:1.75,g:'m'},
+ {f:'mh11',file:'mawqef-assets/crowd/c11',h:1.60,g:'f'}];
 const PALN=[[1,1,1],[1.12,.8,.82],[.82,.9,1.12],[.88,1.1,.9],[1.1,1,.72],[1,.82,1.1],[.95,.95,.95]];
 const NMC=[];
 async function setupChars(){try{const JM=await fetch('models3/characters/anims_o_man.json').then(r=>r.json());
