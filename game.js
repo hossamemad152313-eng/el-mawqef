@@ -326,10 +326,9 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
    if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson(oi*4+k);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,0.18,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
-function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(p.userData.ph||0,0,pt?1:(on?2:0),0)})})}
+function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
-function seatPerson(p,u){const T=BINST.t,idx=st.seated.length;if(!T.slots||!T.slots[idx]){p.visible=false;u.walk=0;st.seated.push(p);return}
- u.cw.set(0,0,0,1);BUS.attach(p);const sl=T.slots[idx],o=p.children[0];p.position.set(sl.x,T.floorY-(o.position.y+.04),sl.z);p.rotation.set(0,0,0);u.walk=0;st.seated.push(p)}
+function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
 function payOff(){let m='';if(st.pax){const g=st.pax*5+10;st.money+=g;m='نزّلت '+st.pax+' ركاب · +'+g+' ج';st.pax=0;save()}dropSeated();return m}
 function stopHere(){const s=STOPS[st.t],al=s.people.filter(p=>p.visible);if(!al.length){arrive();return}st.msg=payOff();st.mode='board';st.vx=st.vz=0;st.bp=0;st.btm=0;st.crew=al.slice(0,st.cap);st.crew.forEach((p,i)=>{p.userData.st=0;p.userData.dl=1+i*.5;p.userData.u=0;p.userData.ph=0})}
@@ -339,9 +338,10 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
  if(st.bp===0){st.v*=Math.exp(-5*dt);st.x+=fx*st.v*dt;st.z+=fz*st.v*dt;BUS.position.set(st.x,0,st.z);wheelStep(BINST,st.v,0,dt);if(Math.abs(st.v)<.3||st.btm>2.5){st.v=0;st.bp=1;st.btm=0}}
  else if(st.bp===1){doorSet(Math.min(1,st.door+dt/.8));if(st.door>=1||!BINST.door){st.bp=2;st.btm=0}}
  else if(st.bp===2){let done=0;const out=dW(T.door.x+sx*.95,0,T.door.z),inn=dW(T.door.x-sx*.55,0,T.door.z);
-  st.crew.forEach(p=>{const u=p.userData;if(u.st===3){done++;return}if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
-   if(u.st===1){const dx=out.x-p.position.x,dz=out.z-p.position.z,d=Math.hypot(dx,dz);if(d<.12){u.st=2;u.u=0}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
-   if(u.st===2){u.u=Math.min(1,u.u+dt*.9);const e=u.u;p.position.set(out.x+(inn.x-out.x)*e,.4*Math.min(1,e*2.5),out.z+(inn.z-out.z)*e);p.rotation.y=Math.atan2(inn.x-out.x,inn.z-out.z);u.ph+=dt*2.2*PI;u.cw.set(u.ph,.55,0,0);if(e>=1){u.st=3;seatPerson(p,u)}}});
+  st.crew.forEach(p=>{const u=p.userData;if(u.st===4){done++;return}if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
+   if(u.st===1){const dx=out.x-p.position.x,dz=out.z-p.position.z,d=Math.hypot(dx,dz);if(d<.12){u.st=2;u.u=0;u.yaw=p.rotation.y}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
+   if(u.st===2){u.u=Math.min(1,u.u+dt*4);const face=Math.atan2(inn.x-out.x,inn.z-out.z),df=((face-u.yaw+PI*3)%(PI*2))-PI;p.rotation.y=u.yaw+df*u.u;u.cw.set(0,0,0,0);if(u.u>=1){u.st=3;u.u=0}}
+   if(u.st===3){u.u=Math.min(1,u.u+dt/1.1);const e=u.u,sm=e*e*(3-2*e);p.position.set(out.x+(inn.x-out.x)*sm,.40*Math.min(1,sm*1.18),out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}});
   if(done>=st.crew.length||st.btm>18){st.bp=3;st.btm=0}}
  else{doorSet(Math.max(0,st.door-dt/.8));if(st.door<=0){finishBoard();return}}
  const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z),cp=new THREE.Vector3(dw.x-sx*rx*5.2-fx*1.2,1.7,dw.z-sx*rz*5.2-fz*1.2);C.position.lerp(cp,1-Math.exp(-4*dt));C.lookAt(dw.x,1,dw.z)}

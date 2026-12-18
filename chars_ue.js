@@ -144,6 +144,10 @@
         this.ph = ph; this.amp = a2; this.sit = sit ? 1 : 0;
         if (this.dead >= 0) return;
         let want = 'Idle', ts = null, fast = 8;
+        if (this.cl !== null && this.cl !== undefined && d.clips['Climb']) {
+          const du = d.clips['Climb'].duration || 1.1;
+          want = 'Climb'; ts = Math.min(du - 0.02, Math.max(0, this.cl) * du); fast = 30;
+        } else if (this.hl && d.clips['Hail']) { want = 'Hail'; ts = null; fast = 10; }
         if (this.pt) {
           const el = (now - this.pt) / 1000, nm = this.pa ? 'Kick' : 'Punch', du = d.clips[nm] ? d.clips[nm].duration : 1;
           if (el * 2.3 >= du) this.pt = 0; else { want = nm; ts = el * 2.3; fast = 30; }
@@ -179,6 +183,8 @@
         const hb = o.getObjectByName(d.head || 'head');
         if (hb) hb.scale.setScalar(on ? 0.001 : 1);
       },
+      hail(on) { this.hl = on ? 1 : 0; },
+      climb(u) { this.cl = (u === null || u === undefined) ? null : u; },
       punch() { this.pt = performance.now(); this.pa ^= 1; },
       hit() { if (this.dead < 0) this.ht = performance.now(); },
       die(t) {
