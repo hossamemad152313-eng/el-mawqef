@@ -705,16 +705,16 @@ function buildCity(){
  Gs.forEach((G,i)=>mk(G,FM[i],false));
  mk(Roof,new THREE.MeshLambertMaterial({color:0x8d8a84}),false);
  const boxG=new THREE.BoxGeometry(1,1,1),plG=new THREE.PlaneGeometry(1,1);
- if(bSlab.length)inst(G('kit_balcony'),bSlab.map(p=>[p[0],p[1],p[2]+PI,Math.max(.7,(p[5]||2.4)/2.4),p[3]-.07]));
+ if(bSlab.length)inst(GM['kit_balcony'],bSlab.map(p=>[p[0],p[1],p[2]+PI,Math.max(.7,(p[5]||2.4)/2.4),p[3]-.07]));
 
- if(bTank.length)inst(G('kit_tank'),bTank.map(p=>[p[0],p[1],p[2],1,p[3]]));
+ if(bTank.length)inst(GM['kit_tank'],bTank.map(p=>[p[0],p[1],p[2],1,p[3]]));
 
- if(bBox.length)inst(G('kit_bulkhead'),bBox.map(p=>[p[0],p[1],p[2],.9,p[3]]));
+ if(bBox.length)inst(GM['kit_bulkhead'],bBox.map(p=>[p[0],p[1],p[2],.9,p[3]]));
 
- if(bAc.length)inst(G('kit_ac'),bAc.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
+ if(bAc.length)inst(GM['kit_ac'],bAc.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
  instGeo(boxG,new THREE.MeshLambertMaterial({map:shutTex(),color:0xffffff}),bShut);
  instGeo(boxG,new THREE.MeshLambertMaterial({color:0x2f6f4f}),bAwn);
- if(bDish.length)inst(G('kit_dish'),bDish.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
+ if(bDish.length)inst(GM['kit_dish'],bDish.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
  if(bClut.length){const km=new THREE.MeshLambertMaterial({color:0xffffff});const im2=instGeo(boxG,km,bClut);
   if(im2){const kc=[0x2f6fb5,0xc94a4a,0xe6e2d8,0x3d4a3a,0x8a6a42,0x22262b];const C2=new THREE.Color();
    bClut.forEach((p,i)=>{C2.setHex(kc[p[8]%6]);im2.setColorAt(i,C2)});if(im2.instanceColor)im2.instanceColor.needsUpdate=true}}
@@ -723,7 +723,7 @@ function buildCity(){
   if(im){const cols=[0xd94f4f,0x3f6fb5,0xe8d15a,0xdfe3e6,0x8a5bb0,0x4f9e6b,0xe08a3c,0x2f3a48];
    const C=new THREE.Color();bCloth.forEach((p,i)=>{C.setHex(cols[(p[8]!==undefined?p[8]:i)%cols.length]);im.setColorAt(i,C)});
    if(im.instanceColor)im.instanceColor.needsUpdate=true}}
- if(bUnf.length)inst(G('kit_unfinished'),bUnf);
+ if(bUnf.length)inst(GM['kit_unfinished'],bUnf);
  window.__signs=signs.length;window.__balc=bSlab.length;
  signs.forEach(sg=>{const p=new THREE.Mesh(plG,new THREE.MeshBasicMaterial({map:shopTex(sg.txt,sg.bg,'#f2e6c8')}));
   p.position.set(sg.x,sg.y,sg.z);p.rotation.y=sg.yaw;p.scale.set(sg.w,sg.h,1);S.add(p)});
