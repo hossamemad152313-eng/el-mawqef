@@ -183,6 +183,8 @@ function wrapWheels(sc){sc.updateMatrixWorld(true);const G={},all=[];sc.traverse
 function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});if(door){g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(door),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
   const card=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.3,sz.z*.96),Math.max(.3,sz.y*.96)),new THREE.MeshBasicMaterial({color:0x0b0a09,side:THREE.DoubleSide}));
   card.rotation.y=Math.PI/2;card.position.set(ct.x+.10,ct.y,ct.z);door.parent.add(card)}
+ if(!door&&t.door){const card=new THREE.Mesh(new THREE.PlaneGeometry(1.05,1.28),new THREE.MeshBasicMaterial({color:0x0b0a09,side:THREE.DoubleSide}));
+  card.rotation.y=Math.PI/2;card.position.set(t.door.x+0.02,0.64,t.door.z);g.add(card)}
  return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
