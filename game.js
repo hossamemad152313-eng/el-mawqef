@@ -84,6 +84,7 @@ const nearStop=(x,z,r)=>STOPS.some(s=>Math.hypot(s.px-x,s.pz-z)<r);
 function sampleSides(minW,step,prob){const out=[];D.e.forEach(e=>{if(e[2]<minW)return;const q=e[3],w=e[2];let acc=Math.random()*step;
  for(let k=0;k+3<q.length;k+=2){const x1=q[k],z1=q[k+1],dx=q[k+2]-x1,dz=q[k+3]-z1,l=Math.hypot(dx,dz);if(l<.1)continue;const tx=dx/l,tz=dz/l;let s=acc;
   for(;s<l;s+=step){if(Math.random()>prob)continue;for(const sd of[-1,1]){const o=sd*(w/2+1.1),x=x1+tx*s-tz*o,z=z1+tz*s+tx*o;if(!inBld(x,z,.8)&&!nearStop(x,z,14)&&!onRoad(x,z,.7)&&!onRoad(x-tz*sd*7,z+tx*sd*7,.5))out.push([x,z,Math.random()*6.28,sd,Math.atan2(tx,tz)])}}acc=s-l}});return out}
+function KM(k){for(const p in GM){if(p.indexOf(k)>=0)return GM[p]}return null}
 function inst(g,list){if(!g||!list.length)return;const root=g.scene;root.updateMatrixWorld(true);const bb0=new THREE.Box3().setFromObject(root),base=-bb0.min.y,cc=bb0.getCenter(new THREE.Vector3()),V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Euler(),I=new THREE.Matrix4(),T=new THREE.Matrix4().makeTranslation(-cc.x,base,-cc.z),M=new THREE.Matrix4();
  root.traverse(m=>{if(!m.isMesh)return;const im=new THREE.InstancedMesh(m.geometry,m.material,list.length),L=T.clone().multiply(m.matrixWorld);
   list.forEach((p,i)=>{E.set(0,p[2],0);Q.setFromEuler(E);const sc=p[3]||1;I.compose(V.set(p[0],p[4]||0,p[1]),Q,new THREE.Vector3(sc,sc,sc));M.multiplyMatrices(I,L);im.setMatrixAt(i,M)});im.frustumCulled=false;S.add(im)})}
@@ -705,16 +706,16 @@ function buildCity(){
  Gs.forEach((G,i)=>mk(G,FM[i],false));
  mk(Roof,new THREE.MeshLambertMaterial({color:0x8d8a84}),false);
  const boxG=new THREE.BoxGeometry(1,1,1),plG=new THREE.PlaneGeometry(1,1);
- if(bSlab.length)inst(GM['kit_balcony'],bSlab.map(p=>[p[0],p[1],p[2]+PI,Math.max(.7,(p[5]||2.4)/2.4),p[3]-.07]));
+ if(bSlab.length)inst(KM('kit_balcony'),bSlab.map(p=>[p[0],p[1],p[2]+PI,Math.max(.7,(p[5]||2.4)/2.4),p[3]-.07]));
 
- if(bTank.length)inst(GM['kit_tank'],bTank.map(p=>[p[0],p[1],p[2],1,p[3]]));
+ if(bTank.length)inst(KM('kit_tank'),bTank.map(p=>[p[0],p[1],p[2],1,p[3]]));
 
- if(bBox.length)inst(GM['kit_bulkhead'],bBox.map(p=>[p[0],p[1],p[2],.9,p[3]]));
+ if(bBox.length)inst(KM('kit_bulkhead'),bBox.map(p=>[p[0],p[1],p[2],.9,p[3]]));
 
- if(bAc.length)inst(GM['kit_ac'],bAc.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
+ if(bAc.length)inst(KM('kit_ac'),bAc.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
  instGeo(boxG,new THREE.MeshLambertMaterial({map:shutTex(),color:0xffffff}),bShut);
  instGeo(boxG,new THREE.MeshLambertMaterial({color:0x2f6f4f}),bAwn);
- if(bDish.length)inst(GM['kit_dish'],bDish.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
+ if(bDish.length)inst(KM('kit_dish'),bDish.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
  if(bClut.length){const km=new THREE.MeshLambertMaterial({color:0xffffff});const im2=instGeo(boxG,km,bClut);
   if(im2){const kc=[0x2f6fb5,0xc94a4a,0xe6e2d8,0x3d4a3a,0x8a6a42,0x22262b];const C2=new THREE.Color();
    bClut.forEach((p,i)=>{C2.setHex(kc[p[8]%6]);im2.setColorAt(i,C2)});if(im2.instanceColor)im2.instanceColor.needsUpdate=true}}
@@ -723,7 +724,7 @@ function buildCity(){
   if(im){const cols=[0xd94f4f,0x3f6fb5,0xe8d15a,0xdfe3e6,0x8a5bb0,0x4f9e6b,0xe08a3c,0x2f3a48];
    const C=new THREE.Color();bCloth.forEach((p,i)=>{C.setHex(cols[(p[8]!==undefined?p[8]:i)%cols.length]);im.setColorAt(i,C)});
    if(im.instanceColor)im.instanceColor.needsUpdate=true}}
- if(bUnf.length)inst(GM['kit_unfinished'],bUnf);
+ if(bUnf.length)inst(KM('kit_unfinished'),bUnf);
  window.__signs=signs.length;window.__balc=bSlab.length;
  signs.forEach(sg=>{const p=new THREE.Mesh(plG,new THREE.MeshBasicMaterial({map:shopTex(sg.txt,sg.bg,'#f2e6c8')}));
   p.position.set(sg.x,sg.y,sg.z);p.rotation.y=sg.yaw;p.scale.set(sg.w,sg.h,1);S.add(p)});
