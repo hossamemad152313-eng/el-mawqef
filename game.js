@@ -190,7 +190,7 @@ const MXU=[
  {file:'n_amy',url:'models2/n_amy.glb',h:1.70,g:'f'},
  {file:'n_michelle',url:'models2/n_michelle.glb',h:1.68,g:'f'}];
 const NMC=[];
-async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
+async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr)}}}catch(e){FAILS.push('ue:'+e.message)}
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}
  try{const JM=await fetch('models3/characters/anims_o_man.json').then(r=>r.json());
   const MXP={'Hips':'Hips','Spine':'Spine','Spine1':'Spine01','Spine2':'Spine02','Neck':'neck','Head':'Head'};
@@ -202,7 +202,18 @@ async function setupChars(){try{const jr=await fetch('models3/characters/anims_u
    const d={f:f.file,file:f.file,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'RightHand',head:'Head',head2:'Head'};
    UE.setup(d,gl,JM);for(let i=0;i<2;i++)NMC.push(d);
   }}catch(e){FAILS.push('mx:'+e.message)}}
-function mkPerson(){const d=NMC[(Math.random()*NMC.length)|0],cw=UE.make(d);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
+const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
+ [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
+const PHGT=[.96,1.0,1.04,.94,1.02,.98,1.05,.97,.99,1.01,.95,1.03];
+let ROSTER=null,RI=0;
+function buildRoster(){ROSTER=[];if(!NMC.length)return;
+ NMC.forEach(d=>{if(!d.pal)d.pal=[[1,1,1]]});
+ for(let i=0;i<16;i++){const d=NMC[i%NMC.length];ROSTER.push({d,t:PTINT[i%PTINT.length],s:PHGT[i%PHGT.length]})}
+ ROSTER.sort(()=>0)}
+function mkPerson(){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
+ const r=ROSTER[RI++%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
+ (cw.mats||[]).forEach(m=>{if(m.color)m.color.multiply(c)});
+ cw.g.scale.setScalar(r.s);cw.g.userData.cw=cw;cw.g.userData.ph=Math.random()*6.283;return cw.g}
 
 /* ===== اللعبة ===== */
 const K={},cars=[],STOPS=[],GARS=[];let BUS,BINST,PATH=[],rT=0,SKY0,FOG0,SH=null,SHF=0,SHDUST=null;
@@ -317,9 +328,9 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
   offs.forEach(o0=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
    const bx=s.x+s.tx*o,bz=s.z+s.tz*o;if(bs){const b=bs.scene.clone(true);b.position.set(bx,0,bz);b.rotation.y=Math.atan2(rx,rz);b.scale.setScalar(1.2);S.add(b)}
-   if(NMC.length)for(let k=0;k<3;k++){const p=mkPerson(),x=bx-rx*rnd(.5,1.4)+s.tx*rnd(-1.5,1.5),z=bz-rz*rnd(.5,1.4)+s.tz*rnd(-1.5,1.5);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
+   if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson();if(!p)break;const x=bx-rx*rnd(.5,1.4)+s.tx*rnd(-1.5,1.5),z=bz-rz*rnd(.5,1.4)+s.tz*rnd(-1.5,1.5);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
-function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(0,0,pt?1:(on?2:0),0)})})}
+function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(p.userData.ph||0,0,pt?1:(on?2:0),0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){const T=BINST.t,idx=st.seated.length;if(!T.slots||!T.slots[idx]){p.visible=false;u.walk=0;st.seated.push(p);return}
  u.cw.set(0,0,0,1);BUS.attach(p);const sl=T.slots[idx],o=p.children[0];p.position.set(sl.x,T.floorY-(o.position.y+.04),sl.z);p.rotation.set(0,0,0);u.walk=0;st.seated.push(p)}
