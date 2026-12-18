@@ -508,7 +508,7 @@ function paintPlasterBase(q,W,H,hex){q.fillStyle=hex;q.fillRect(0,0,W,H);
  for(let i=0;i<70;i++){q.fillStyle='rgba(88,82,72,'+(Math.random()*.15)+')';q.fillRect(Math.random()*W,Math.random()*H,Math.random()*70+10,Math.random()*80+10)}
  for(let i=0;i<26;i++){q.fillStyle='rgba(70,66,58,'+(Math.random()*.28)+')';q.fillRect(Math.random()*W,0,Math.random()*10+3,Math.random()*H)}
  q.fillStyle='rgba(96,88,76,.34)';q.fillRect(0,H-46,W,46);q.fillStyle='rgba(58,52,46,.5)';q.fillRect(0,H-12,W,12)}
-function drawWin(q,x,y,w,h,mode){q.fillStyle='#151a20';q.fillRect(x,y,w,h);
+function drawWin(q,x,y,w,h,mode){q.fillStyle='#1a2028';q.fillRect(x,y,w,h);q.fillStyle='rgba(90,70,50,.25)';q.fillRect(x+6,y+6,w-12,h*0.35);
  q.fillStyle='rgba(150,170,190,.22)';q.beginPath();q.moveTo(x+6,y+6);q.lineTo(x+w*0.55,y+6);q.lineTo(x+6,y+h*0.6);q.closePath();q.fill();
  q.fillStyle='rgba(20,24,30,.5)';q.fillRect(x+w*0.5-2,y+6,4,h-12);
  q.strokeStyle='#efe8d6';q.lineWidth=11;q.strokeRect(x+5,y+5,w-10,h-10);
@@ -574,17 +574,24 @@ function buildCity(){maskBuild();
   if(vi<2){for(let k=0;k<3;k++){const t2=hv+k*0.11,a2=co[(k*1.7|0)%4];
    bRebar.push([a2[0]+(x-a2[0])*0.12,a2[1]+(z-a2[1])*0.12,0,h+0.5,0,1,1,1])}}
   if(nearStop(x,z)){
-   let bi2=0,bd2=1e9;for(let i2=0;i2<4;i2++){const a2=co[i2],b3=co[(i2+1)%4],mx=(a2[0]+b3[0])/2,mz=(a2[1]+b3[1])/2;
-    const dd=Math.min(...D.s.map(q2=>Math.hypot(q2[0]-mx,q2[1]-mz)));if(dd<bd2){bd2=dd;bi2=i2}}
-   const a2=co[bi2],b3=co[(bi2+1)%4],mx=(a2[0]+b3[0])/2,mz=(a2[1]+b3[1])/2;
-   const dx=b3[0]-a2[0],dz=b3[1]-a2[1],fw=Math.hypot(dx,dz);
-   if(fw>7&&bd2<130){let nx=dz/fw,nz=-dx/fw;if(nx*(mx-x)+nz*(mz-z)<0){nx=-nx;nz=-nz}
-    const yaw=Math.atan2(nx,nz),sw=Math.min(fw-3,4.2);
-    bShut.push([mx+nx*0.12,mz+nz*0.12,yaw,1.35,0,sw,2.7,0.16]);
-    bAwn.push([mx+nx*0.55,mz+nz*0.55,yaw,3.05,0,sw+0.5,0.16,1.1]);
-    const nm=SHOPN[(bHash(x,z)*1000|0)%SHOPN.length];
-    const bg=['#1d4f9b','#8c1d1d','#1f6b3a','#3a2a5e'][(bHash(z,x)*1000|0)%4];
-    signs.push({x:mx+nx*0.2,z:mz+nz*0.2,yaw:yaw,y:2.95,w:sw,h:sw/4.2,txt:nm,bg:bg})}}
+   for(let i2=0;i2<4;i2++){
+    const a2=co[i2],b3=co[(i2+1)%4],mx=(a2[0]+b3[0])/2,mz=(a2[1]+b3[1])/2;
+    const dd=Math.min(...D.s.map(q2=>Math.hypot(q2[0]-mx,q2[1]-mz)));
+    const dx=b3[0]-a2[0],dz=b3[1]-a2[1],fw=Math.hypot(dx,dz);
+    if(fw<7||dd>110)continue;
+    let nx=dz/fw,nz=-dx/fw;if(nx*(mx-x)+nz*(mz-z)<0){nx=-nx;nz=-nz}
+    const yaw=Math.atan2(nx,nz),ns=Math.max(1,Math.min(2,Math.round(fw/9)));
+    for(let k2=0;k2<ns;k2++){
+     const off2=(k2-(ns-1)/2)*(fw/ns);
+     const px2=mx+(dx/fw)*off2+nx*0.12,pz2=mz+(dz/fw)*off2+nz*0.12;
+     const sw=Math.min(fw/ns-2.4,4.2);
+     if(sw<2)continue;
+     bShut.push([px2,pz2,yaw,1.35,0,sw,2.7,0.16]);
+     bAwn.push([px2+nx*0.42,pz2+nz*0.42,yaw,3.05,0,sw+0.4,0.16,1.05]);
+     const nm=SHOPN[(bHash(px2,pz2)*1000|0)%SHOPN.length];
+     const bg=['#1d4f9b','#8c1d1d','#1f6b3a','#3a2a5e'][(bHash(pz2,px2)*1000|0)%4];
+     signs.push({x:px2+nx*0.2,z:pz2+nz*0.2,yaw:yaw,y:2.95,w:sw,h:sw/4.2,txt:nm,bg:bg})}
+   }}
  });
  Gs.forEach((G,i)=>mk(G,FM[i],false));
  mk(Roof,new THREE.MeshLambertMaterial({color:0x8d8a84}),false);
