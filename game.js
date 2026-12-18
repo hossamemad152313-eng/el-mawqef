@@ -644,7 +644,7 @@ function buildCity(){
  const FT=[cairoFacade('brick'),cairoFacade('concrete'),cairoFacade('plaster','#c9b79a'),cairoFacade('plaster','#b3c0ae'),cairoFacade('plaster','#d2c0a6'),cairoFacade('plaster','#a7afb6')];
  const FM=FT.map((t,i)=>M(t,i===0?0xd9a89a:(i===1?0xd6d5d0:0xffffff)));
  const TS=[6.8,6.8,6.8,6.8,6.8,6.8],TV=3.1;
- const bSlab=[],bRail=[],bTank=[],bRebar=[],bAc=[],bBox=[],bShut=[],bAwn=[],bDish=[],bCloth=[],bClut=[],signs=[];
+ const bUnf=[],bSlab=[],bRail=[],bTank=[],bRebar=[],bAc=[],bBox=[],bShut=[],bAwn=[],bDish=[],bCloth=[],bClut=[],signs=[];
  const SHOPN=['بقالة الحاج سيد','مخبز أبو خالد','صيدلية النور','كشري التحرير','ورشة نجارة','مقهى الشعب','جزارة الحسين','حلاق الأسطى رمضان','قطع غيار','عصير فريش','توك توك','مطعم فول وطعمية'];
  const nearStop=(px,pz)=>D.s.some(q=>Math.hypot(q[0]-px,q[1]-pz)<130);
  D.b.forEach((q,bi)=>{const[x,z,r,w,d,h]=q,th=-r*PI/180,c=Math.cos(th),s=Math.sin(th),hw=w/2,hd=d/2;
@@ -670,7 +670,8 @@ function buildCity(){
        bCloth.push([cx+(dx/fw)*u2+nx*0.5,cz+(dz/fw)*u2+nz*0.5,yaw,f*3.1-0.22,0,0.42,0.62,1,q2]);}}
      if(bHash(cx*7,cz*7)<0.22)bDish.push([cx+nx*0.35,cz+nz*0.35,yaw,f*3.1+1.55,0,1,1,1]);
     }}}
-  const tx=co[(hv*4|0)%4],tz=co[((hv*4|0)+1)%4];
+  if(hv>0.72&&h>9){const kx=x+Math.sin(th)*0,kz=z;bUnf.push([kx,kz,-r*PI/180,Math.max(.75,w/6.9),h]);}
+ const tx=co[(hv*4|0)%4],tz=co[((hv*4|0)+1)%4];
   if(h>7){const cx=(tx[0]+co[((hv*4|0)+2)%4][0])/2,cz=(tz[1]+co[((hv*4|0)+3)%4][1])/2;
    bTank.push([x+(cx-x)*0.55,z+(cz-z)*0.55,0,h+0.62,0,1,1,1]);
    bBox.push([x-(cx-x)*0.2,z-(cz-z)*0.2,th,h+1.15,0,2.6,2.3,2.2]);}
@@ -704,16 +705,16 @@ function buildCity(){
  Gs.forEach((G,i)=>mk(G,FM[i],false));
  mk(Roof,new THREE.MeshLambertMaterial({color:0x8d8a84}),false);
  const boxG=new THREE.BoxGeometry(1,1,1),plG=new THREE.PlaneGeometry(1,1);
- instGeo(boxG,new THREE.MeshLambertMaterial({color:0xbdb8ae}),bSlab);
- instGeo(plG,new THREE.MeshLambertMaterial({map:railTex(),transparent:true,alphaTest:0.45,side:THREE.DoubleSide}),bRail);
- instGeo(new THREE.CylinderGeometry(0.56,0.56,1.2,10),new THREE.MeshLambertMaterial({color:0xd8d8d2}),bTank);
- instGeo(new THREE.CylinderGeometry(0.55,0.55,1.2,10),new THREE.MeshLambertMaterial({color:0x2b2f33}),bTank.map(p=>[p[0]+1.1,p[1]+0.6,p[2],p[3],p[4],p[5],p[6],p[7]]));
- instGeo(boxG,new THREE.MeshLambertMaterial({color:0x6b6f74}),bBox);
- instGeo(new THREE.BoxGeometry(0.06,1,0.06),new THREE.MeshLambertMaterial({color:0x5a4636}),bRebar);
- instGeo(boxG,new THREE.MeshLambertMaterial({color:0xe6e6e2}),bAc);
+ if(bSlab.length)inst(G('kit_balcony'),bSlab.map(p=>[p[0],p[1],p[2]+PI,Math.max(.7,(p[5]||2.4)/2.4),p[3]-.07]));
+
+ if(bTank.length)inst(G('kit_tank'),bTank.map(p=>[p[0],p[1],p[2],1,p[3]]));
+
+ if(bBox.length)inst(G('kit_bulkhead'),bBox.map(p=>[p[0],p[1],p[2],.9,p[3]]));
+
+ if(bAc.length)inst(G('kit_ac'),bAc.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
  instGeo(boxG,new THREE.MeshLambertMaterial({map:shutTex(),color:0xffffff}),bShut);
  instGeo(boxG,new THREE.MeshLambertMaterial({color:0x2f6f4f}),bAwn);
- instGeo(new THREE.CylinderGeometry(0.32,0.32,0.06,10),new THREE.MeshLambertMaterial({color:0x9aa0a4}),bDish);
+ if(bDish.length)inst(G('kit_dish'),bDish.map(p=>[p[0],p[1],p[2]+PI,1,p[3]]));
  if(bClut.length){const km=new THREE.MeshLambertMaterial({color:0xffffff});const im2=instGeo(boxG,km,bClut);
   if(im2){const kc=[0x2f6fb5,0xc94a4a,0xe6e2d8,0x3d4a3a,0x8a6a42,0x22262b];const C2=new THREE.Color();
    bClut.forEach((p,i)=>{C2.setHex(kc[p[8]%6]);im2.setColorAt(i,C2)});if(im2.instanceColor)im2.instanceColor.needsUpdate=true}}
@@ -722,6 +723,7 @@ function buildCity(){
   if(im){const cols=[0xd94f4f,0x3f6fb5,0xe8d15a,0xdfe3e6,0x8a5bb0,0x4f9e6b,0xe08a3c,0x2f3a48];
    const C=new THREE.Color();bCloth.forEach((p,i)=>{C.setHex(cols[(p[8]!==undefined?p[8]:i)%cols.length]);im.setColorAt(i,C)});
    if(im.instanceColor)im.instanceColor.needsUpdate=true}}
+ if(bUnf.length)inst(G('kit_unfinished'),bUnf);
  window.__signs=signs.length;window.__balc=bSlab.length;
  signs.forEach(sg=>{const p=new THREE.Mesh(plG,new THREE.MeshBasicMaterial({map:shopTex(sg.txt,sg.bg,'#f2e6c8')}));
   p.position.set(sg.x,sg.y,sg.z);p.rotation.y=sg.yaw;p.scale.set(sg.w,sg.h,1);S.add(p)});
