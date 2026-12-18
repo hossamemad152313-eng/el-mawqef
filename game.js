@@ -816,6 +816,7 @@ function loop(){requestAnimationFrame(loop);const rdt=Math.min(clock.getDelta(),
  if(st.mode!=='show'){sun.position.set(st.x-70,90,st.z-50);sun.target.position.set(st.x,0,st.z)}hud();if(st.cp&&st.mode==='drive'){const T=BINST.t,kmh=Math.abs(st.v)*3.6,gear=Math.min(5,1+Math.floor(kmh/26)),rpm=900+((kmh-(gear-1)*26)/26)*3800+(K.w?250:0);cpSet(true,T.cp);updCockpit(kmh,rpm);cpRot(dt)}else if(CPK.shown)cpSet(false);R.render(S,C)}
 async function boot(){try{const paths=[];for(const k in V3)paths.push('models3/vehicles/'+V3[k].f);for(const k in N2L)paths.push('models2/n_'+k);
  ['p_palm1','p_palm2','p_palm3','p_tlight','p_busstop','p_kiosk','p_bench','p_cabinet','p_cone','p_jersey','p_manhole','p_pharm','p_dumpster'].forEach(k=>paths.push('models2/'+k));
+ ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead'].forEach(k=>paths.push(k));
  paths.push('models3/props/tree','models3/world/garage_interior');UEW.forEach(f=>paths.push('models3/characters/'+f.file));UEO.forEach(f=>{const p='models2/'+f.file;if(!paths.includes(p))paths.push(p)});
  LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
