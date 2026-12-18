@@ -205,14 +205,14 @@ async function setupChars(){try{const jr=await fetch('models3/characters/anims_u
   }}catch(e){FAILS.push('mx:'+e.message)}}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
-const PHGT=[.96,1.0,1.04,.94,1.02,.98,1.05,.97,.99,1.01,.95,1.03];
+const PHGT=[1.0,1.01,0.99,1.0,1.02,0.98,1.0,1.01,0.99,1.0,1.01,0.99];
 let ROSTER=null,RI=0;
 function buildRoster(){ROSTER=[];if(!NMC.length)return;
  NMC.forEach(d=>{if(!d.pal)d.pal=[[1,1,1]]});
  for(let i=0;i<16;i++){const d=NMC[i%NMC.length];ROSTER.push({d,t:PTINT[i%PTINT.length],s:PHGT[i%PHGT.length]})}
  ROSTER.sort(()=>0)}
-function mkPerson(){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
- const r=ROSTER[RI++%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
+function mkPerson(idx){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
+ const r=ROSTER[(idx===undefined?RI++:idx)%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
  (cw.mats||[]).forEach(m=>{if(m.color)m.color.multiply(c)});
  cw.g.scale.setScalar(r.s);cw.g.userData.cw=cw;cw.g.userData.ph=Math.random()*6.283;return cw.g}
 
@@ -331,10 +331,10 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
   for(let k3=0;k3<10;k3++){const lx=s.x+rx*rnd(-1.6,1.4)+s.tx*rnd(-plen/2+1,plen/2-1),lz=s.z+rz*rnd(-1.6,1.4)+s.tz*rnd(-plen/2+1,plen/2-1);
    const lt2=new THREE.Mesh(new THREE.BoxGeometry(rnd(.06,.16),.02,rnd(.06,.14)),new THREE.MeshLambertMaterial({color:[0xd8d2c0,0xc8a860,0x9a9a92,0xb06a4a][k3%4]}));lt2.position.set(lx,SWH+.135,lz);lt2.rotation.y=rnd(0,3);S.add(lt2)}
   const po=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.85),new THREE.MeshBasicMaterial({map:posterTex()}));po.position.set(cx2-rx*(plw/2-.22)+s.tx*(plen/2-2.6),SWH+1.85,cz2-rz*(plw/2-.22)+s.tz*(plen/2-2.6));po.rotation.y=Math.atan2(-rx,-rz);S.add(po)}{const sp=plen/2-1.0,sgn=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:signTex(s.n),side:THREE.DoubleSide}));const sx=s.x-rx*1.4+s.tx*sp,sz=s.z-rz*1.4+s.tz*sp;sgn.position.set(sx,SWH+2.5,sz);sgn.rotation.y=Math.atan2(-rx,-rz);S.add(sgn);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.45,8),new THREE.MeshLambertMaterial({color:0x8a8a8a}));pole.position.set(sx,SWH+1.22,sz);S.add(pole)}
-  offs.forEach(o0=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
+  offs.forEach((o0,oi)=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
-   const bx=s.x+s.tx*o,bz=s.z+s.tz*o;buildShelter(bx,bz,s.tx,s.tz,rx,rz,o0===0)
-   if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson();if(!p)break;const x=bx-rx*rnd(.5,1.4)+s.tx*rnd(-1.5,1.5),z=bz-rz*rnd(.5,1.4)+s.tz*rnd(-1.5,1.5);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
+   const bx=s.x+s.tx*o,bz=s.z+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz),1,0]])
+   if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson(oi*4+k);if(!p)break;const x=bx-rx*rnd(.5,1.4)+s.tx*rnd(-1.5,1.5),z=bz-rz*rnd(.5,1.4)+s.tz*rnd(-1.5,1.5);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(p.userData.ph||0,0,pt?1:(on?2:0),0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
@@ -671,7 +671,7 @@ function buildCity(){
        bCloth.push([cx+(dx/fw)*u2+nx*0.5,cz+(dz/fw)*u2+nz*0.5,yaw,f*3.1-0.22,0,0.42,0.62,1,q2]);}}
      if(bHash(cx*7,cz*7)<0.22)bDish.push([cx+nx*0.35,cz+nz*0.35,yaw,f*3.1+1.55,0,1,1,1]);
     }}}
-  if(hv>0.86&&h>9&&w>6){bUnf.push([x,z,-r*PI/180,Math.min(1,w/7.2),h]);}
+  if(hv>0.86&&h>9&&w>6){bUnf.push([x,z,-r*PI/180,Math.min(1.6,Math.max(.6,w/7.2)),h]);}
  const tx=co[(hv*4|0)%4],tz=co[((hv*4|0)+1)%4];
   if(h>7){const cx=(tx[0]+co[((hv*4|0)+2)%4][0])/2,cz=(tz[1]+co[((hv*4|0)+3)%4][1])/2;
    bTank.push([x+(cx-x)*0.55,z+(cz-z)*0.55,0,h+0.62,0,1,1,1]);
@@ -817,7 +817,7 @@ function loop(){requestAnimationFrame(loop);const rdt=Math.min(clock.getDelta(),
  if(st.mode!=='show'){sun.position.set(st.x-70,90,st.z-50);sun.target.position.set(st.x,0,st.z)}hud();if(st.cp&&st.mode==='drive'){const T=BINST.t,kmh=Math.abs(st.v)*3.6,gear=Math.min(5,1+Math.floor(kmh/26)),rpm=900+((kmh-(gear-1)*26)/26)*3800+(K.w?250:0);cpSet(true,T.cp);updCockpit(kmh,rpm);cpRot(dt)}else if(CPK.shown)cpSet(false);R.render(S,C)}
 async function boot(){try{const paths=[];for(const k in V3)paths.push('models3/vehicles/'+V3[k].f);for(const k in N2L)paths.push('models2/n_'+k);
  ['p_palm1','p_palm2','p_palm3','p_tlight','p_busstop','p_kiosk','p_bench','p_cabinet','p_cone','p_jersey','p_manhole','p_pharm','p_dumpster'].forEach(k=>paths.push('models2/'+k));
- ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead'].forEach(k=>paths.push(k));
+ ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead','kit_shelter'].forEach(k=>paths.push(k));
  paths.push('models3/props/tree','models3/world/garage_interior');UEW.forEach(f=>paths.push('models3/characters/'+f.file));UEO.forEach(f=>{const p='models2/'+f.file;if(!paths.includes(p))paths.push(p)});
  LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
