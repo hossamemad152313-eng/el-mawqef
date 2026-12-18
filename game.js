@@ -331,7 +331,7 @@ function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.
 function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
 function payOff(){let m='';if(st.pax){const g=st.pax*5+10;st.money+=g;m='نزّلت '+st.pax+' ركاب · +'+g+' ج';st.pax=0;save()}dropSeated();return m}
-function stopHere(){const s=STOPS[st.t],al=s.people.filter(p=>p.visible);if(!al.length){arrive();return}st.msg=payOff();st.mode='board';st.vx=st.vz=0;st.bp=0;st.btm=0;st.crew=al.slice(0,st.cap);st.crew.forEach((p,i)=>{p.userData.st=0;p.userData.dl=1+i*.5;p.userData.u=0;p.userData.ph=0})}
+function stopHere(){const s=STOPS[st.t],al=s.people.filter(p=>p.visible);if(!al.length){arrive();return}st.msg=payOff();st.mode='board';st.vx=st.vz=0;st.bp=0;st.btm=0;st.cam=null;st.crew=al.slice(0,st.cap);st.crew.forEach((p,i)=>{p.userData.st=0;p.userData.dl=1+i*.5;p.userData.u=0;p.userData.ph=0})}
 function arrive(){const s=STOPS[st.t];const m=payOff();toast(m||'وصلت '+s.n);st.t=(st.t+1)%STOPS.length;st.cool=4;newRoute()}
 function finishBoard(){let m=st.msg||'';const cr=st.crew;st.pax=cr.length;m+=(m?' — ':'')+'ركب '+st.pax+' 🚐';save();toast(m);st.t=(st.t+1)%STOPS.length;st.cool=4;st.mode='drive';st.vx=st.vz=0;newRoute()}
 function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.userData.cw.set(0,0,0,1);const fx=Math.sin(st.h),fz=Math.cos(st.h),T=BINST.t,sx=T.door.x<0?-1:1;
@@ -345,7 +345,13 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
    if(u.st===3){u.u=Math.min(1,u.u+dt/1.1);const e=u.u,sm=e*e*(3-2*e);p.position.set(out.x+(inn.x-out.x)*sm,.40*Math.min(1,sm*1.18),out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}});
   if(done>=st.crew.length||st.btm>18){st.bp=3;st.btm=0}}
  else{doorSet(Math.max(0,st.door-dt/.8));if(st.door<=0){finishBoard();return}}
- const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z),cp=new THREE.Vector3(dw.x-sx*rx*5.2-fx*1.2,1.7,dw.z-sx*rz*5.2-fz*1.2);C.position.lerp(cp,1-Math.exp(-4*dt));C.lookAt(dw.x,1,dw.z)}
+ const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z);
+ if(st.bp===2&&!st.cam){const dx=-sx*rx*5.2-fx*1.2,dz=-sx*rz*5.2-fz*1.2,dl=Math.hypot(dx,dz);
+  const rc=new THREE.Raycaster(new THREE.Vector3(dw.x,1.5,dw.z),new THREE.Vector3(dx/dl,0,dz/dl),1.0,dl);let k=1;
+  for(const h of rc.intersectObject(S,true)){let o=h.object,skip=false;while(o){if(o===BUS||(o.userData&&o.userData.cw)){skip=true;break}o=o.parent}if(skip)continue;k=Math.max(.25,h.distance/dl*.92);break}
+  st.cam={x:dw.x+dx*k,z:dw.z+dz*k}}
+ if(st.bp!==2)st.cam=null;
+ const cp=st.cam?new THREE.Vector3(st.cam.x,1.7,st.cam.z):new THREE.Vector3(dw.x-sx*rx*5.2-fx*1.2,1.7,dw.z-sx*rz*5.2-fz*1.2);C.position.lerp(cp,1-Math.exp(-4*dt));C.lookAt(dw.x,1,dw.z)}
 /* ===== الزحمة: مسارات + فرامل + تصادم ===== */
 const TB=[];function typeBag(){if(TB.length)return TB;for(const k in V3)if(TPL[k]&&!V3[k].nogar)for(let i=0;i<V3[k].w;i++)TB.push(k);for(const k in N2L)if(TPL[k]&&k!=='hiace')TB.push(k);return TB}
 function respawn(c,first){for(let t=0;t<80;t++){const i=(Math.random()*D.e.length)|0,e=D.e[i];if(e[2]<8)continue;const mx=EMID[i],d=Math.hypot(mx[0]-st.x,mx[1]-st.z);if(d>(first?60:200)&&d<(first?450:480)){c.e=i;c.d=Math.random()<.5?1:-1;c.s=rnd(0,ECUM[i][ECUM[i].length-1]);c.hold=0;return}}c.e=0;c.s=0}
