@@ -671,7 +671,7 @@ function buildCity(){
        bCloth.push([cx+(dx/fw)*u2+nx*0.5,cz+(dz/fw)*u2+nz*0.5,yaw,f*3.1-0.22,0,0.42,0.62,1,q2]);}}
      if(bHash(cx*7,cz*7)<0.22)bDish.push([cx+nx*0.35,cz+nz*0.35,yaw,f*3.1+1.55,0,1,1,1]);
     }}}
-  if(hv>0.72&&h>9){const kx=x+Math.sin(th)*0,kz=z;bUnf.push([kx,kz,-r*PI/180,Math.max(.75,w/6.9),h]);}
+  if(hv>0.86&&h>9&&w>6){bUnf.push([x,z,-r*PI/180,Math.min(1,w/7.2),h]);}
  const tx=co[(hv*4|0)%4],tz=co[((hv*4|0)+1)%4];
   if(h>7){const cx=(tx[0]+co[((hv*4|0)+2)%4][0])/2,cz=(tz[1]+co[((hv*4|0)+3)%4][1])/2;
    bTank.push([x+(cx-x)*0.55,z+(cz-z)*0.55,0,h+0.62,0,1,1,1]);
