@@ -492,6 +492,35 @@ function shopTex(txt,bg,fg){const c=document.createElement('canvas');c.width=512
  q.fillStyle=bg;q.fillRect(0,0,512,128);q.strokeStyle=fg;q.lineWidth=5;q.strokeRect(5,5,502,118);
  q.fillStyle=fg;q.font='bold 58px Tahoma,Arial';q.textAlign='center';q.textBaseline='middle';q.fillText(txt,256,68);
  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+
+function paintBrickBase(q,W,H){q.fillStyle='#6d3a2c';q.fillRect(0,0,W,H);const bh=13,bw=33;
+ for(let y=0,r=0;y<H;y+=bh,r++){const off=(r%2)*(bw/2);
+  for(let x=-bw;x<W+bw;x+=bw){const v=Math.random();const rr=124+v*52|0,gg=58+v*34|0,bb=44+v*26|0;
+   q.fillStyle='rgb('+rr+','+gg+','+bb+')';q.fillRect(x+off+1,y+1,bw-2,bh-2)}}
+ for(let i=0;i<4000;i++){q.fillStyle='rgba(0,0,0,'+(Math.random()*.07)+')';q.fillRect(Math.random()*W,Math.random()*H,3,2)}
+ for(let i=0;i<30;i++){q.fillStyle='rgba(44,30,22,'+(Math.random()*.14)+')';q.fillRect(Math.random()*W,Math.random()*H,Math.random()*60+10,Math.random()*120+20)}}
+function paintConcreteBase(q,W,H){q.fillStyle='#bab5ab';q.fillRect(0,0,W,H);
+ for(let i=0;i<7000;i++){const v=150+Math.random()*70|0;q.fillStyle='rgba('+v+','+(v-4)+','+(v-12)+',.3)';q.fillRect(Math.random()*W,Math.random()*H,3,3)}
+ q.fillStyle='rgba(120,116,110,.5)';q.fillRect(0,H-6,W,6);
+ for(let i=0;i<30;i++){q.fillStyle='rgba(86,82,76,'+(Math.random()*.2)+')';q.fillRect(Math.random()*W,Math.random()*H,Math.random()*16+4,Math.random()*120+40)}}
+function paintPlasterBase(q,W,H,hex){q.fillStyle=hex;q.fillRect(0,0,W,H);
+ for(let i=0;i<5000;i++){q.fillStyle='rgba(255,255,255,'+(Math.random()*.05)+')';q.fillRect(Math.random()*W,Math.random()*H,4,4)}
+ for(let i=0;i<70;i++){q.fillStyle='rgba(88,82,72,'+(Math.random()*.15)+')';q.fillRect(Math.random()*W,Math.random()*H,Math.random()*70+10,Math.random()*80+10)}
+ for(let i=0;i<26;i++){q.fillStyle='rgba(70,66,58,'+(Math.random()*.28)+')';q.fillRect(Math.random()*W,0,Math.random()*10+3,Math.random()*H)}
+ q.fillStyle='rgba(120,112,100,.22)';q.fillRect(0,H-8,W,8)}
+function drawWin(q,x,y,w,h,mode){q.fillStyle='#0d0f12';q.fillRect(x,y,w,h);
+ q.fillStyle='rgba(130,150,170,.16)';q.fillRect(x+4,y+4,w-8,h*0.42);
+ q.strokeStyle='#ded7c8';q.lineWidth=7;q.strokeRect(x+4,y+4,w-8,h-8);
+ q.fillStyle='#cbc3b2';q.fillRect(x-8,y+h,w+16,11);
+ if(mode==='grille'){q.strokeStyle='#33363b';q.lineWidth=3;for(let gx=x+12;gx<x+w-10;gx+=17){q.beginPath();q.moveTo(gx,y+8);q.lineTo(gx,y+h-8);q.stroke()}}
+ if(mode==='shut'){q.fillStyle='#5b6169';q.fillRect(x+6,y+6,w-12,h-12);q.fillStyle='#4a5058';for(let gy=y+12;gy<y+h-12;gy+=11)q.fillRect(x+9,gy,w-18,4)}
+ if(mode==='ac'){q.fillStyle='#e2e2dc';q.fillRect(x+w*0.18,y+h*0.55,w*0.64,h*0.3);q.fillStyle='#9aa0a6';for(let gy=y+h*0.6;gy<y+h*0.82;gy+=6)q.fillRect(x+w*0.22,gy,w*0.56,2)}}
+function cairoFacade(kind,hex){const W=1024,H=512,c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');
+ if(kind==='brick')paintBrickBase(q,W,H);else if(kind==='concrete')paintConcreteBase(q,W,H);else paintPlasterBase(q,W,H,hex||'#c9b79a');
+ drawWin(q,140,120,230,235,'grille');
+ drawWin(q,600,120,230,235,(kind==='plaster')?'shut':'open');
+ q.fillStyle='rgba(60,50,40,.10)';q.fillRect(140,H-40,230,40);q.fillRect(600,H-40,230,40);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 function instGeo(geo,mat,list){if(!list.length)return null;const im=new THREE.InstancedMesh(geo,mat,list.length);
  const M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V3=new THREE.Vector3(),SC=new THREE.Vector3();
  list.forEach((p,i)=>{E.set(0,p[2],0);Q.setFromEuler(E);SC.set(p[5]===undefined?1:p[5],p[6]===undefined?1:p[6],p[7]===undefined?1:p[7]);
@@ -507,9 +536,9 @@ function buildCity(){maskBuild();
  const rd=mk(ribbon(e=>e[2],.05,7),M(tex('textures/ground/asphalt.jpg'),0xbdbdbd),true);rd.material.polygonOffset=true;rd.material.polygonOffsetFactor=-2;rd.material.polygonOffsetUnits=-2;stW(rd);
  const ln=mk(ribbon(e=>e[2]>=11?.35:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
  const V=6,Gs=[],Roof=newG();for(let i=0;i<V;i++)Gs.push(newG());
- const FT=[cairoBrick(),cairoConcrete(),cairoPaint('#c9b79a'),cairoPaint('#b3c0ae'),cairoPaint('#d2c0a6'),cairoPaint('#a7afb6')];
- const FM=FT.map((t,i)=>M(t,i===0?0xd9a898:(i===1?0xd6d5d0:0xffffff)));
- const TS=[2.4,3.2,3.6,3.6,3.6,3.6];
+ const FT=[cairoFacade('brick'),cairoFacade('concrete'),cairoFacade('plaster','#c9b79a'),cairoFacade('plaster','#b3c0ae'),cairoFacade('plaster','#d2c0a6'),cairoFacade('plaster','#a7afb6')];
+ const FM=FT.map((t,i)=>M(t,i===0?0xd9a89a:(i===1?0xd6d5d0:0xffffff)));
+ const TS=[6.8,6.8,6.8,6.8,6.8,6.8],TV=3.1;
  const bSlab=[],bRail=[],bTank=[],bRebar=[],bAc=[],bBox=[],bShut=[],bAwn=[],signs=[];
  const SHOPN=['بقالة الحاج سيد','مخبز أبو خالد','صيدلية النور','كشري التحرير','ورشة نجارة','مقهى الشعب','جزارة الحسين','حلاق الأسطى رمضان','قطع غيار','عصير فريش','توك توك','مطعم فول وطعمية'];
  const nearStop=(px,pz)=>D.s.some(q=>Math.hypot(q[0]-px,q[1]-pz)<60);
@@ -517,7 +546,7 @@ function buildCity(){maskBuild();
   const hv=bHash(x,z),vi=hv<0.44?0:(hv<0.66?1:2+((hv*997|0)%4)),G=Gs[vi],tile=TS[vi];
   const co=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([a,b])=>[x+a*c+b*s,z-a*s+b*c]);
   for(let i=0;i<4;i++){const p1=co[i],p2=co[(i+1)%4],dx=p2[0]-p1[0],dz=p2[1]-p1[1],fw=Math.hypot(dx,dz);let n=[dz/fw,0,-dx/fw];if(n[0]*(p1[0]-x)+n[2]*(p1[1]-z)<0)n=[-n[0],0,-n[2]];
-   quad(G,[[p1[0],0,p1[1]],[p2[0],0,p2[1]],[p2[0],h,p2[1]],[p1[0],h,p1[1]]],n,[[0,0],[fw/tile,0],[fw/tile,h/tile],[0,h/tile]])}
+   quad(G,[[p1[0],0,p1[1]],[p2[0],0,p2[1]],[p2[0],h,p2[1]],[p1[0],h,p1[1]]],n,[[0,0],[fw/tile,0],[fw/tile,h/TV],[0,h/TV]])}
   quad(Roof,[[co[0][0],h,co[0][1]],[co[1][0],h,co[1][1]],[co[2][0],h,co[2][1]],[co[3][0],h,co[3][1]]],[0,1,0],[[0,0],[w/4,0],[w/4,d/4],[0,d/4]]);
   const floors=Math.max(1,Math.floor(h/3.1));
   for(let f=1;f<floors;f++){for(const side of [0,2]){
@@ -563,6 +592,7 @@ function buildCity(){maskBuild();
  instGeo(boxG,new THREE.MeshLambertMaterial({color:0xe6e6e2}),bAc);
  instGeo(boxG,new THREE.MeshLambertMaterial({map:shutTex(),color:0xffffff}),bShut);
  instGeo(boxG,new THREE.MeshLambertMaterial({color:0x2f6f4f}),bAwn);
+ window.__signs=signs.length;window.__balc=bSlab.length;
  signs.forEach(sg=>{const p=new THREE.Mesh(plG,new THREE.MeshBasicMaterial({map:shopTex(sg.txt,sg.bg,'#f2e6c8')}));
   p.position.set(sg.x,sg.y,sg.z);p.rotation.y=sg.yaw;p.scale.set(sg.w,sg.h,1);S.add(p)});
 buildCurbs()}
