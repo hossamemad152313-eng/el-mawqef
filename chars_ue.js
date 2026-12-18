@@ -89,6 +89,10 @@
       }
       if (isFinite(bbB.min.y)) { d.yoff = -bbB.min.y; o.position.y = d.yoff; }
     }
+    /* تأكيد إن أقل نقطة في الجسم على الأرض مهما كانت وحدة الهيكل العضمي */
+    o.updateMatrixWorld(true);
+    const gbb = new T.Box3().setFromObject(o);
+    if (isFinite(gbb.min.y)) o.position.y -= gbb.min.y;
     o.traverse(n => {
       if (n.isSkinnedMesh) {
         n.castShadow = n.receiveShadow = false;
