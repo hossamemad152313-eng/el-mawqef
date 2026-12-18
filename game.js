@@ -654,8 +654,8 @@ function buildCity(){
   for(let i=0;i<4;i++){const p1=co[i],p2=co[(i+1)%4],dx=p2[0]-p1[0],dz=p2[1]-p1[1],fw=Math.hypot(dx,dz);let n=[dz/fw,0,-dx/fw];if(n[0]*(p1[0]-x)+n[2]*(p1[1]-z)<0)n=[-n[0],0,-n[2]];
    quad(G,[[p1[0],0,p1[1]],[p2[0],0,p2[1]],[p2[0],h,p2[1]],[p1[0],h,p1[1]]],n,[[0,0],[fw/tile,0],[fw/tile,h/TV],[0,h/TV]])}
   quad(Roof,[[co[0][0],h,co[0][1]],[co[1][0],h,co[1][1]],[co[2][0],h,co[2][1]],[co[3][0],h,co[3][1]]],[0,1,0],[[0,0],[w/4,0],[w/4,d/4],[0,d/4]]);
-  const floors=Math.max(1,Math.floor(h/3.1));
-  for(let f=1;f<floors;f++){for(const side of [0,2]){
+  const floors=Math.max(1,Math.floor(h/3.1)),nearB=nearStop(x,z);
+  for(let f=1;f<floors&&nearB;f++){for(const side of [0,2]){
     if(bHash(x+f*3.1+side,z)<0.3)continue;
     const a=co[side],b2=co[(side+1)%4],mx=(a[0]+b2[0])/2,mz=(a[1]+b2[1])/2;
     const dx=b2[0]-a[0],dz=b2[1]-a[1],fw=Math.hypot(dx,dz);if(fw<4)continue;
