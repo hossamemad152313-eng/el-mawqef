@@ -528,20 +528,22 @@ function instGeo(geo,mat,list){if(!list.length)return null;const im=new THREE.In
  list.forEach((p,i)=>{E.set(0,p[2],0);Q.setFromEuler(E);SC.set(p[5]===undefined?1:p[5],p[6]===undefined?1:p[6],p[7]===undefined?1:p[7]);
   M4.compose(V3.set(p[0],p[3],p[1]),Q,SC);im.setMatrixAt(i,M4)});
  im.instanceMatrix.needsUpdate=true;im.frustumCulled=false;S.add(im);return im}
-function buildCity(){maskBuild();
+function buildCity(){
+ D.e.forEach(e=>{const w=e[2];e[2]=w>=11?9:(w>=8?6.5:w)});
+ maskBuild();
  const gm=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshLambertMaterial({map:sandTex(),color:0xffffff}));gm.rotation.x=-PI/2;gm.position.set(1500,0,-500);gm.receiveShadow=true;S.add(gm);
  const M=(map,c)=>new THREE.MeshLambertMaterial({map,color:c||0xffffff});
- mk(ribbon(e=>e[2]>=11?e[2]+11.5:0,.012,5),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
+ mk(ribbon(e=>e[2]>=8?e[2]+4.4:0,.014,2.5),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
  const stW=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.AlwaysStencilFunc;t.stencilZPass=THREE.ReplaceStencilOp;m.renderOrder=1},stT=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.NotEqualStencilFunc;t.stencilFail=t.stencilZFail=t.stencilZPass=THREE.KeepStencilOp;m.renderOrder=2};
- stT(mk(ribbon(e=>e[2]<11?e[2]+3.5:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
- stT(mk(ribbon(e=>e[2]>=11?e[2]+3.5:0,SWH,3),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
+ stT(mk(ribbon(e=>e[2]<9?e[2]+17:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
+ stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,3),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
  const rd=mk(ribbon(e=>e[2],.05,7),M(tex('textures/ground/asphalt.jpg'),0xbdbdbd),true);rd.material.polygonOffset=true;rd.material.polygonOffsetFactor=-2;rd.material.polygonOffsetUnits=-2;stW(rd);
- const ln=mk(ribbon(e=>e[2]>=11?.35:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
+ const ln=mk(ribbon(e=>e[2]>=9?.3:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
  const V=6,Gs=[],Roof=newG();for(let i=0;i<V;i++)Gs.push(newG());
  const FT=[cairoFacade('brick'),cairoFacade('concrete'),cairoFacade('plaster','#c9b79a'),cairoFacade('plaster','#b3c0ae'),cairoFacade('plaster','#d2c0a6'),cairoFacade('plaster','#a7afb6')];
  const FM=FT.map((t,i)=>M(t,i===0?0xd9a89a:(i===1?0xd6d5d0:0xffffff)));
  const TS=[6.8,6.8,6.8,6.8,6.8,6.8],TV=3.1;
- const bSlab=[],bRail=[],bTank=[],bRebar=[],bAc=[],bBox=[],bShut=[],bAwn=[],bDish=[],bCloth=[],signs=[];
+ const bSlab=[],bRail=[],bTank=[],bRebar=[],bAc=[],bBox=[],bShut=[],bAwn=[],bDish=[],bCloth=[],bClut=[],signs=[];
  const SHOPN=['بقالة الحاج سيد','مخبز أبو خالد','صيدلية النور','كشري التحرير','ورشة نجارة','مقهى الشعب','جزارة الحسين','حلاق الأسطى رمضان','قطع غيار','عصير فريش','توك توك','مطعم فول وطعمية'];
  const nearStop=(px,pz)=>D.s.some(q=>Math.hypot(q[0]-px,q[1]-pz)<130);
  D.b.forEach((q,bi)=>{const[x,z,r,w,d,h]=q,th=-r*PI/180,c=Math.cos(th),s=Math.sin(th),hw=w/2,hd=d/2;
@@ -590,7 +592,12 @@ function buildCity(){maskBuild();
      bAwn.push([px2+nx*0.42,pz2+nz*0.42,yaw,3.05,0,sw+0.4,0.16,1.05]);
      const nm=SHOPN[(bHash(px2,pz2)*1000|0)%SHOPN.length];
      const bg=['#1d4f9b','#8c1d1d','#1f6b3a','#3a2a5e'][(bHash(pz2,px2)*1000|0)%4];
-     signs.push({x:px2+nx*0.2,z:pz2+nz*0.2,yaw:yaw,y:2.95,w:sw,h:sw/4.2,txt:nm,bg:bg})}
+     signs.push({x:px2+nx*0.2,z:pz2+nz*0.2,yaw:yaw,y:2.95,w:sw,h:sw/4.2,txt:nm,bg:bg});
+     const hn=bHash(px2*3.1,pz2*2.7);
+     const qx=px2+nx*1.9,pz2b=pz2+nz*1.9;
+     if(hn<0.55)bClut.push([qx+(dx/fw)*0.9,pz2b+(dz/fw)*0.9,yaw,0.42,0,0.52,0.84,0.52,(hn*97|0)%6]);
+     if(hn>0.35&&hn<0.75)bClut.push([qx-(dx/fw)*1.1,pz2b-(dz/fw)*1.1,yaw,0.28,0,0.62,0.56,0.52,(hn*53|0)%6]);
+     if(hn>0.6)bClut.push([px2+nx*1.35-(dx/fw)*0.3,pz2+nz*1.35-(dz/fw)*0.3,yaw,0.5,0,0.55,1.0,0.55,(hn*31|0)%6])}
    }}
  });
  Gs.forEach((G,i)=>mk(G,FM[i],false));
@@ -606,6 +613,9 @@ function buildCity(){maskBuild();
  instGeo(boxG,new THREE.MeshLambertMaterial({map:shutTex(),color:0xffffff}),bShut);
  instGeo(boxG,new THREE.MeshLambertMaterial({color:0x2f6f4f}),bAwn);
  instGeo(new THREE.CylinderGeometry(0.32,0.32,0.06,10),new THREE.MeshLambertMaterial({color:0x9aa0a4}),bDish);
+ if(bClut.length){const km=new THREE.MeshLambertMaterial({color:0xffffff});const im2=instGeo(boxG,km,bClut);
+  if(im2){const kc=[0x2f6fb5,0xc94a4a,0xe6e2d8,0x3d4a3a,0x8a6a42,0x22262b];const C2=new THREE.Color();
+   bClut.forEach((p,i)=>{C2.setHex(kc[p[8]%6]);im2.setColorAt(i,C2)});if(im2.instanceColor)im2.instanceColor.needsUpdate=true}}
  if(bCloth.length){const cm=new THREE.MeshLambertMaterial({color:0xffffff,side:THREE.DoubleSide});
   const im=instGeo(plG,cm,bCloth);
   if(im){const cols=[0xd94f4f,0x3f6fb5,0xe8d15a,0xdfe3e6,0x8a5bb0,0x4f9e6b,0xe08a3c,0x2f3a48];
