@@ -183,26 +183,26 @@ function wrapWheels(sc){sc.updateMatrixWorld(true);const G={},all=[];sc.traverse
 function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
-const UEW=[{f:'w_norm',file:'w_norm',h:1.78,g:'m',ue:1},{f:'w_tall',file:'w_tall',h:1.88,g:'m',ue:1},{f:'w_fat',file:'w_fat',h:1.74,g:'m',ue:1},{f:'w_afr',file:'w_afr',h:1.8,g:'m',ue:1},{f:'w_asian',file:'w_asian',h:1.7,g:'m',ue:1}];
+const MHP=[
+ {f:'mh00',file:'mawqef-assets/characters/c00',h:1.78,g:'m'},
+ {f:'mh01',file:'mawqef-assets/characters/c01',h:1.74,g:'m'},
+ {f:'mh02',file:'mawqef-assets/characters/c02',h:1.69,g:'m'},
+ {f:'mh03',file:'mawqef-assets/characters/c03',h:1.82,g:'m'},
+ {f:'mh04',file:'mawqef-assets/characters/c04',h:1.76,g:'m'},
+ {f:'mh05',file:'mawqef-assets/characters/c05',h:1.86,g:'m'},
+ {f:'mh06',file:'mawqef-assets/characters/c06',h:1.62,g:'f'},
+ {f:'mh07',file:'mawqef-assets/characters/c07',h:1.58,g:'f'},
+ {f:'mh08',file:'mawqef-assets/characters/c08',h:1.55,g:'f'},
+ {f:'mh09',file:'mawqef-assets/characters/c09',h:1.66,g:'f'},
+ {f:'mh10',file:'mawqef-assets/characters/c10',h:1.75,g:'m'},
+ {f:'mh11',file:'mawqef-assets/characters/c11',h:1.60,g:'f'}];
 const PALN=[[1,1,1],[1.12,.8,.82],[.82,.9,1.12],[.88,1.1,.9],[1.1,1,.72],[1,.82,1.1],[.95,.95,.95]];
-const UEO=[{f:'o_man',file:'p3_man',rig:'man',h:1.8,g:'m',pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_biz',file:'p3_biz',rig:'biz',h:1.8,g:'m',pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_teen',file:'p3_teen',rig:'teen',h:1.65,g:'m',kid:1,pel:'Hips',hand:'RightHand',head:'Head',ue:1},{f:'o_nurse1',file:'p3_nurse',rig:'nurse',h:1.75,g:'f',pel:'Hips',hand:'RightHand',head:'Head',ue:1,pal:PALN},{f:'o_nurse2',file:'p3_nurse',rig:'nurse',h:1.62,g:'f',pel:'Hips',hand:'RightHand',head:'Head',ue:1,pal:PALN}];
-const MXU=[
- {file:'n_abe',url:'models2/n_abe.glb',h:1.83,g:'m'},
- {file:'n_amy',url:'models2/n_amy.glb',h:1.70,g:'f'},
- {file:'n_michelle',url:'models2/n_michelle.glb',h:1.68,g:'f'}];
 const NMC=[];
-async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
- try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J)}}catch(e){FAILS.push('ueo:'+e.message)}
- try{const JM=await fetch('models3/characters/anims_o_man.json').then(r=>r.json());
-  const MXP={'Hips':'Hips','Spine':'Spine','Spine1':'Spine01','Spine2':'Spine02','Neck':'neck','Head':'Head'};
-  for(const f of MXU){
-   const gl=await new Promise(res=>{try{GLd.load(f.url,g=>res(g),undefined,()=>res(null))}catch(e){res(null)}});
-   if(!gl||!gl.scene)continue;
-   gl.scene.traverse(o=>{if(o.name&&o.name.indexOf('mixamorig')===0){const k=o.name.replace(/^mixamorig:?/,'');o.name=MXP[k]||k}});
-   gl.scene.traverse(o=>{if(o.isMesh&&o.material){const m=o.material;if(m.map&&m.map.image&&m.map.image.width){const im=m.map.image;try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;tx.flipY=m.map.flipY;tx.wrapS=m.map.wrapS;tx.wrapT=m.map.wrapT;tx.needsUpdate=true;m.map=tx;}catch(e){}}if(m.isMeshStandardMaterial){m.metalness=0;m.roughness=0.9;}m.needsUpdate=true;}});
-   const d={f:f.file,file:f.file,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'RightHand',head:'Head',head2:'Head'};
-   UE.setup(d,gl,JM);for(let i=0;i<2;i++)NMC.push(d);
-  }}catch(e){FAILS.push('mx:'+e.message)}}
+async function setupChars(){try{const JM=await fetch('models3/characters/anims_o_man.json').then(r=>r.json());
+ for(const f of MHP){const g=GM[f.file];if(!g)continue;
+  const d={f:f.f,file:f.f,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'LeftHand',head:'Head',head2:'Head'};
+  UE.setup(d,g,JM);NMC.push(d)}}
+ catch(e){FAILS.push('mh:'+e.message)}}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
 const PHGT=[1.0,1.01,0.99,1.0,1.02,0.98,1.0,1.01,0.99,1.0,1.01,0.99];
@@ -808,7 +808,7 @@ function loop(){requestAnimationFrame(loop);const rdt=Math.min(clock.getDelta(),
 async function boot(){try{const paths=[];for(const k in V3)paths.push('models3/vehicles/'+V3[k].f);for(const k in N2L)paths.push('models2/n_'+k);
  ['p_palm1','p_palm2','p_palm3','p_tlight','p_busstop','p_kiosk','p_bench','p_cabinet','p_cone','p_jersey','p_manhole','p_pharm','p_dumpster'].forEach(k=>paths.push('models2/'+k));
  ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead','kit_shelter','kit_platform'].forEach(k=>paths.push(k));
- paths.push('models3/props/tree','models3/world/garage_interior');UEW.forEach(f=>paths.push('models3/characters/'+f.file));UEO.forEach(f=>{const p='models2/'+f.file;if(!paths.includes(p))paths.push(p)});
+ paths.push('models3/props/tree','models3/world/garage_interior');MHP.forEach(f=>paths.push(f.file));
  LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
 $('go').onclick=()=>{try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){const pr=rf.call(de,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}$('start').style.display='none';$('fade').style.opacity=1;setTimeout(()=>$('fade').style.opacity=0,60);enterShow()};
