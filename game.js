@@ -184,24 +184,25 @@ function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.travers
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
- {f:'mh00',file:'mawqef-assets/characters/c00b',h:1.78,g:'m'},
- {f:'mh01',file:'mawqef-assets/characters/c00b',h:1.74,g:'m'},
- {f:'mh02',file:'mawqef-assets/characters/c00b',h:1.69,g:'m'},
- {f:'mh03',file:'mawqef-assets/characters/c00b',h:1.82,g:'m'},
- {f:'mh04',file:'mawqef-assets/characters/c00b',h:1.76,g:'m'},
- {f:'mh05',file:'mawqef-assets/characters/c00b',h:1.86,g:'m'},
- {f:'mh06',file:'mawqef-assets/characters/c00b',h:1.62,g:'f'},
- {f:'mh07',file:'mawqef-assets/characters/c00b',h:1.58,g:'f'},
- {f:'mh08',file:'mawqef-assets/characters/c00b',h:1.55,g:'f'},
- {f:'mh09',file:'mawqef-assets/characters/c00b',h:1.66,g:'f'},
- {f:'mh10',file:'mawqef-assets/characters/c00b',h:1.75,g:'m'},
- {f:'mh11',file:'mawqef-assets/characters/c00b',h:1.60,g:'f'}];
+ {f:'mh00',file:'mawqef-c00-v3',h:1.78,g:'m'},
+ {f:'mh01',file:'mawqef-c00-v3',h:1.74,g:'m'},
+ {f:'mh02',file:'mawqef-c00-v3',h:1.69,g:'m'},
+ {f:'mh03',file:'mawqef-c00-v3',h:1.82,g:'m'},
+ {f:'mh04',file:'mawqef-c00-v3',h:1.76,g:'m'},
+ {f:'mh05',file:'mawqef-c00-v3',h:1.86,g:'m'},
+ {f:'mh06',file:'mawqef-c00-v3',h:1.62,g:'f'},
+ {f:'mh07',file:'mawqef-c00-v3',h:1.58,g:'f'},
+ {f:'mh08',file:'mawqef-c00-v3',h:1.55,g:'f'},
+ {f:'mh09',file:'mawqef-c00-v3',h:1.66,g:'f'},
+ {f:'mh10',file:'mawqef-c00-v3',h:1.75,g:'m'},
+ {f:'mh11',file:'mawqef-c00-v3',h:1.60,g:'f'}];
 const PALN=[[1,1,1],[1.12,.8,.82],[.82,.9,1.12],[.88,1.1,.9],[1.1,1,.72],[1,.82,1.1],[.95,.95,.95]];
 const NMC=[];
-async function setupChars(){try{const JM=await fetch('mawqef-assets/characters/anims_mh10.json').then(r=>r.json());
+async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
-  const d={f:f.f,file:f.f,rig:'man',h:f.h,g:f.g,pel:'Hips',hand:'LeftHand',head:'Head',head2:'Head'};
-  UE.setup(d,g,JM);NMC.push(d)}}
+  const d={f:f.f,file:f.f,rig:'makehuman',h:f.h,g:f.g,embedded:true,
+   pel:'spine05',hand:'wristL',head:'head',head2:'head',feet:['footL','footR','toe1-1L','toe1-1R']};
+  UE.setup(d,g);NMC.push(d)}}
  catch(e){FAILS.push('mh:'+e.message)}}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
@@ -808,7 +809,7 @@ function loop(){requestAnimationFrame(loop);const rdt=Math.min(clock.getDelta(),
 async function boot(){try{const paths=[];for(const k in V3)paths.push('models3/vehicles/'+V3[k].f);for(const k in N2L)paths.push('models2/n_'+k);
  ['p_palm1','p_palm2','p_palm3','p_tlight','p_busstop','p_kiosk','p_bench','p_cabinet','p_cone','p_jersey','p_manhole','p_pharm','p_dumpster'].forEach(k=>paths.push('models2/'+k));
  ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead','kit_shelter','kit_platform'].forEach(k=>paths.push(k));
- paths.push('models3/props/tree','models3/world/garage_interior');MHP.forEach(f=>paths.push(f.file));
+ paths.push('models3/props/tree','models3/world/garage_interior');paths.push(...new Set(MHP.map(f=>f.file)));
  LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
 $('go').onclick=()=>{try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){const pr=rf.call(de,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}$('start').style.display='none';$('fade').style.opacity=1;setTimeout(()=>$('fade').style.opacity=0,60);enterShow()};

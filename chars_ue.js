@@ -19,12 +19,16 @@
       if (!n.isSkinnedMesh) return;
       const conv = m => new T.MeshLambertMaterial({
         map: m.map || null, vertexColors: false, skinning: true,
-        color: m.color ? m.color.clone() : new T.Color(0.92, 0.92, 0.92), emissive: new T.Color(0.05, 0.05, 0.06),
+        color: m.color ? m.color.clone() : new T.Color(0.92, 0.92, 0.92), emissive: d.embedded ? new T.Color(0, 0, 0) : new T.Color(0.05, 0.05, 0.06),
         side: m.side, alphaTest: 0
       });
       n.material = Array.isArray(n.material) ? n.material.map(conv) : conv(n.material);
       n.frustumCulled = false;
     });
+    if (d.embedded) {
+      d.clips = Object.fromEntries(gltf.animations.map(clip => [clip.name, clip]));
+      return d;
+    }
     const PN = d.pel || 'pelvis', pel = scene.getObjectByName(PN);
     const hr = J._hr || [0, 0, 0];
     const rp = pel ? pel.position.clone() : new T.Vector3();
@@ -68,7 +72,8 @@
        ده مستقل عن وحدة الموديل وعن اسكال الهيكل، فبيظبط أي موديل Mixamo أيا كانت وحدته. */
     const gb = (ns) => { for (const n of ns) { const b = o.getObjectByName(n); if (b) return b } return null };
     const headB = gb(['Head', 'head']);
-    const feetB = ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'].map(n => o.getObjectByName(n)).filter(Boolean);
+    const footNames = d.feet || ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'];
+    const feetB = footNames.map(n => o.getObjectByName(n)).filter(Boolean);
     const wy = (b) => { const v = new T.Vector3(); b.getWorldPosition(v); return v.y };
     if (headB && feetB.length) {
       o.updateMatrixWorld(true);
@@ -116,7 +121,7 @@
       for (const k in A) { A[k].setEffectiveWeight(k === 'Idle' ? 1 : 0); W[k] = (k === 'Idle') ? 1 : 0; }
       mx.update(0.06); mx.update(0.06);
       g.updateMatrixWorld(true);
-      const fbP = ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'].map(n => o.getObjectByName(n)).filter(Boolean);
+      const fbP = footNames.map(n => o.getObjectByName(n)).filter(Boolean);
       if (fbP.length) {
         const vP = new T.Vector3(); let minP = Infinity;
         fbP.forEach(b => { b.getWorldPosition(vP); if (vP.y < minP) minP = vP.y; });
@@ -157,6 +162,7 @@
             ts = ((((ph * (want === 'Run' ? 0.68 : 1)) / (2 * PI)) % 1) + 1) % 1 * du;
           }
         }
+        if (d.embedded && !A[want]) { want = 'Idle'; ts = null; }
         for (const k in A) {
           const tgt = k === want ? 1 : 0;
           W[k] += Math.max(-fast * dt, Math.min(fast * dt, tgt - W[k]));
