@@ -190,12 +190,12 @@ const MHP=[
  {f:'mh03',file:'mawqef-crowd-c03-v1',h:1.83,stride:1.034203,g:'m'},
  {f:'mh04',file:'mawqef-crowd-c04-v1',h:1.77,stride:1.139044,g:'m'},
  {f:'mh05',file:'mawqef-crowd-c05-v1',h:1.85,stride:1.106591,g:'m'},
- {f:'mh06',file:'mawqef-crowd-c06-v1',h:1.63,stride:0.960540,g:'f'},
- {f:'mh07',file:'mawqef-crowd-c07-v1',h:1.58,stride:1.006393,g:'f'},
- {f:'mh08',file:'mawqef-crowd-c08-v1',h:1.55,stride:0.998855,g:'f'},
- {f:'mh09',file:'mawqef-crowd-c09-v1',h:1.65,stride:0.926497,g:'f'},
+ {f:'mh06',file:'mawqef-crowd-c06-v2',h:1.63,stride:0.960540,g:'f'},
+ {f:'mh07',file:'mawqef-crowd-c07-v2',h:1.58,stride:1.006393,g:'f'},
+ {f:'mh08',file:'mawqef-crowd-c08-v2',h:1.55,stride:0.998855,g:'f'},
+ {f:'mh09',file:'mawqef-crowd-c09-v2',h:1.65,stride:0.926497,g:'f'},
  {f:'mh10',file:'mawqef-crowd-c10-v1',h:1.74,stride:1.123513,g:'m'},
- {f:'mh11',file:'mawqef-crowd-c11-v1',h:1.61,stride:1.006983,g:'f'}];
+ {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'}];
 const NMC=[];
 async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
