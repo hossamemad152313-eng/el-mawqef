@@ -324,10 +324,15 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
   const bk=new THREE.Mesh(new THREE.BoxGeometry(1.8,.36,.06),pm);bk.position.set(cx2-rx*(plw/2-.44)+s.tx*1.2,SWH+.66,cz2-rz*(plw/2-.30)+s.tz*1.2);bk.rotation.y=pyaw;S.add(bk);
   for(const l of[-.78,.78]){const lg=new THREE.Mesh(new THREE.BoxGeometry(.06,.44,.36),new THREE.MeshLambertMaterial({color:0x3c3c3c}));lg.position.set(cx2-rx*(plw/2-.62)+s.tx*(1.2+l),SWH+.22,cz2-rz*(plw/2-.55)+s.tz*(1.2+l));lg.rotation.y=pyaw;S.add(lg)}
   const bin=new THREE.Mesh(new THREE.CylinderGeometry(.26,.22,.72,10),new THREE.MeshLambertMaterial({color:0x2f5a3a}));bin.position.set(cx2-rx*(plw/2-.6)-s.tx*(plen/2-1.6),SWH+.36,cz2-rz*(plw/2-.6)-s.tz*(plen/2-1.6));S.add(bin);
+  for(let k2=0;k2<Math.floor(plen/1.4);k2++){const sx2=s.x-rx*(plw/2-.08)+s.tx*(-plen/2+.7+k2*1.4),sz2=s.z-rz*(plw/2-.08)+s.tz*(-plen/2+.7+k2*1.4);
+   const st=new THREE.Mesh(new THREE.BoxGeometry(.62,.02,.16),new THREE.MeshLambertMaterial({color:k2%2?0x8a8478:0xd8d2c4}));st.position.set(sx2,SWH+.13,sz2);st.rotation.y=pyaw;S.add(st)}
+  const gr=new THREE.Mesh(new THREE.BoxGeometry(.55,.03,.55),new THREE.MeshLambertMaterial({color:0x2a2d30}));gr.position.set(s.x-rx*.2+s.tx*(plen/2-3.2),SWH+.13,s.z-rz*.2+s.tz*(plen/2-3.2));gr.rotation.y=pyaw;S.add(gr);
+  for(let k3=0;k3<10;k3++){const lx=s.x+rx*rnd(-1.6,1.4)+s.tx*rnd(-plen/2+1,plen/2-1),lz=s.z+rz*rnd(-1.6,1.4)+s.tz*rnd(-plen/2+1,plen/2-1);
+   const lt2=new THREE.Mesh(new THREE.BoxGeometry(rnd(.06,.16),.02,rnd(.06,.14)),new THREE.MeshLambertMaterial({color:[0xd8d2c0,0xc8a860,0x9a9a92,0xb06a4a][k3%4]}));lt2.position.set(lx,SWH+.135,lz);lt2.rotation.y=rnd(0,3);S.add(lt2)}
   const po=new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.85),new THREE.MeshBasicMaterial({map:posterTex()}));po.position.set(cx2-rx*(plw/2-.22)+s.tx*(plen/2-2.6),SWH+1.85,cz2-rz*(plw/2-.22)+s.tz*(plen/2-2.6));po.rotation.y=Math.atan2(-rx,-rz);S.add(po)}{const sp=plen/2-1.0,sgn=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:signTex(s.n),side:THREE.DoubleSide}));const sx=s.x-rx*1.4+s.tx*sp,sz=s.z-rz*1.4+s.tz*sp;sgn.position.set(sx,SWH+2.5,sz);sgn.rotation.y=Math.atan2(-rx,-rz);S.add(sgn);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.45,8),new THREE.MeshLambertMaterial({color:0x8a8a8a}));pole.position.set(sx,SWH+1.22,sz);S.add(pole)}
   offs.forEach(o0=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
-   const bx=s.x+s.tx*o,bz=s.z+s.tz*o;buildShelter(bx,bz,s.tx,s.tz,rx,rz)
+   const bx=s.x+s.tx*o,bz=s.z+s.tz*o;buildShelter(bx,bz,s.tx,s.tz,rx,rz,o0===0)
    if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson();if(!p)break;const x=bx-rx*rnd(.5,1.4)+s.tx*rnd(-1.5,1.5),z=bz-rz*rnd(.5,1.4)+s.tz*rnd(-1.5,1.5);p.position.set(x,0,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90,pt=d<15&&st.mode==='drive';s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(p.userData.ph||0,0,pt?1:(on?2:0),0)})})}
@@ -614,14 +619,15 @@ function buildKiosk(x,z,yaw){const G=new THREE.Group();G.position.set(x,0,z);G.r
  const bn=new THREE.Mesh(new THREE.CylinderGeometry(.24,.2,.7,10),new THREE.MeshLambertMaterial({color:0x3a5f45}));bn.position.set(1.95,.35,1.15);G.add(bn);
  for(let i=0;i<5;i++){const bo=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.26,8),new THREE.MeshLambertMaterial({color:i%2?0x7fc7e0:0xd8e8f0}));bo.position.set(1.25+ (i%3)*.14,.13+i>3?.13:.13,1.15+Math.floor(i/3)*.16);G.add(bo)}
  S.add(G);return G}
-function buildShelter(bx,bz,tx,tz,rx,rz){const G=new THREE.Group();const fm=new THREE.MeshLambertMaterial({color:0x2c4a3c}),rm=new THREE.MeshLambertMaterial({color:0x9fb3ad});
+function buildShelter(bx,bz,tx,tz,rx,rz,mid){const G=new THREE.Group();const fm=new THREE.MeshLambertMaterial({color:0x2c4a3c}),rm=new THREE.MeshLambertMaterial({color:0x9fb3ad});
  for(const dx of[-2.1,-0.7,0.7,2.1]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,2.6,8),fm);p.position.set(bx+tx*dx-rx*.92,1.3,bz+tz*dx-rz*.92);G.add(p);
   const p2=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,8),fm);p2.position.set(bx+tx*dx+rx*.55,1.3,bz+tz*dx+rz*.55);G.add(p2)}
  const roof=new THREE.Mesh(new THREE.BoxGeometry(4.8,.09,2.1),rm);roof.position.set(bx+tx*0,2.66,bz+tz*0);roof.rotation.y=Math.atan2(tx,tz);roof.rotation.x=.04;G.add(roof);
  const lip=new THREE.Mesh(new THREE.BoxGeometry(4.8,.16,.08),fm);lip.position.set(bx-rx*1.02,2.6,bz-rz*1.02);lip.rotation.y=Math.atan2(tx,tz);G.add(lip);
- const back=new THREE.Mesh(new THREE.PlaneGeometry(4.3,1.45),new THREE.MeshLambertMaterial({map:adTex(),side:THREE.DoubleSide}));back.position.set(bx-rx*.88,1.5,bz-rz*.88);back.rotation.y=Math.atan2(rx,rz);G.add(back);
- const rb=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.98),new THREE.MeshBasicMaterial({map:routeTex(),side:THREE.DoubleSide}));rb.position.set(bx+tx*2.75+rx*.2,1.75,bz+tz*2.75+rz*.2);rb.rotation.y=Math.atan2(rx,rz);G.add(rb);
- const rbf=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.08,.05),fm);rbf.position.set(bx+tx*2.75+rx*.17,1.75,bz+tz*2.75+rz*.17);rbf.rotation.y=Math.atan2(rx,rz);G.add(rbf);
+ const pm=mid?new THREE.MeshLambertMaterial({map:adTex()}):new THREE.MeshLambertMaterial({color:0x6f8f86});
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.4),pm);back.position.set(bx-rx*.88,1.5,bz-rz*.88);back.rotation.y=Math.atan2(rx,rz);G.add(back);
+ if(mid){const rbf=new THREE.Mesh(new THREE.BoxGeometry(1.45,1.08,.05),fm);rbf.position.set(bx+tx*2.75+rx*.17,1.75,bz+tz*2.75+rz*.17);rbf.rotation.y=Math.atan2(rx,rz);G.add(rbf);
+  const rb=new THREE.Mesh(new THREE.PlaneGeometry(1.35,.98),new THREE.MeshBasicMaterial({map:routeTex()}));rb.position.set(bx+tx*2.75+rx*.2,1.75,bz+tz*2.75+rz*.2);rb.rotation.y=Math.atan2(rx,rz);G.add(rb)}
  S.add(G);return G}
 function buildCity(){
  D.e.forEach(e=>{const w=e[2];e[2]=w>=11?9:(w>=8?6.5:w)});
