@@ -91,7 +91,7 @@ function inst(g,list){if(!g||!list.length)return;const root=g.scene;root.updateM
 
 /* ===== تحميل الموديلات ===== */
 const GLd=new THREE.GLTFLoader(),GM={},FAILS=[];let LOADN=0,LOADT=1;
-function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=8',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
+function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=9',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
 async function ldAll(list){const q=list.slice();const run=async()=>{while(q.length){const p=q.shift();GM[p]=await ld(p)}};await Promise.all([run(),run(),run(),run(),run()])}
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
@@ -180,7 +180,10 @@ function wrapWheels(sc){sc.updateMatrixWorld(true);const G={},all=[];sc.traverse
  const top=all.filter(o=>{for(let p=o.parent;p&&p!==sc;p=p.parent)if(all.includes(p))return false;return true});
  top.forEach(o=>{const b=o.name.replace(/_\d+$/,'');(G[b]=G[b]||[]).push(o)});
  for(const b in G){const bb=new THREE.Box3();G[b].forEach(o=>bb.expandByObject(o));if(bb.isEmpty())continue;const pv=new THREE.Group();pv.name=b;pv.userData.pv=1;pv.position.copy(bb.getCenter(new THREE.Vector3()));sc.add(pv);pv.updateMatrixWorld(true);G[b].forEach(o=>pv.attach(o))}}
-function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
+function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});if(door){g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(door),sz=bb.getSize(new THREE.Vector3()),ct=bb.getCenter(new THREE.Vector3());
+  const card=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.3,sz.z*.96),Math.max(.3,sz.y*.96)),new THREE.MeshBasicMaterial({color:0x0b0a09,side:THREE.DoubleSide}));
+  card.rotation.y=Math.PI/2;card.position.set(ct.x+.10,ct.y,ct.z);door.parent.add(card)}
+ return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
@@ -342,7 +345,7 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
   st.crew.forEach((p,ci)=>{const u=p.userData;const qx=out.x+qtx*ci*.62,qz=out.z+qtz*ci*.62,front=ci===0||st.crew.slice(0,ci).every(q=>q.userData.st>=3||!q.visible);if(u.st===4){done++;return}if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
    if(u.st===1){const dx=qx-p.position.x,dz=qz-p.position.z,d=Math.hypot(dx,dz);if(d<.12){if(front){u.st=2;u.u=0;u.yaw=p.rotation.y}else{p.rotation.y=Math.atan2(qnx,qnz);u.cw.set(0,0,0,0)}}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
    if(u.st===2){u.u=Math.min(1,u.u+dt*4);const face=Math.atan2(inn.x-out.x,inn.z-out.z),df=((face-u.yaw+PI*3)%(PI*2))-PI;p.rotation.y=u.yaw+df*u.u;u.cw.set(0,0,0,0);if(u.u>=1){u.st=3;u.u=0}}
-   if(u.st===3){u.u=Math.min(1,u.u+dt/1.1);const e=u.u,sm=e*e*(3-2*e);p.position.set(out.x+(inn.x-out.x)*sm,.40*Math.min(1,sm*1.18),out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}});
+   if(u.st===3){u.u=Math.min(1,u.u+dt/1.5);const e=u.u,b2=Math.max(0,Math.min(1,(e-.38)/.62)),sm=b2*b2*(3-2*b2);p.position.set(out.x+(inn.x-out.x)*sm,.40*sm,out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}});
   if(done>=st.crew.length||st.btm>18){st.bp=3;st.btm=0}}
  else{doorSet(Math.max(0,st.door-dt/.8));if(st.door<=0){finishBoard();return}}
  const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z);
