@@ -91,7 +91,7 @@ function inst(g,list){if(!g||!list.length)return;const root=g.scene;root.updateM
 
 /* ===== تحميل الموديلات ===== */
 const GLd=new THREE.GLTFLoader(),GM={},FAILS=[];let LOADN=0,LOADT=1;
-function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=21',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
+function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=22',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
 async function ldAll(list){const q=list.slice();const run=async()=>{while(q.length){const p=q.shift();GM[p]=await ld(p)}};await Promise.all([run(),run(),run(),run(),run()])}
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
@@ -209,6 +209,8 @@ const MHP=[
  {f:'mh10',file:'mawqef-crowd-c10-v1',h:1.74,stride:1.123513,g:'m'},
  {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
+ {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw1',file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw4',file:'mawqef-suit2',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
