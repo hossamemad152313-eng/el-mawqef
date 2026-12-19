@@ -130,9 +130,33 @@
     } catch (e) {}
     /* الأرض من هندسة الموديل نفسها: عضم MPFB بوحدة مختلفة عن الميش، فأي ضبط
        على عظمة القدم بيغرق الشخصية. نقيس أقل نقطة في الهندسة بعد الـidle. */
-    o.updateMatrixWorld(true);
-    const gb2 = new T.Box3().setFromObject(o);
-    if (isFinite(gb2.min.y)) { o.position.y -= gb2.min.y; d.yoff = o.position.y; }
+    /* لو الموديل عنده عضم قدم: نقيس على العضم في الـidle وفي دورة المشي كلها،
+       مش على بوكس الهندسة (البوكس بيقرا وضع البايند فبيرفع الشخصية فوق الأرض).
+       الموديلات اللي بلا عضم بس هي اللي بتتقاس بالهندسة. */
+    const footBones = footNames.map(n => o.getObjectByName(n)).filter(Boolean);
+    if (footBones.length) {
+      try {
+        const vF = new T.Vector3();
+        const minFoot = () => { o.updateMatrixWorld(true); let m = Infinity; footBones.forEach(b => { b.getWorldPosition(vF); if (vF.y < m) m = vF.y; }); return m; };
+        for (const k in A) A[k].setEffectiveWeight(k === 'Idle' ? 1 : 0);
+        mx.update(0.06); mx.update(0.06);
+        let lo = minFoot();
+        const wc = d.clips && d.clips['Walk'], wa = A['Walk'];
+        if (wc && wa) {
+          for (const k in A) A[k].setEffectiveWeight(k === 'Walk' ? 1 : 0);
+          const N = 8, dur = wc.duration || 1;
+          for (let i = 0; i < N; i++) { wa.time = dur * i / N; mx.update(0); const m = minFoot(); if (m < lo) lo = m; }
+          wa.time = 0;
+        }
+        if (isFinite(lo)) { o.position.y = (o.position.y || 0) - lo; d.yoff = o.position.y; }
+        for (const k in A) A[k].setEffectiveWeight(k === 'Idle' ? 1 : 0);
+        mx.update(0);
+      } catch (e) {}
+    } else {
+      o.updateMatrixWorld(true);
+      const gb2 = new T.Box3().setFromObject(o);
+      if (isFinite(gb2.min.y)) { o.position.y -= gb2.min.y; d.yoff = o.position.y; }
+    }
     const handB = o.getObjectByName(d.hand || 'hand_r');
     const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
     const cw = {
