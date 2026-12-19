@@ -252,7 +252,7 @@ const PHGT=[1.0,1.01,0.99,1.0,1.02,0.98,1.0,1.01,0.99,1.0,1.01,0.99];
 let ROSTER=null,RI=0;
 function buildRoster(){ROSTER=[];if(!NMC.length)return;
  NMC.forEach(d=>{if(!d.pal)d.pal=[[1,1,1]]});
- for(let i=0;i<16;i++){const d=NMC[i%NMC.length];ROSTER.push({d,t:PTINT[i%PTINT.length],s:PHGT[i%PHGT.length]})}
+ for(let i=0;i<Math.max(16,NMC.length);i++){const d=NMC[i%NMC.length];ROSTER.push({d,t:PTINT[i%PTINT.length],s:PHGT[i%PHGT.length]})}
  ROSTER.sort(()=>0)}
 function mkPerson(idx){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
  const r=ROSTER[(idx===undefined?RI++:idx)%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
