@@ -91,7 +91,7 @@ function inst(g,list){if(!g||!list.length)return;const root=g.scene;root.updateM
 
 /* ===== تحميل الموديلات ===== */
 const GLd=new THREE.GLTFLoader(),GM={},FAILS=[];let LOADN=0,LOADT=1;
-function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=23',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
+function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=24',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
 async function ldAll(list){const q=list.slice();const run=async()=>{while(q.length){const p=q.shift();GM[p]=await ld(p)}};await Promise.all([run(),run(),run(),run(),run()])}
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
