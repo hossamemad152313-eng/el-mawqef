@@ -219,6 +219,7 @@ const MHP=[
    thighl:'LeftUpLeg',shinl:'LeftLeg',footl:'LeftFoot',toel:'LeftToeBase',
    thighr:'RightUpLeg',shinr:'RightLeg',footr:'RightFoot',toer:'RightToeBase'}},
  {f:'cw5',file:'mawqef-player2',h:1.80,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
+  cmap:{Walk:'Moving_Walk_01',Idle:'Standing_01',Hail:'Standing_03'},
   al:{ccbasewaist:'Spine',ccbasespine01:'Spine1',ccbasespine02:'Spine2',ccbasenecktwist01:'Neck',ccbasehead:'Head',
    ccbaselclavicle:'LeftShoulder',ccbaselupperarm:'LeftArm',ccbaselforearm:'LeftForearm',ccbaselhand:'LeftHand',
    ccbaserclavicle:'RightShoulder',ccbaserupperarm:'RightArm',ccbaserforearm:'RightForearm',ccbaserhand:'RightHand',
@@ -230,6 +231,8 @@ async function setupChars(){try{
   const d={f:f.f,file:f.f,rig:f.rig||'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,nat:f.nat,
    pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R'],al:f.al};
   UE.setup(d,g);
+  /* اللي عنده حركته الأصلية بيستخدمها زي ما هي: مشي الموديل بتاعه أدق من أي تحويل. */
+  if(f.cmap&&d.clips){for(const k in f.cmap){const c=d.clips[f.cmap[k]];if(c)d.clips[k]=c}}
   if(d.clips&&!d.clips.Idle&&d.clips.Walk){const w=d.clips.Walk,tr=w.tracks.map(t=>{const c=t.clone();c.times=new Float32Array([0]);c.values=t.values.slice(0,t.getValueSize());return c});d.clips.Idle=new THREE.AnimationClip('Idle',0,tr)}
   NMC.push(d)}
  /* اللي عنده عضم ومفيش عنده مشي: ناخد الحركة من اللي بيمشي أصلاً.

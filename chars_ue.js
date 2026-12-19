@@ -108,11 +108,16 @@
     const nrm = (x) => String(x).replace(/[^a-z0-9]/gi, '').toLowerCase();
     const bones = [];
     o.traverse(n => { if (n.isBone) bones.push(n) });
+    /* أسماء العضم بتيجي بأرقام في الآخر (LeftFoot_059، Head_052) فالمطابقة
+       بالاسم المنضّف لازم تشيل الأرقام من الطرفين، وإلا العضم مش بيتلاقى
+       والقياس بيرجع لطريقة غلط وتطلع الشخصية عملاقة. */
+    const flat = (x) => nrm(x).replace(/[0-9]+$/, '');
     const findB = (nm) => {
       if (!nm) return null;
       const hit = o.getObjectByName(nm); if (hit) return hit;
-      const k = nrm(nm);
-      return bones.find(b => nrm(b.name) === k) || bones.find(b => nrm(b.name).endsWith(k)) || null;
+      const k = nrm(nm), k2 = flat(nm);
+      return bones.find(b => nrm(b.name) === k) || bones.find(b => flat(b.name) === k2)
+        || bones.find(b => nrm(b.name).endsWith(k)) || null;
     };
     const gb = (ns) => { for (const n of ns) { const b = findB(n); if (b) return b } return null };
     const headB = gb(['Head', 'head']);
@@ -130,7 +135,7 @@
         d.yoff = -footY2; o.position.y = d.yoff;
       }
     } else {
-      let bbB = boneBox(), hb = bbB.max.y - bbB.min.y;
+      let bbB = new T.Box3().setFromObject(o), hb = bbB.max.y - bbB.min.y;
       if (hb > 0.002 && Math.abs(hb - d.h) > 0.05) {
         o.scale.multiplyScalar(d.h / hb);
         o.updateMatrixWorld(true);
