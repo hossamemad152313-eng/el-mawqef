@@ -130,7 +130,7 @@
     /* القياس من صندوق الجسم الظاهر نفسه: بعض الموديلات عضمها بوحدة والهندسة
        بوحدة تانية، فأي قياس من العضم بيطلع الشخصية عملاقة أو قزمة. */
     {
-      const gb0 = new T.Box3().setFromObject(o), hh0 = gb0.max.y - gb0.min.y;
+      const gb0 = skinnedBox(o), hh0 = gb0.max.y - gb0.min.y;
       if (hh0 > 1e-4 && Math.abs(hh0 - d.h) > 0.05) {
         o.scale.multiplyScalar(d.h / hh0);
         o.updateMatrixWorld(true);
