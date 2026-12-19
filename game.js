@@ -237,7 +237,9 @@ async function setupChars(){try{
  const d0=NMC.find(x=>x.f==='cw0'), d1=NMC.find(x=>x.f==='cw1');
  if(d0&&d1)for(const d of NMC){
   if(!d.scene||(d.clips&&d.clips.Walk))continue;
-  const sc=(d.h||1.8)/(d1.h||1.76);
+  /* إزاحة الحوض بتتنقل بس لما العضم من نفس العيلة؛ العضم المختلف بيحوّل
+     الإزاحة لمكان تاني والشخصية تطلع طايرة. */
+  const sc=(d.rig==='mixamo')?((d.h||1.8)/(d1.h||1.76)):0;
   const g2=(src,clip)=>UE.retargetClip(clip,d.scene,src.scene,d.al,sc);
   d.clips=d.clips||{};
   const w=d1.clips.Walk?g2(d1,d1.clips.Walk):null; if(w)d.clips.Walk=w;
