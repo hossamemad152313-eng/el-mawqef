@@ -42,12 +42,10 @@
   function setup(d, gltf, J) {
     const scene = gltf.scene;
     scene.updateMatrixWorld(true);
-    /* الطول من الجسم نفسه بعد ما الهيكل يتحرك، مش من رقم في الجدول ومش من
-       صندوق وضع الاستعداد: الاتنين بيتقاسوا قبل ما العضم يشتغل فبيطلعوا غلط. */
-    const box = skinnedBox(scene);
-    const size = box.getSize(new T.Vector3());
-    d.k = d.h / (size.y || 1.8);
-    d.yoff = -box.min.y * d.k;
+    if (d.nat) { d.k = d.h / d.nat; d.yoff = 0; }
+    else { const box = new T.Box3().setFromObject(scene), size = box.getSize(new T.Vector3());
+      d.k = d.h / (size.y || 1.8);
+      d.yoff = -box.min.y * d.k; }
     d.scene = scene;
     scene.traverse(n => {
       if (!n.isSkinnedMesh) return;
