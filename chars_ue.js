@@ -264,7 +264,9 @@
           else if (W[k] > 0) A[k].time = (A[k].time + dt) % (d.clips[k].duration || 1);
         }
         o.position.y = baseY + (sit ? sitLift : 0);
-        mx.update(0);
+        /* الميكسر لازم يتقدّم بخطوة صغيرة مش صفر: بعض النسخ بتتجاهل
+           التحديث الصفري فالحركة المكتوبة في الملف مابتظهرش. */
+        mx.update(0.0001);
       },
       fp(on) {
         if (this._fp === on) return; this._fp = on;
