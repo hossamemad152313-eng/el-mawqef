@@ -229,7 +229,7 @@ const NMC=[];
 async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
   const d={f:f.f,file:f.f,rig:f.rig||'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,nat:f.nat,
-   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R'],al:f.al};
+   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R'],al:f.al,upx:f.upx};
   UE.setup(d,g);
   /* اللي عنده حركته الأصلية بيستخدمها زي ما هي: مشي الموديل بتاعه أدق من أي تحويل. */
   if(f.cmap&&d.clips){for(const k in f.cmap){const c=d.clips[f.cmap[k]];if(c)d.clips[k]=c}}
