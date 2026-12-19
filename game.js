@@ -228,7 +228,7 @@ const NMC=[];
 async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
   const d={f:f.f,file:f.f,rig:f.rig||'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,nat:f.nat,
-   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R']};
+   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R'],al:f.al};
   UE.setup(d,g);
   if(d.clips&&!d.clips.Idle&&d.clips.Walk){const w=d.clips.Walk,tr=w.tracks.map(t=>{const c=t.clone();c.times=new Float32Array([0]);c.values=t.values.slice(0,t.getValueSize());return c});d.clips.Idle=new THREE.AnimationClip('Idle',0,tr)}
   NMC.push(d)}
