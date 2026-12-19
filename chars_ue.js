@@ -129,7 +129,7 @@
     const wy = (b) => { const v = new T.Vector3(); b.getWorldPosition(v); return v.y };
     /* الموديلات اللي هندستها وعضمها بوحدتين مختلفتين بيغلط فيها أي قياس
        تلقائي، فبناخد الطول من الجدول على طول (kfix). */
-    {
+    if (!d.kfix) {
       const gb0 = new T.Box3().setFromObject(o), hh0 = gb0.max.y - gb0.min.y;
       if (hh0 > 1e-4 && Math.abs(hh0 - d.h) > 0.05) {
         o.scale.multiplyScalar(d.h / hh0);
@@ -151,9 +151,12 @@
       if (isFinite(bbB.min.y)) { d.yoff = -bbB.min.y; o.position.y = d.yoff; }
     }
     /* تأكيد إن أقل نقطة في الجسم على الأرض مهما كانت وحدة الهيكل العضمي */
-    o.updateMatrixWorld(true);
-    const gbb = new T.Box3().setFromObject(o);
-    if (isFinite(gbb.min.y)) o.position.y -= gbb.min.y;
+    if (d.kfix) { o.position.y = d.yfix || 0; }
+    else {
+      o.updateMatrixWorld(true);
+      const gbb = new T.Box3().setFromObject(o);
+      if (isFinite(gbb.min.y)) o.position.y -= gbb.min.y;
+    }
     o.traverse(n => {
       if (n.isSkinnedMesh) {
         n.castShadow = n.receiveShadow = false;

@@ -209,8 +209,8 @@ const MHP=[
  {f:'mh10',file:'mawqef-crowd-c10-v1',h:1.74,stride:1.123513,g:'m'},
  {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
- {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw1',file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw4',file:'mawqef-suit2',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
@@ -229,7 +229,7 @@ const NMC=[];
 async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
   const d={f:f.f,file:f.f,rig:f.rig||'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,nat:f.nat,
-   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R'],al:f.al};
+   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R'],al:f.al,kfix:f.kfix,yfix:f.yfix};
   UE.setup(d,g);
   /* اللي عنده حركته الأصلية بيستخدمها زي ما هي: مشي الموديل بتاعه أدق من أي تحويل. */
   if(f.cmap&&d.clips){for(const k in f.cmap){const c=d.clips[f.cmap[k]];if(c)d.clips[k]=c}}
