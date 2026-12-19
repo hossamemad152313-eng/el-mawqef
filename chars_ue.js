@@ -124,17 +124,21 @@
     const footNames = d.feet || ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'];
     const feetB = footNames.map(n => findB(n)).filter(Boolean);
     const wy = (b) => { const v = new T.Vector3(); b.getWorldPosition(v); return v.y };
-    if (headB && feetB.length) {
-      o.updateMatrixWorld(true);
-      const footY = Math.min.apply(null, feetB.map(wy));
-      const span = wy(headB) - footY;
-      if (span > 1e-5) {
-        const sc = (d.h * 0.88) / span;
-        if (Math.abs(sc - 1) > 0.02) { o.scale.multiplyScalar(sc); o.updateMatrixWorld(true); }
-        const footY2 = Math.min.apply(null, feetB.map(wy));
-        d.yoff = -footY2; o.position.y = d.yoff;
+    /* القياس من صندوق الجسم الظاهر نفسه: بعض الموديلات عضمها بوحدة والهندسة
+       بوحدة تانية، فأي قياس من العضم بيطلع الشخصية عملاقة أو قزمة. */
+    {
+      const gb0 = new T.Box3().setFromObject(o), hh0 = gb0.max.y - gb0.min.y;
+      if (hh0 > 1e-4 && Math.abs(hh0 - d.h) > 0.05) {
+        o.scale.multiplyScalar(d.h / hh0);
+        o.updateMatrixWorld(true);
       }
-    } else {
+      if (headB && feetB.length) {
+        o.updateMatrixWorld(true);
+        const footY = Math.min.apply(null, feetB.map(wy));
+        if (isFinite(footY)) { d.yoff = -footY; o.position.y = d.yoff; }
+      }
+    }
+    if (false) {
       let bbB = new T.Box3().setFromObject(o), hb = bbB.max.y - bbB.min.y;
       if (hb > 0.002 && Math.abs(hb - d.h) > 0.05) {
         o.scale.multiplyScalar(d.h / hb);
