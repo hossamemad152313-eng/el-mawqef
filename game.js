@@ -91,7 +91,7 @@ function inst(g,list){if(!g||!list.length)return;const root=g.scene;root.updateM
 
 /* ===== تحميل الموديلات ===== */
 const GLd=new THREE.GLTFLoader(),GM={},FAILS=[];let LOADN=0,LOADT=1;
-function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=17',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
+function ld(path){return new Promise(r=>{GLd.load(path+'.glb?cv=18',g=>{LOADN++;__prog(35+55*LOADN/LOADT);r(g)},undefined,e=>{FAILS.push(path);LOADN++;r(null)})})}
 async function ldAll(list){const q=list.slice();const run=async()=>{while(q.length){const p=q.shift();GM[p]=await ld(p)}};await Promise.all([run(),run(),run(),run(),run()])}
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
@@ -210,15 +210,15 @@ const MHP=[
  {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw1',file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
- {f:'cw2',file:'mawqef-racing',h:1.65,stride:1.30,g:'f',nat:1.65,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw3',file:'mawqef-elder',h:1.70,stride:1.34,g:'m',nat:1.70,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw4',file:'mawqef-suit',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
+ {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw4',file:'mawqef-suit2',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
    shoulderl:'LeftShoulder',upperarml:'LeftArm',forearml:'LeftForearm',handl:'LeftHand',
    shoulderr:'RightShoulder',upperarmr:'RightArm',forearmr:'RightForearm',handr:'RightHand',
    thighl:'LeftUpLeg',shinl:'LeftLeg',footl:'LeftFoot',toel:'LeftToeBase',
    thighr:'RightUpLeg',shinr:'RightLeg',footr:'RightFoot',toer:'RightToeBase'}},
- {f:'cw5',file:'mawqef-player',h:1.80,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
+ {f:'cw5',file:'mawqef-player2',h:1.80,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
   al:{ccbasewaist:'Spine',ccbasespine01:'Spine1',ccbasespine02:'Spine2',ccbasenecktwist01:'Neck',ccbasehead:'Head',
    ccbaselclavicle:'LeftShoulder',ccbaselupperarm:'LeftArm',ccbaselforearm:'LeftForearm',ccbaselhand:'LeftHand',
    ccbaserclavicle:'RightShoulder',ccbaserupperarm:'RightArm',ccbaserforearm:'RightForearm',ccbaserhand:'RightHand',
@@ -236,15 +236,19 @@ async function setupChars(){try{
     الترتيب: مشي من mr_man_walking، ووقوف وسلام من cool_man. */
  const d0=NMC.find(x=>x.f==='cw0'), d1=NMC.find(x=>x.f==='cw1');
  if(d0&&d1)for(const d of NMC){
-  if(!d.scene||(d.clips&&d.clips.Walk))continue;
+  if(!d.scene)continue;
+  /* الحركة المدمجة بتتحسب بس لو بتمسّ عضم كفاية. كليب فيه 22 مسار على
+     هيكل 63 عظمة بيسيب الباقي في وضع الوقوف، فالنتيجة تمثال مرفوع الإيد.
+     أقل من الحد ده يبقى الكليب ناقص وبيتبدل بواحد كامل من اللي بيمشي. */
+  const cov=clip=>{if(!clip)return 0;let n=0;for(const t of clip.tracks){const bn=t.name.slice(0,t.name.lastIndexOf('.'));if(d.scene.getObjectByName(bn))n++}return n};
   /* إزاحة الحوض بتتنقل بس لما العضم من نفس العيلة؛ العضم المختلف بيحوّل
      الإزاحة لمكان تاني والشخصية تطلع طايرة. */
   const sc=(d.rig==='mixamo')?((d.h||1.8)/(d1.h||1.76)):0;
   const g2=(src,clip)=>UE.retargetClip(clip,d.scene,src.scene,d.al,sc);
   d.clips=d.clips||{};
-  const w=d1.clips.Walk?g2(d1,d1.clips.Walk):null; if(w)d.clips.Walk=w;
-  const i=d0.clips.Idle?g2(d0,d0.clips.Idle):null; if(i)d.clips.Idle=i;
-  const h=d0.clips.Hail?g2(d0,d0.clips.Hail):null; if(h)d.clips.Hail=h;
+  if(cov(d.clips.Walk)<40&&d1.clips.Walk)d.clips.Walk=g2(d1,d1.clips.Walk);
+  if(cov(d.clips.Idle)<20&&d0.clips.Idle)d.clips.Idle=g2(d0,d0.clips.Idle);
+  if(cov(d.clips.Hail)<20&&d0.clips.Hail)d.clips.Hail=g2(d0,d0.clips.Hail);
   if(!d.clips.Idle&&d.clips.Walk){const tr=d.clips.Walk.tracks.map(t=>{const c=t.clone();c.times=new Float32Array([0]);c.values=t.values.slice(0,t.getValueSize());return c});d.clips.Idle=new THREE.AnimationClip('Idle',0,tr)}
  }}
  catch(e){FAILS.push('mh:'+e.message)}}
