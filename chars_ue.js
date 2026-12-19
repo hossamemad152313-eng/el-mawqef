@@ -70,10 +70,22 @@
     };
     /* الطول من العضم نفسه مش من بوكس الهندسة: مسافة عظمة الراس عن اقل عظمة في القدم.
        ده مستقل عن وحدة الموديل وعن اسكال الهيكل، فبيظبط أي موديل Mixamo أيا كانت وحدته. */
-    const gb = (ns) => { for (const n of ns) { const b = o.getObjectByName(n); if (b) return b } return null };
+    /* أسماء العضم في الملف مش زي ما هي بعد التحميل: three.js بيشيل النقطتين من
+       mixamorig:LeftFoot فتصبح mixamorigLeftFoot. فبنطابق بالاسم المظبوط،
+       وبعد تنضيف الحروف، وبآخر الاسم. من غير ده البحث بيفشل والقياس بيرجع للهندسة. */
+    const nrm = (x) => String(x).replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const bones = [];
+    o.traverse(n => { if (n.isBone) bones.push(n) });
+    const findB = (nm) => {
+      if (!nm) return null;
+      const hit = o.getObjectByName(nm); if (hit) return hit;
+      const k = nrm(nm);
+      return bones.find(b => nrm(b.name) === k) || bones.find(b => nrm(b.name).endsWith(k)) || null;
+    };
+    const gb = (ns) => { for (const n of ns) { const b = findB(n); if (b) return b } return null };
     const headB = gb(['Head', 'head']);
     const footNames = d.feet || ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'];
-    const feetB = footNames.map(n => o.getObjectByName(n)).filter(Boolean);
+    const feetB = footNames.map(n => findB(n)).filter(Boolean);
     const wy = (b) => { const v = new T.Vector3(); b.getWorldPosition(v); return v.y };
     if (headB && feetB.length) {
       o.updateMatrixWorld(true);
@@ -121,7 +133,7 @@
       for (const k in A) { A[k].setEffectiveWeight(k === 'Idle' ? 1 : 0); W[k] = (k === 'Idle') ? 1 : 0; }
       mx.update(0.06); mx.update(0.06);
       g.updateMatrixWorld(true);
-      const fbP = footNames.map(n => o.getObjectByName(n)).filter(Boolean);
+      const fbP = footNames.map(n => findB(n)).filter(Boolean);
       if (fbP.length) {
         const vP = new T.Vector3(); let minP = Infinity;
         fbP.forEach(b => { b.getWorldPosition(vP); if (vP.y < minP) minP = vP.y; });
@@ -133,7 +145,7 @@
     /* لو الموديل عنده عضم قدم: نقيس على العضم في الـidle وفي دورة المشي كلها،
        مش على بوكس الهندسة (البوكس بيقرا وضع البايند فبيرفع الشخصية فوق الأرض).
        الموديلات اللي بلا عضم بس هي اللي بتتقاس بالهندسة. */
-    const footBones = footNames.map(n => o.getObjectByName(n)).filter(Boolean);
+    const footBones = footNames.map(n => findB(n)).filter(Boolean);
     if (footBones.length) {
       try {
         const vF = new T.Vector3();
@@ -157,7 +169,7 @@
       const gb2 = new T.Box3().setFromObject(o);
       if (isFinite(gb2.min.y)) { o.position.y -= gb2.min.y; d.yoff = o.position.y; }
     }
-    const handB = o.getObjectByName(d.hand || 'hand_r');
+    const handB = findB(d.hand || 'hand_r');
     const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
     const cw = {
       g, mid: g, mats, d, ue: 1, sit: 0, ph: 0, amp: 0, pt: 0, pa: 0, ht: 0, dead: -1, hold: null, lt: 0,
@@ -204,7 +216,7 @@
       },
       fp(on) {
         if (this._fp === on) return; this._fp = on;
-        const hb = o.getObjectByName(d.head || 'head');
+        const hb = findB(d.head || 'head');
         if (hb) hb.scale.setScalar(on ? 0.001 : 1);
       },
       hail(on) { this.hl = on ? 1 : 0; },
