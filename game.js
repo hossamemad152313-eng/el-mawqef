@@ -215,7 +215,9 @@ async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
   const d={f:f.f,file:f.f,rig:f.rig||'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,nat:f.nat,
    pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R']};
-  UE.setup(d,g);NMC.push(d)}}
+  UE.setup(d,g);
+  if(d.clips&&!d.clips.Idle&&d.clips.Walk){const w=d.clips.Walk,tr=w.tracks.map(t=>{const c=t.clone();c.times=new Float32Array([0]);c.values=t.values.slice(0,t.getValueSize());return c});d.clips.Idle=new THREE.AnimationClip('Idle',0,tr)}
+  NMC.push(d)}}
  catch(e){FAILS.push('mh:'+e.message)}}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
