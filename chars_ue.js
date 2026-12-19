@@ -247,5 +247,41 @@
     return cw;
   }
 
-  global.UE = { setup, make, CLIPS };
+
+  /* إعادة توجيه كليب من موديل تاني: بنشيل وضع الراحة من كل مفتاح في المصدر
+     ونحطّه على وضع راحة الهدف. كده الكليب بيشتغل على عضم مختلف الأسماء
+     والاتجاهات، بدل ما ننسخ الدوران على طول فيتكسّر الجسم. */
+  function retargetClip(clip, target, source, alias, scale) {
+    const nrm = x => String(x).replace(/_\d+$/, '').replace(/[^a-z0-9]/gi, '').toLowerCase().replace(/^mixamorig/, '');
+    const sb = {};
+    source.traverse(n => { if (n.isBone) { const k = nrm(n.name); if (!sb[k]) sb[k] = n } });
+    const al = {}; for (const k in (alias || {})) al[nrm(k)] = nrm(alias[k]);
+    const pairs = [];
+    target.traverse(n => { if (!n.isBone) return; const k = nrm(n.name); const sk = al[k] || k; if (sb[sk]) pairs.push([n, sb[sk]]) });
+    const byName = {}; pairs.forEach(pr => { byName[pr[1].name] = pr });
+    const sRest = new T.Quaternion(), tRest = new T.Quaternion(), q = new T.Quaternion(), qd = new T.Quaternion();
+    const tracks = [];
+    for (const tr of clip.tracks) {
+      const dot = tr.name.lastIndexOf('.');
+      if (dot < 0) continue;
+      const bname = tr.name.slice(0, dot), prop = tr.name.slice(dot + 1);
+      const pr = byName[bname]; if (!pr) continue;
+      const tb = pr[0], sbn = pr[1];
+      if (prop === 'quaternion') {
+        sRest.copy(sbn.quaternion).invert(); tRest.copy(tb.quaternion);
+        const v = new Float32Array(tr.values.length);
+        for (let i = 0; i < tr.values.length; i += 4) {
+          q.fromArray(tr.values, i); qd.copy(q).multiply(sRest); q.copy(qd).multiply(tRest); q.toArray(v, i);
+        }
+        tracks.push(new T.QuaternionKeyframeTrack(tb.name + '.quaternion', Array.from(tr.times), Array.from(v)));
+      } else if (prop === 'position' && scale) {
+        const v = new Float32Array(tr.values.length);
+        for (let i = 0; i < tr.values.length; i++) v[i] = tr.values[i] * scale;
+        tracks.push(new T.VectorKeyframeTrack(tb.name + '.position', Array.from(tr.times), Array.from(v)));
+      }
+    }
+    return tracks.length ? new T.AnimationClip(clip.name, clip.duration, tracks) : null;
+  }
+
+  global.UE = { setup, make, CLIPS, retargetClip };
 })(typeof window !== 'undefined' ? window : globalThis);
