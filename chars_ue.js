@@ -6,14 +6,48 @@
   const T = global.THREE, PI = Math.PI;
   const CLIPS = ['Idle', 'Walk', 'Run', 'Punch', 'Kick', 'Hit Reaction', 'Death', 'Pointing', 'Wave', 'Sitting Idle'];
 
+
+  /* صندوق الجسم الحقيقي في الوضع الحالي: كل رأس بيتحسب بالعضم اللي شايله. */
+  function skinnedBox(scene) {
+    const box = new T.Box3(), v = new T.Vector3(), t = new T.Vector3(), acc = new T.Vector3(), m = new T.Matrix4();
+    scene.updateMatrixWorld(true);
+    scene.traverse(o => {
+      if (!o.isSkinnedMesh || !o.skeleton) return;
+      const g = o.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      if (!pos) return;
+      if (!si || !sw) { box.expandByObject(o); return }
+      o.skeleton.update();
+      const bm = o.skeleton.boneMatrices;
+      if (!bm || !bm.length) { box.expandByObject(o); return }
+      const sa = si.array, wa = sw.array, sis = si.itemSize, wis = sw.itemSize, pa = pos.array;
+      const step = Math.max(1, Math.floor(pos.count / 900));
+      for (let i = 0; i < pos.count; i += step) {
+        v.set(pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]).applyMatrix4(o.bindMatrix);
+        acc.set(0, 0, 0);
+        for (let k = 0; k < 4; k++) {
+          const w = wa[i * wis + k]; if (!w) continue;
+          const ji = sa[i * sis + k]; if (ji * 16 >= bm.length) continue;
+          m.fromArray(bm, ji * 16);
+          acc.addScaledVector(t.copy(v).applyMatrix4(m), w);
+        }
+        acc.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld);
+        box.expandByPoint(acc);
+      }
+    });
+    if (box.isEmpty()) box.setFromObject(scene);
+    return box;
+  }
+
   /* يجهّز شخصية محمّلة: الحجم، الخامات، والـclips بأسماء عضمها */
   function setup(d, gltf, J) {
     const scene = gltf.scene;
     scene.updateMatrixWorld(true);
-    if (d.nat) { d.k = d.h / d.nat; d.yoff = 0; }
-    else { const box = new T.Box3().setFromObject(scene), size = box.getSize(new T.Vector3());
-      d.k = d.h / (size.y || 1.8);
-      d.yoff = -box.min.y * d.k; }
+    /* الطول من الجسم نفسه بعد ما الهيكل يتحرك، مش من رقم في الجدول ومش من
+       صندوق وضع الاستعداد: الاتنين بيتقاسوا قبل ما العضم يشتغل فبيطلعوا غلط. */
+    const box = skinnedBox(scene);
+    const size = box.getSize(new T.Vector3());
+    d.k = d.h / (size.y || 1.8);
+    d.yoff = -box.min.y * d.k;
     d.scene = scene;
     scene.traverse(n => {
       if (!n.isSkinnedMesh) return;
@@ -257,7 +291,23 @@
     source.traverse(n => { if (n.isBone) { const k = nrm(n.name); if (!sb[k]) sb[k] = n } });
     const al = {}; for (const k in (alias || {})) al[nrm(k)] = nrm(alias[k]);
     const pairs = [];
-    target.traverse(n => { if (!n.isBone) return; const k = nrm(n.name); const sk = al[k] || k; if (sb[sk]) pairs.push([n, sb[sk]]) });
+    const usedS = {};
+    target.traverse(n => { if (!n.isBone) return; const k = nrm(n.name); const sk = al[k] || k; if (sb[sk]) { pairs.push([n, sb[sk]]); usedS[sk] = 1 } });
+    /* العضم اللي مالوش اسم مطابق في المصدر بيتطابق بالمكان: كل عظمة بتتقاس
+       بالنسبة لطول جسمها وبُعدها عن مركزه، فأقرب واحدة في المصدر تاخدها.
+       من غير ده أي هيكل بأسماء مختلفة بيفضل واقف في وضع الاستعداد. */
+    const geo = sc => { const b = new T.Box3().setFromObject(sc), c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3());
+      const hgt = sz.y || 1, list = [];
+      sc.traverse(n => { if (!n.isBone) return; const w = n.getWorldPosition(new T.Vector3()); list.push({ n, v: w.sub(c).divideScalar(hgt) }) });
+      return list };
+    const srcList = geo(source), tgtList = geo(target);
+    const free = srcList.filter(e => !usedS[nrm(e.n.name)]);
+    for (const te of tgtList) {
+      if (pairs.some(pr => pr[0] === te.n)) continue;
+      let best = null, bd = 0.32;
+      for (let i = 0; i < free.length; i++) { const d2 = free[i].v.distanceTo(te.v); if (d2 < bd) { bd = d2; best = i } }
+      if (best !== null) { const s2 = free.splice(best, 1)[0]; pairs.push([te.n, s2.n]) }
+    }
     const byName = {}; pairs.forEach(pr => { byName[pr[1].name] = pr });
     const sRest = new T.Quaternion(), tRest = new T.Quaternion(), q = new T.Quaternion(), qd = new T.Quaternion();
     const tracks = [];
