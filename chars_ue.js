@@ -183,6 +183,11 @@
         if (this.cl !== null && this.cl !== undefined && d.clips['Climb']) {
           const du = d.clips['Climb'].duration || 1.1;
           want = 'Climb'; ts = Math.min(du - 0.02, Math.max(0, this.cl) * du); fast = 30;
+        } else if (this.cl !== null && this.cl !== undefined && d.clips['Walk']) {
+          /* الموديل ده مفيهوش كليب طلوع: بنجمّد المشي على لحظة رفع الرجل
+             وهو طالع على السلم، بدل ما يطلع واقف متخشّب. */
+          const du = d.clips['Walk'].duration || 1;
+          want = 'Walk'; ts = du * 0.28; fast = 30;
         } else if (this.hl && d.clips['Hail']) { want = 'Hail'; ts = null; fast = 10; }
         if (this.pt) {
           const el = (now - this.pt) / 1000, nm = this.pa ? 'Kick' : 'Punch', du = d.clips[nm] ? d.clips[nm].duration : 1;
@@ -193,7 +198,7 @@
           if (el * 2.5 >= du) this.ht = 0; else { want = 'Hit Reaction'; ts = el * 2.5; fast = 30; }
         }
         if (want === 'Idle') {
-          if (sit) want = 'Sitting Idle';
+          if (sit) want = d.clips['Sitting Idle'] ? 'Sitting Idle' : (d.clips['sit'] ? 'sit' : 'Idle');
           else if (wave > 1.5 && d.clips['Wave']) want = 'Wave';
           else if (wave > 0.5) want = 'Pointing';
           else if (a2 >= 0.05) {
