@@ -211,14 +211,14 @@ const MHP=[
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw1',file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
- {f:'cw4',file:'mawqef-suit2',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
+ {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
+ {f:'cw4',gy:0.094,file:'mawqef-suit2',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
    shoulderl:'LeftShoulder',upperarml:'LeftArm',forearml:'LeftForearm',handl:'LeftHand',
    shoulderr:'RightShoulder',upperarmr:'RightArm',forearmr:'RightForearm',handr:'RightHand',
    thighl:'LeftUpLeg',shinl:'LeftLeg',footl:'LeftFoot',toel:'LeftToeBase',
    thighr:'RightUpLeg',shinr:'RightLeg',footr:'RightFoot',toer:'RightToeBase'}},
- {f:'cw5',file:'mawqef-player2',h:1.80,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
+ {f:'cw5',gy:0.074,file:'mawqef-player2',h:1.80,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
   cmap:{Walk:'Moving_Walk_01',Idle:'Standing_01',Hail:'Standing_03'},
   al:{ccbasewaist:'Spine',ccbasespine01:'Spine1',ccbasespine02:'Spine2',ccbasenecktwist01:'Neck',ccbasehead:'Head',
    ccbaselclavicle:'LeftShoulder',ccbaselupperarm:'LeftArm',ccbaselforearm:'LeftForearm',ccbaselhand:'LeftHand',
@@ -375,7 +375,7 @@ function spawnWalkers(n){for(let i=0;i<n&&NMC.length;i++){const p=mkPerson();S.a
 function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;if(w.s<0||w.s>L){w.d=-w.d;w.s=Math.max(0,Math.min(L,w.s))}
  const P=polyAt(w.e,w.s),off=w.sd*(D.e[w.e][2]/2+1.3);w.x=P.x-P.fz*off;w.z=P.z+P.fx*off;const dd=Math.hypot(w.x-st.x,w.z-st.z);
  if(dd>110||onRoad(w.x,w.z,.3)){w.g.visible=false;if(dd>520)walkPick(w);return}
- w.g.visible=true;w.g.position.set(w.x,SWH,w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/(w.g.userData.cw.d.stride*w.g.scale.y*w.g.children[0].scale.y)*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0);w.g.updateMatrixWorld(true);footSnap(w.g,SWH)}
+ w.g.visible=true;w.g.position.set(w.x,SWH+(w.g.userData.cw.d.gy||0),w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/(w.g.userData.cw.d.stride*w.g.scale.y*w.g.children[0].scale.y)*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
@@ -386,7 +386,7 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
    if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson(oi*4+k);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
-function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);p.updateMatrixWorld(true);footSnap(p,SWH)})})}
+function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
@@ -398,7 +398,7 @@ function boardStep(dt,climbOK,out){const T=BINST.t,sx=T.door.x<0?-1:1;
  const inn=dW(T.door.x-sx*.55,0,T.door.z);
  const qnx=out.x-inn.x,qnz=out.z-inn.z,qnl=Math.hypot(qnx,qnz)||1,qtx=-qnz/qnl,qtz=qnx/qnl;
  st.crew.forEach((p,ci)=>{const u=p.userData;const qx=out.x+qtx*ci*.62,qz=out.z+qtz*ci*.62,front=ci===0||st.crew.slice(0,ci).every(q=>q.userData.st>=3||!q.visible);if(u.st===4)return;if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
-  if(u.st===1){const dx=qx-p.position.x,dz=qz-p.position.z,d=Math.hypot(dx,dz);if(d<.12){if(front&&climbOK){u.st=2;u.u=0;u.yaw=p.rotation.y}else{p.rotation.y=Math.atan2(qnx,qnz);u.cw.set(0,0,0,0)}}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
+  if(u.st===1){const dx=qx-p.position.x,dz=qz-p.position.z,d=Math.hypot(dx,dz);if(d<.12){if(front&&climbOK){u.st=2;u.u=0;u.yaw=p.rotation.y}else{p.rotation.y=Math.atan2(qnx,qnz);u.cw.set(0,0,0,0)}}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0);p.position.y=SWH+(u.cw.d.gy||0)}}
   if(u.st===2){u.u=Math.min(1,u.u+dt*4);const face=Math.atan2(inn.x-out.x,inn.z-out.z),df=((face-u.yaw+PI*3)%(PI*2))-PI;p.rotation.y=u.yaw+df*u.u;u.cw.set(0,0,0,0);if(u.u>=1){u.st=3;u.u=0}}
   if(u.st===3){u.u=Math.min(1,u.u+dt/1.5);const e=u.u,b2=Math.max(0,Math.min(1,(e-.38)/.62)),sm=b2*b2*(3-2*b2);p.position.set(out.x+(inn.x-out.x)*sm,.40*sm,out.z+(inn.z-out.z)*sm);if(u.cw.climb)u.cw.climb(e);u.cw.set(0,0,0,0);if(e>=1){if(u.cw.climb)u.cw.climb(null);u.st=4;seatPerson(p,u)}}})}
 function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.userData.cw.set(0,0,0,1);const fx=Math.sin(st.h),fz=Math.cos(st.h),T=BINST.t,sx=T.door.x<0?-1:1;
