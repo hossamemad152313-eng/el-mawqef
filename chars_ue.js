@@ -127,9 +127,9 @@
     const footNames = d.feet || ['LeftFoot', 'RightFoot', 'foot_l', 'foot_r', 'LeftToeBase', 'RightToeBase', 'ball_l', 'ball_r'];
     const feetB = footNames.map(n => findB(n)).filter(Boolean);
     const wy = (b) => { const v = new T.Vector3(); b.getWorldPosition(v); return v.y };
-    /* القياس من صندوق الجسم الظاهر نفسه: بعض الموديلات عضمها بوحدة والهندسة
-       بوحدة تانية، فأي قياس من العضم بيطلع الشخصية عملاقة أو قزمة. */
-    {
+    /* الموديلات اللي هندستها وعضمها بوحدتين مختلفتين بيغلط فيها أي قياس
+       تلقائي، فبناخد الطول من الجدول على طول (kfix). */
+    if (!d.kfix) {
       const gb0 = new T.Box3().setFromObject(o), hh0 = gb0.max.y - gb0.min.y;
       if (hh0 > 1e-4 && Math.abs(hh0 - d.h) > 0.05) {
         o.scale.multiplyScalar(d.h / hh0);
