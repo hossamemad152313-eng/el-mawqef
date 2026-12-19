@@ -207,12 +207,14 @@ const MHP=[
  {f:'mh08',file:'mawqef-crowd-c08-v2',h:1.55,stride:0.998855,g:'f'},
  {f:'mh09',file:'mawqef-crowd-c09-v2',h:1.65,stride:0.926497,g:'f'},
  {f:'mh10',file:'mawqef-crowd-c10-v1',h:1.74,stride:1.123513,g:'m'},
- {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'}];
+ {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
+ {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
+ {f:'cw1',file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']}];
 const NMC=[];
 async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
-  const d={f:f.f,file:f.f,rig:'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,
-   pel:'spine05',hand:'wristL',head:'head',head2:'head',feet:['footL','footR','toe1-1L','toe1-1R']};
+  const d={f:f.f,file:f.f,rig:f.rig||'makehuman',h:f.h,g:f.g,stride:f.stride,embedded:true,nat:f.nat,
+   pel:f.pel||'spine05',hand:f.hand||'wristL',head:f.head||'head',head2:f.head2||f.head||'head',feet:f.feet||['footL','footR','toe1-1L','toe1-1R']};
   UE.setup(d,g);NMC.push(d)}}
  catch(e){FAILS.push('mh:'+e.message)}}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
