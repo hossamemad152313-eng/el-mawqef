@@ -309,9 +309,10 @@ function staticPerson(st){const g=GM[st.file];if(!g||!g.scene)return null;
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
 
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
-  const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);{const kp=KM('kit_platform');
+  const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const _kpg=KM('kit_platform');let _phw=plw/2;if(_kpg&&_kpg.scene){const _bb=new THREE.Box3().setFromObject(_kpg.scene),_sz=_bb.getSize(new THREE.Vector3());_phw=Math.min(_sz.x,_sz.z)/2*(plen/18);}const _marg=0.35;const pxc=s.px+rx*(s.w/2+_marg+_phw),pzc=s.pz+rz*(s.w/2+_marg+_phw);{const kp=KM('kit_platform');
  if(kp&&!kp._cl){kp._cl=1;const rm=[];kp.scene.updateMatrixWorld(true);
-  kp.scene.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshLambertMaterial({color:0xd7d3cb})});
+  const _st=tex('textures/ground/stone.jpg');_st.repeat.set(6,2);_st.needsUpdate=true;
+  kp.scene.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshLambertMaterial({map:_st,color:0xb0aca4})});
   kp.scene.traverse(m=>{if(!m.isMesh||!m.geometry)return;const mt=m.material;if(!mt||!mt.color)return;
    const c=mt.color.getHexString();if(mt.map||c!=='ffffff')return;
    m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,sz=bb.getSize(new THREE.Vector3());
