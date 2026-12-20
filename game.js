@@ -464,14 +464,8 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
  w.g.visible=true;w.g.position.set(w.x,SWH+(w.g.userData.cw.d.gy||0),w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/(w.g.userData.cw.d.stride*w.g.scale.y*w.g.children[0].scale.y)*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
- /* الطوب حوالين الموقف بس (15 م): بره كده الرصيف حجر زي الأصل */
- try{const bMat=()=>new THREE.MeshLambertMaterial({map:tex('textures/ground/brick.jpg'),color:0xc8b4a4});
-  const nb=(x,z)=>nearStop(x,z,30);
-  [[e=>e[2]<9?e[2]+17:0],[e=>e[2]>=9?e[2]+17:0]].forEach(([f])=>{
-   const g2=ribbon(f,SWH+0.004,1.4,nb);const geo=(g2&&g2.geometry)?g2.geometry:g2;
-   if(!geo||!geo.attributes||!geo.attributes.position||!geo.attributes.position.count)return;
-   geo.computeBoundingSphere();const m2=new THREE.Mesh(geo,bMat());m2.receiveShadow=true;S.add(m2)});
- }catch(e){}
+ /* overlay off: الرصيف كله طوب زي v80 */
+
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
   const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);{const kp=KM('kit_platform');
  if(kp&&!kp._cl){kp._cl=1;const rm=[];kp.scene.updateMatrixWorld(true);
@@ -849,8 +843,8 @@ function buildCity(){
  const M=(map,c)=>new THREE.MeshLambertMaterial({map,color:c||0xffffff});
  mk(ribbon(e=>e[2]>=8?e[2]+4.4:0,.014,2.5),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
  const stW=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.AlwaysStencilFunc;t.stencilZPass=THREE.ReplaceStencilOp;m.renderOrder=1},stT=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.NotEqualStencilFunc;t.stencilFail=t.stencilZFail=t.stencilZPass=THREE.KeepStencilOp;m.renderOrder=2};
- stT(mk(ribbon(e=>e[2]<9?e[2]+17:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
- stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
+ stT(mk(ribbon(e=>e[2]<9?e[2]+17:0,SWH,1.4),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
+ stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,1.4),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
  const rd=mk(ribbon(e=>e[2],.05,7),M(tex('textures/ground/asphalt.jpg'),0xbdbdbd),true);rd.material.polygonOffset=true;rd.material.polygonOffsetFactor=-2;rd.material.polygonOffsetUnits=-2;stW(rd);
  const ln=mk(ribbon(e=>e[2]>=9?.3:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
  const V=6,Gs=[],Roof=newG();for(let i=0;i<V;i++)Gs.push(newG());
