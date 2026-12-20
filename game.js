@@ -196,18 +196,6 @@ function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.travers
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
- {f:'mh00',file:'mawqef-crowd-c00-v1',h:1.78,stride:1.069591,g:'m'},
- {f:'mh01',file:'mawqef-crowd-c01-v1',h:1.73,stride:1.134651,g:'m'},
- {f:'mh02',file:'mawqef-crowd-c02-v1',h:1.69,stride:1.130019,g:'m'},
- {f:'mh03',file:'mawqef-crowd-c03-v1',h:1.83,stride:1.034203,g:'m'},
- {f:'mh04',file:'mawqef-crowd-c04-v1',h:1.77,stride:1.139044,g:'m'},
- {f:'mh05',file:'mawqef-crowd-c05-v1',h:1.85,stride:1.106591,g:'m'},
- {f:'mh06',file:'mawqef-crowd-c06-v2',h:1.63,stride:0.960540,g:'f'},
- {f:'mh07',file:'mawqef-crowd-c07-v2',h:1.58,stride:1.006393,g:'f'},
- {f:'mh08',file:'mawqef-crowd-c08-v2',h:1.55,stride:0.998855,g:'f'},
- {f:'mh09',file:'mawqef-crowd-c09-v2',h:1.65,stride:0.926497,g:'f'},
- {f:'mh10',file:'mawqef-crowd-c10-v1',h:1.74,stride:1.123513,g:'m'},
- {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:-0.25,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:-0.25,rig:'mixamo',feet:['LeftFoot','RightFoot']},
@@ -311,7 +299,7 @@ const PHGT=[1.0,1.01,0.99,1.0,1.02,0.98,1.0,1.01,0.99,1.0,1.01,0.99];
 let ROSTER=null,RI=0;
 function buildRoster(){ROSTER=[];if(!NMC.length)return;
  NMC.forEach(d=>{if(!d.pal)d.pal=[[1,1,1]]});
- for(let i=0;i<Math.max(16,NMC.length);i++){const d=NMC[i%NMC.length];ROSTER.push({d,t:PTINT[i%PTINT.length],s:PHGT[i%PHGT.length]})}
+ for(let i=0;i<NMC.length;i++){const d=NMC[i%NMC.length];ROSTER.push({d,t:PTINT[i%PTINT.length],s:PHGT[i%PHGT.length]})}
  ROSTER.sort(()=>0)}
 function mkPerson(idx){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
  const r=ROSTER[(idx===undefined?RI++:idx)%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
@@ -434,7 +422,8 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
   offs.forEach((o0,oi)=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
-   const SLOT=[[13,0,1,2,3],[14,4,5,6],[7,8,9,10,11],[12,15,16,17]][oi]||[];
+   /* مفيش غير شخصياته هو: مفيش نماذج من عندنا في الطابور. */
+   const SLOT=[[0,1],[2,3],[4,5],[0,2]][oi]||[];
    if(NMC.length)for(let k=0;k<SLOT.length;k++){const p=mkPerson(SLOT[k]);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0)})})}
