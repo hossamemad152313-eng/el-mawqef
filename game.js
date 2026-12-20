@@ -461,6 +461,12 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
  w.g.visible=true;w.g.position.set(w.x,SWH+(w.g.userData.cw.d.gy||0),w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/(w.g.userData.cw.d.stride*w.g.scale.y*w.g.children[0].scale.y)*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
+ /* رقعة أسفلت تحت كل موقف: الطوب ما يغطيش الطريق مكان ما الميكروباص بيقف */
+ try{const aMat=new THREE.MeshLambertMaterial({map:tex('textures/ground/asphalt.jpg'),color:0xbdbdbd});
+  aMat.stencilWrite=true;aMat.stencilRef=1;aMat.stencilFunc=THREE.AlwaysStencilFunc;aMat.stencilZPass=THREE.ReplaceStencilOp;
+  STOPS.forEach(sp2=>{const w=Math.max(7,(sp2.w||7)+1.6);const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.02,18),aMat);
+   b.position.set(sp2.px,0.05,sp2.pz);b.rotation.y=Math.atan2(sp2.tx,sp2.tz);b.receiveShadow=true;b.renderOrder=1;S.add(b)});
+ }catch(e){}
  /* overlay off: الرصيف كله طوب زي v80 */
 
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
