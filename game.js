@@ -384,7 +384,8 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
   offs.forEach((o0,oi)=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
-   if(NMC.length)for(let k=0;k<(big?4:3);k++){const p=mkPerson(oi*4+k);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
+   const SLOT=[[13,0,1,2,3],[14,4,5,6],[7,8,9,10,11],[12,15,16,17]][oi]||[];
+   if(NMC.length)for(let k=0;k<SLOT.length;k++){const p=mkPerson(SLOT[k]);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
