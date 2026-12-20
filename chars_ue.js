@@ -340,18 +340,10 @@
         }
         tracks.push(new T.QuaternionKeyframeTrack(tb.name + '.quaternion', Array.from(tr.times), Array.from(v)));
       } else if (prop === 'position') {
-        /* الإزاحة تتنقل للحوض بس، وبالنسبة لوضع راحته. إزاحة أي عظمة تانية
-           هي مكانها في هيكل المصدر: نقلها زي ما هي بيحط العظمة على بعد
-           عشرات الأمتار (قدم 43.8 متر = الجسم كله بيتفرّط). */
-        const kk = nrm(tb.name);
-        if (kk.indexOf('hip') < 0 && kk.indexOf('pelvis') < 0 && kk.indexOf('waist') < 0) continue;
-        const sp = sbn.position, f = scale || 1, v = new Float32Array(tr.values.length);
-        for (let i = 0; i < tr.values.length; i += 3) {
-          v[i] = tb.position.x + (tr.values[i] - sp.x) * f;
-          v[i + 1] = tb.position.y + (tr.values[i + 1] - sp.y) * f;
-          v[i + 2] = tb.position.z + (tr.values[i + 2] - sp.z) * f;
-        }
-        tracks.push(new T.VectorKeyframeTrack(tb.name + '.position', Array.from(tr.times), Array.from(v)));
+        /* مفيش نقل إزاحة خالص: وحدات الإزاحة في هيكل المصدر مش وحدات
+           الهدف (سنتيمتر مقابل متر)، فنقلها بيطلّع الجسم مترين فوق أو تحت
+           الأرض. الدوران لوحده كفاية، ووقع القدم على الأرض بيتظبط في اللعبة. */
+        continue;
       }
     }
     return tracks.length ? new T.AnimationClip(clip.name, clip.duration, tracks) : null;
