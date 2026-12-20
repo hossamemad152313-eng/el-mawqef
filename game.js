@@ -253,7 +253,27 @@ async function setupChars(){try{
   if(cov(d.clips.Idle)<20&&d0.clips.Idle)d.clips.Idle=g2(d0,d0.clips.Idle);
   if(cov(d.clips.Hail)<20&&d0.clips.Hail)d.clips.Hail=g2(d0,d0.clips.Hail);
   if(!d.clips.Idle&&d.clips.Walk){const tr=d.clips.Walk.tracks.map(t=>{const c=t.clone();c.times=new Float32Array([0]);c.values=t.values.slice(0,t.getValueSize());return c});d.clips.Idle=new THREE.AnimationClip('Idle',0,tr)}
- }}
+ }
+ /* حارس: مشي بيطلع الجسم عن حدوده (عظمة اتنقلت لمكانها في هيكل تاني)
+    بيتقفل والموديل يمشي واقف، بدل ما وحش ١٠٠ متر يظهر في الشارع. */
+ for(const d of NMC){
+  if(!d.scene||!d.clips||!d.clips.Walk)continue;
+  try{
+   const pr=UE.make(d);pr.updateMatrixWorld(true);
+   const mx=new THREE.AnimationMixer(pr),ac=mx.clipAction(d.clips.Walk);ac.setEffectiveWeight(1);ac.play();
+   let bad=0;
+   for(let i=0;i<4;i++){ac.time=(d.clips.Walk.duration||1)*(i/4);mx.update(0);pr.updateMatrixWorld(true);
+    const b=new THREE.Box3(),v=new THREE.Vector3();let n=0;
+    pr.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+     const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/900));
+     for(let j=0;j<pos.count;j+=stp){v.fromBufferAttribute(pos,j);if(o.applyBoneTransform)o.applyBoneTransform(j,v);else if(o.boneTransform)o.boneTransform(j,v);v.applyMatrix4(o.matrixWorld);if(isFinite(v.x)){b.expandByPoint(v);n++}}});
+    if(!n)continue;const sz=b.getSize(new THREE.Vector3());
+    if(!isFinite(sz.y)||sz.y<1.0||sz.y>2.6||sz.x>2.2||sz.z>2.2)bad++;}
+   mx.stopAllAction();mx.uncacheRoot(pr);
+   if(bad)d.noWalk=1;
+  }catch(e){d.noWalk=1}
+ }
+ }
  catch(e){FAILS.push('mh:'+e.message)}}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];

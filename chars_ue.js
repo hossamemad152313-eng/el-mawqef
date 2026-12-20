@@ -249,7 +249,7 @@
           else if (wave > 1.5 && d.clips['Wave']) want = 'Wave';
           else if (wave > 0.5) want = 'Pointing';
           else if (a2 >= 0.05) {
-            want = a2 < 0.8 ? 'Walk' : 'Run';
+            want = d.noWalk ? 'Idle' : (a2 < 0.8 ? 'Walk' : 'Run');
             const du = d.clips[want] ? d.clips[want].duration : 1;
             ts = ((((ph * (want === 'Run' ? 0.68 : 1)) / (2 * PI)) % 1) + 1) % 1 * du;
           }
@@ -339,9 +339,18 @@
           q.fromArray(tr.values, i); qd.copy(q).multiply(sRest); q.copy(qd).multiply(tRest); q.toArray(v, i);
         }
         tracks.push(new T.QuaternionKeyframeTrack(tb.name + '.quaternion', Array.from(tr.times), Array.from(v)));
-      } else if (prop === 'position' && scale) {
-        const v = new Float32Array(tr.values.length);
-        for (let i = 0; i < tr.values.length; i++) v[i] = tr.values[i] * scale;
+      } else if (prop === 'position') {
+        /* الإزاحة تتنقل للحوض بس، وبالنسبة لوضع راحته. إزاحة أي عظمة تانية
+           هي مكانها في هيكل المصدر: نقلها زي ما هي بيحط العظمة على بعد
+           عشرات الأمتار (قدم 43.8 متر = الجسم كله بيتفرّط). */
+        const kk = nrm(tb.name);
+        if (kk.indexOf('hip') < 0 && kk.indexOf('pelvis') < 0 && kk.indexOf('waist') < 0) continue;
+        const sp = sbn.position, f = scale || 1, v = new Float32Array(tr.values.length);
+        for (let i = 0; i < tr.values.length; i += 3) {
+          v[i] = tb.position.x + (tr.values[i] - sp.x) * f;
+          v[i + 1] = tb.position.y + (tr.values[i + 1] - sp.y) * f;
+          v[i + 2] = tb.position.z + (tr.values[i + 2] - sp.z) * f;
+        }
         tracks.push(new T.VectorKeyframeTrack(tb.name + '.position', Array.from(tr.times), Array.from(v)));
       }
     }
