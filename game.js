@@ -213,6 +213,15 @@ const MHP=[
    ccbaserclavicle:'RightShoulder',ccbaserupperarm:'RightArm',ccbaserforearm:'RightForearm',ccbaserhand:'RightHand',
    ccbaselthigh:'LeftUpLeg',ccbaselcalf:'LeftLeg',ccbaselfoot:'LeftFoot',ccbaseltoebasesharebone:'LeftToeBase',
    ccbaserthigh:'RightUpLeg',ccbasercalf:'RightLeg',ccbaserfoot:'RightFoot',ccbasertoebasesharebone:'RightToeBase'}}];
+/* ستة موديلات تانية من بتاعه، من غير هيكل عضم: واقفين في المحطة مش بيمشوا. */
+const STN_ON=false;/* الملفات لسه مش على الفرع: نشغّلها لما تتحمّل */
+const STN=[
+ {f:'st0',file:'mawqef-static-fem20',h:1.62},
+ {f:'st1',file:'mawqef-static-abaya',h:1.60},
+ {f:'st2',file:'mawqef-static-girl',h:1.28},
+ {f:'st3',file:'mawqef-static-man',h:1.74},
+ {f:'st4',file:'mawqef-static-trader',h:1.70},
+ {f:'st5',file:'mawqef-static-fisher',h:1.66}];
 const NMC=[];
 async function setupChars(){try{
  for(const f of MHP){const g=GM[f.file];if(!g)continue;
@@ -269,6 +278,7 @@ async function setupChars(){try{
   }catch(e){}
  }
  robustSpheres();
+ heightFit();
  }
  catch(e){FAILS.push('mh:'+e.message)}}
 function robustSpheres(){ /* كرة إحاطة معقولة: رؤوس شاذة في الميش بتكبّر كرة الإحاطة، والـ frustum
@@ -293,6 +303,43 @@ function robustSpheres(){ /* كرة إحاطة معقولة: رؤوس شاذة �
  }
 }
 
+/* طول كل شخصية بيتقاس من الميش نفسه في وضع الوقوف، وبعدين بيتظبط على
+   الطول المكتوب: بعض الموديلات بتتقاس في وضع مختلف فبتطلع قصيرة أو طويلة.
+   الرؤوس الشاردة بتتشال بمقياس نسبي عشان cool_man اللي ميشه بالسنتيمتر. */
+function poseHeight(d){
+ try{
+  const c=UE.make(d); if(!c)return 0; const p=c.g; p.position.set(0,0,0); p.updateMatrixWorld(true);
+  const clip=d.clips&&d.clips.Idle;
+  if(clip){const mx=new THREE.AnimationMixer(p),a=mx.clipAction(clip);a.setEffectiveWeight(1);a.play();a.time=(clip.duration||1)*0.3;mx.update(0);p.updateMatrixWorld(true)}
+  const v=new THREE.Vector3(),xs=[],ys=[],zs=[];
+  p.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+   const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/1200));
+   for(let i=0;i<pos.count;i+=stp){v.fromBufferAttribute(pos,i);
+    if(o.applyBoneTransform)o.applyBoneTransform(i,v);else if(o.boneTransform)o.boneTransform(i,v);
+    v.applyMatrix4(o.matrixWorld);
+    if(isFinite(v.x)&&isFinite(v.y)&&isFinite(v.z)){xs.push(v.x);ys.push(v.y);zs.push(v.z)}}});
+  if(ys.length<50)return 0;
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]};
+  const cx=med(xs),cz=med(zs);
+  const dist=xs.map((x,i)=>Math.hypot(x-cx,zs[i]-cz)).sort((a,b)=>a-b);
+  const spread=dist[Math.floor(dist.length*0.6)]||1;
+  const keep=[];for(let i=0;i<ys.length;i++){if(Math.hypot(xs[i]-cx,zs[i]-cz)<spread*2.5)keep.push(ys[i])}
+  if(keep.length<50)return 0;
+  keep.sort((a,b)=>a-b);
+  const lo=keep[Math.floor((keep.length-1)*0.005)],hi=keep[Math.floor((keep.length-1)*0.995)];
+  const h=hi-lo;
+  return (isFinite(h)&&h>0.3&&h<3)?h:0;
+ }catch(e){return 0}
+}
+function heightFit(){
+ for(const d of NMC){
+  if(!d.scene||!d.h)continue;
+  const m=poseHeight(d);
+  if(!m)continue;
+  const f=d.h/m;
+  if(f>0.5&&f<2)d.hs=f;
+ }
+}
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
 const PHGT=[1.0,1.01,0.99,1.0,1.02,0.98,1.0,1.01,0.99,1.0,1.01,0.99];
@@ -304,7 +351,7 @@ function buildRoster(){ROSTER=[];if(!NMC.length)return;
 function mkPerson(idx){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
  const r=ROSTER[(idx===undefined?RI++:idx)%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
  (cw.mats||[]).forEach(m=>{if(m.color)m.color.multiply(c)});
- cw.g.scale.setScalar(r.s);cw.g.userData.cw=cw;cw.g.userData.ph=Math.random()*6.283;
+ cw.g.scale.setScalar(r.s*(cw.d.hs||1));cw.g.userData.cw=cw;cw.g.userData.ph=Math.random()*6.283;
  cw.g.updateMatrixWorld(true);const FB=[];const _bv=new THREE.Vector3();
  cw.g.traverse(b=>{if(!b.isBone)return;const n=(b.name||'').replace(/[^a-zA-Z]/g,'').toLowerCase();if(n.indexOf('foot')<0&&n.indexOf('toe')<0&&n.indexOf('ankle')<0)return;FB.push(b)});
  if(FB.length){let m=1e9;FB.forEach(b=>{b.getWorldPosition(_bv);if(_bv.y<m)m=_bv.y});cw.fb=FB;cw.f0=m-cw.g.position.y}
@@ -424,8 +471,21 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
    /* مفيش غير شخصياته هو: مفيش نماذج من عندنا في الطابور. */
    const SLOT=[[0,1],[2,3],[4,5],[0,2]][oi]||[];
-   if(NMC.length)for(let k=0;k<SLOT.length;k++){const p=mkPerson(SLOT[k]);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
+   if(NMC.length)for(let k=0;k<SLOT.length;k++){const p=mkPerson(SLOT[k]);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}
+   /* الواقفين: صف تاني ورا الناس، مفيش مشي ولا ركوب. */
+   if(oi===0||oi===2)STN.forEach((st,si)=>{const q=staticPerson(st);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
+/* موديل ثابت من بتاعه: بيتقاس ويظبط طوله وأرضه مرة واحدة وقت التركيب. */
+function staticPerson(st){const g=GM[st.file];if(!g||!g.scene)return null;
+ const o=g.scene.clone(true);
+ o.traverse(m=>{if(m.isMesh){m.frustumCulled=false;if(m.material){m.material=Array.isArray(m.material)?m.material.map(x=>toLam(x)):toLam(m.material)}}});
+ const wrap=new THREE.Group();wrap.add(o);wrap.updateMatrixWorld(true);
+ let bb=new THREE.Box3().setFromObject(o),h=bb.max.y-bb.min.y;
+ if(h>0.01)o.scale.multiplyScalar(st.h/h);
+ wrap.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(o);
+ if(isFinite(bb.min.y))o.position.y-=bb.min.y;
+ wrap.userData.static=1;wrap.userData.st=st;
+ return wrap}
 /* الوقوف على الأرض بالميش نفسه: بنقيس أقل رأس في الجسم المتحرك (مش عظمة
    القدم، لأن بعض الموديلات عضمها بالسنتيمتر) ونزحزح الشخصية عليه. كده
    أي موديل يقف على الرصيف بنفس الارتفاع مهما كانت وحدات هيكله. */
@@ -438,7 +498,7 @@ function meshSnap(p,surf){const cw=p.userData&&p.userData.cw;if(!cw)return;
    if(o.applyBoneTransform)o.applyBoneTransform(i,_sv);else if(o.boneTransform)o.boneTransform(i,_sv);
    _sv.applyMatrix4(o.matrixWorld);if(isFinite(_sv.y)&&_sv.y<lo)lo=_sv.y}});
  if(lo<1e8){const d=(surf-lo);if(Math.abs(d)>.001)p.position.y+=d}}
-function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);meshSnap(p,SWH)})})}
+function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(!cw)return;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);meshSnap(p,SWH)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
@@ -934,7 +994,7 @@ function loop(){requestAnimationFrame(loop);const rdt=Math.min(clock.getDelta(),
 async function boot(){try{const paths=[];for(const k in V3)paths.push('models3/vehicles/'+V3[k].f);for(const k in N2L)paths.push('models2/n_'+k);
  ['p_palm1','p_palm2','p_palm3','p_tlight','p_busstop','p_kiosk','p_bench','p_cabinet','p_cone','p_jersey','p_manhole','p_pharm','p_dumpster'].forEach(k=>paths.push('models2/'+k));
  ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead','kit_shelter','kit_platform'].forEach(k=>paths.push(k));
- paths.push('models3/props/tree','models3/world/garage_interior');paths.push(...new Set(MHP.map(f=>f.file)));
+ paths.push('models3/props/tree','models3/world/garage_interior');paths.push(...new Set(MHP.map(f=>f.file)));if(STN_ON)STN.forEach(s=>paths.push(s.file));
  LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
 $('go').onclick=()=>{try{const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){const pr=rf.call(de,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}$('start').style.display='none';$('fade').style.opacity=1;setTimeout(()=>$('fade').style.opacity=0,60);enterShow()};
