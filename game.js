@@ -210,7 +210,7 @@ const MHP=[
  {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder4',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw4',gy:0.094,file:'mawqef-suit3',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
@@ -280,8 +280,30 @@ async function setupChars(){try{
    if(w>0.02&&i0<=0.02)d.noWalk=1;
   }catch(e){}
  }
+ robustSpheres();
  }
  catch(e){FAILS.push('mh:'+e.message)}}
+function robustSpheres(){ /* كرة إحاطة معقولة: رؤوس شاذة في الميش بتكبّر كرة الإحاطة، والـ frustum
+    culling بيقفل الموديل من زوايا معينة. بنحسبها من الرؤوس اللي في الجسم. */
+ for(const d of NMC){
+  if(!d.scene)continue;
+  d.scene.traverse(o=>{
+   if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+   const pos=o.geometry.attributes.position;if(pos.count<8)return;
+   const v=new THREE.Vector3(),arr=[];
+   const stp=Math.max(1,Math.floor(pos.count/2000));
+   for(let i=0;i<pos.count;i+=stp){v.fromBufferAttribute(pos,i);if(isFinite(v.x)&&isFinite(v.y)&&isFinite(v.z))arr.push([v.x,v.y,v.z])}
+   if(arr.length<8)return;
+   const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s[s.length>>1]};
+   const cx=med(arr.map(a=>a[0])),cy=med(arr.map(a=>a[1])),cz=med(arr.map(a=>a[2]));
+   const dist=arr.map(a=>Math.hypot(a[0]-cx,a[1]-cy,a[2]-cz)).sort((x,y)=>x-y);
+   const r=dist[Math.min(dist.length-1,Math.floor(dist.length*0.98))]||dist[dist.length-1];
+   o.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx,cy,cz),r*1.15);
+   o.geometry.boundingBox=new THREE.Box3(new THREE.Vector3(cx-r,cy-r,cz-r),new THREE.Vector3(cx+r,cy+r,cz+r));
+  });
+ }
+}
+
 const PTINT=[[1.04,.95,.88],[.95,.98,1.04],[1.02,.92,.84],[.88,.95,.9],[1.07,1.0,.9],[.93,.89,.97],
  [1.03,.9,.86],[.9,.96,1.07],[1.0,1.0,.93],[.94,.9,.82],[1.09,.96,.93],[.86,.9,.98]];
 const PHGT=[1.0,1.01,0.99,1.0,1.02,0.98,1.0,1.01,0.99,1.0,1.01,0.99];
