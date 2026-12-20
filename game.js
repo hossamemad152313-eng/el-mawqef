@@ -259,7 +259,7 @@ async function setupChars(){try{
  for(const d of NMC){
   if(!d.scene||!d.clips||!d.clips.Walk)continue;
   try{
-   const pr=UE.make(d);pr.updateMatrixWorld(true);
+   const cw=UE.make(d),pr=cw&&cw.g;if(!pr)continue;pr.updateMatrixWorld(true);
    const mx=new THREE.AnimationMixer(pr),ac=mx.clipAction(d.clips.Walk);ac.setEffectiveWeight(1);ac.play();
    let bad=0;
    for(let i=0;i<4;i++){ac.time=(d.clips.Walk.duration||1)*(i/4);mx.update(0);pr.updateMatrixWorld(true);
