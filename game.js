@@ -196,17 +196,17 @@ function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.travers
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
- {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
- {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
- {f:'cw4',gy:0.094,file:'mawqef-suit3',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
+ {f:'cw0',file:'mawqef-coolman',h:1.80,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
+ {f:'cw2',file:'mawqef-racing2',h:1.75,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder2',h:1.74,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.78,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
+ {f:'cw4',gy:0.094,file:'mawqef-suit3',h:1.79,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
    shoulderl:'LeftShoulder',upperarml:'LeftArm',forearml:'LeftForearm',handl:'LeftHand',
    shoulderr:'RightShoulder',upperarmr:'RightArm',forearmr:'RightForearm',handr:'RightHand',
    thighl:'LeftUpLeg',shinl:'LeftLeg',footl:'LeftFoot',toel:'LeftToeBase',
    thighr:'RightUpLeg',shinr:'RightLeg',footr:'RightFoot',toer:'RightToeBase'}},
- {f:'cw5',gy:0.074,file:'mawqef-player2',h:1.80,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
+ {f:'cw5',gy:0.074,file:'mawqef-player2',h:1.76,stride:1.42,g:'m',nat:1.80,rig:'cc',feet:['CC_Base_L_Foot','CC_Base_R_Foot'],
   cmap:{Walk:'Moving_Walk_01',Idle:'Standing_01',Hail:'Standing_03'},
   al:{ccbasewaist:'Spine',ccbasespine01:'Spine1',ccbasespine02:'Spine2',ccbasenecktwist01:'Neck',ccbasehead:'Head',
    ccbaselclavicle:'LeftShoulder',ccbaselupperarm:'LeftArm',ccbaselforearm:'LeftForearm',ccbaselhand:'LeftHand',
