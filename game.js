@@ -468,9 +468,9 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
  try{const bMat=()=>new THREE.MeshLambertMaterial({map:tex('textures/ground/brick.jpg'),color:0xc8b4a4});
   const nb=(x,z)=>nearStop(x,z,30);
   [[e=>e[2]<9?e[2]+17:0],[e=>e[2]>=9?e[2]+17:0]].forEach(([f])=>{
-   const g2=ribbon(f,SWH+0.004,1.4,nb);
-   if(!g2||!g2.attributes||!g2.attributes.position||!g2.attributes.position.count)return;
-   g2.computeBoundingSphere();const m2=new THREE.Mesh(g2,bMat());m2.receiveShadow=true;S.add(m2)});
+   const g2=ribbon(f,SWH+0.004,1.4,nb);const geo=(g2&&g2.geometry)?g2.geometry:g2;
+   if(!geo||!geo.attributes||!geo.attributes.position||!geo.attributes.position.count)return;
+   geo.computeBoundingSphere();const m2=new THREE.Mesh(geo,bMat());m2.receiveShadow=true;S.add(m2)});
  }catch(e){}
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
   const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);{const kp=KM('kit_platform');
