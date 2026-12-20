@@ -197,8 +197,8 @@ function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.ro
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
- {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:-0.25,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:-0.25,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw4',gy:0.094,file:'mawqef-suit3',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
@@ -426,7 +426,19 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    const SLOT=[[0,1],[2,3],[4,5],[0,2]][oi]||[];
    if(NMC.length)for(let k=0;k<SLOT.length;k++){const p=mkPerson(SLOT[k]);if(!p)break;const x=bx-rx*rnd(0.6,1.6)+s.tx*rnd(-1.6,1.6),z=bz-rz*rnd(0.6,1.6)+s.tz*rnd(-1.6,1.6);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,14,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,7,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
-function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0)})})}
+/* الوقوف على الأرض بالميش نفسه: بنقيس أقل رأس في الجسم المتحرك (مش عظمة
+   القدم، لأن بعض الموديلات عضمها بالسنتيمتر) ونزحزح الشخصية عليه. كده
+   أي موديل يقف على الرصيف بنفس الارتفاع مهما كانت وحدات هيكله. */
+const _sv=new THREE.Vector3();
+function meshSnap(p,surf){const cw=p.userData&&p.userData.cw;if(!cw)return;
+ p.updateMatrixWorld(true);let lo=1e9;
+ p.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+  const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/160));
+  for(let i=0;i<pos.count;i+=stp){_sv.fromBufferAttribute(pos,i);
+   if(o.applyBoneTransform)o.applyBoneTransform(i,_sv);else if(o.boneTransform)o.boneTransform(i,_sv);
+   _sv.applyMatrix4(o.matrixWorld);if(isFinite(_sv.y)&&_sv.y<lo)lo=_sv.y}});
+ if(lo<1e8){const d=(surf-lo);if(Math.abs(d)>.001)p.position.y+=d}}
+function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);meshSnap(p,SWH)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
