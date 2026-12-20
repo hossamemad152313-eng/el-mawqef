@@ -85,8 +85,8 @@ function sampleSides(minW,step,prob){const out=[];D.e.forEach(e=>{if(e[2]<minW)r
  for(let k=0;k+3<q.length;k+=2){const x1=q[k],z1=q[k+1],dx=q[k+2]-x1,dz=q[k+3]-z1,l=Math.hypot(dx,dz);if(l<.1)continue;const tx=dx/l,tz=dz/l;let s=acc;
   for(;s<l;s+=step){if(Math.random()>prob)continue;for(const sd of[-1,1]){const o=sd*(w/2+1.1),x=x1+tx*s-tz*o,z=z1+tz*s+tx*o;if(!inBld(x,z,.8)&&!nearStop(x,z,14)&&!onRoad(x,z,.7)&&!onRoad(x-tz*sd*7,z+tx*sd*7,.5))out.push([x,z,Math.random()*6.28,sd,Math.atan2(tx,tz)])}}acc=s-l}});return out}
 function KM(k){for(const p in GM){if(p.indexOf(k)>=0)return GM[p]}return null}
-function inst(g,list){if(!g||!list.length)return;const root=g.scene;root.updateMatrixWorld(true);const bb0=new THREE.Box3().setFromObject(root),base=-bb0.min.y,cc=bb0.getCenter(new THREE.Vector3()),V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Euler(),I=new THREE.Matrix4(),T=new THREE.Matrix4().makeTranslation(-cc.x,base,-cc.z),M=new THREE.Matrix4();
- root.traverse(m=>{if(!m.isMesh)return;const im=new THREE.InstancedMesh(m.geometry,m.material,list.length),L=T.clone().multiply(m.matrixWorld);
+function inst(g,list,opts){if(!g||!list.length)return;const root=g.scene;root.updateMatrixWorld(true);const bb0=new THREE.Box3().setFromObject(root),base=-bb0.min.y,cc=bb0.getCenter(new THREE.Vector3()),V=new THREE.Vector3(),Q=new THREE.Quaternion(),E=new THREE.Euler(),I=new THREE.Matrix4(),T=new THREE.Matrix4().makeTranslation(-cc.x,base,-cc.z),M=new THREE.Matrix4();
+ root.traverse(m=>{if(!m.isMesh)return;if(opts&&opts.noFlatPaint&&m.material&&!m.material.map&&m.material.color&&m.material.color.getHexString()==='ffffff'){m.geometry.computeBoundingBox();const z2=m.geometry.boundingBox.getSize(new THREE.Vector3());if(z2.y<0.12)return}const im=new THREE.InstancedMesh(m.geometry,m.material,list.length),L=T.clone().multiply(m.matrixWorld);
   list.forEach((p,i)=>{E.set(0,p[2],0);Q.setFromEuler(E);const sc=p[3]||1;I.compose(V.set(p[0],p[4]||0,p[1]),Q,new THREE.Vector3(sc,sc,sc));M.multiplyMatrices(I,L);im.setMatrixAt(i,M)});im.frustumCulled=false;S.add(im)})}
 
 /* ===== تحميل الموديلات ===== */
@@ -473,7 +473,7 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    /* شرايط الدهان الأبيض المسطّحة اللي بتقع على الطوب */
    if(sz.y<0.08&&(sz.x<0.35||sz.z<0.35))rm.push(m)});
   rm.forEach(m=>{if(m.parent)m.parent.remove(m)})}
- inst(KM('kit_platform'),[[pxc,pzc,pyaw,plen/18,0]]);
+ inst(KM('kit_platform'),[[pxc,pzc,pyaw,plen/18,0]],{noFlatPaint:1});
  /* حرف الرصيف: شريط حجري على حافة البلاطة يفصلها عن الطوب */
  const kerb=new THREE.Mesh(new THREE.BoxGeometry(plen+0.3,SWH+0.02,0.34),
    new THREE.MeshLambertMaterial({color:0x9d9a92}));
