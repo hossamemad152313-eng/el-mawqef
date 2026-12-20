@@ -561,14 +561,15 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
 /* ===== الزحمة: مسارات + فرامل + تصادم ===== */
 const TB=[];function typeBag(){if(TB.length)return TB;for(const k in V3)if(TPL[k]&&!V3[k].nogar)for(let i=0;i<V3[k].w;i++)TB.push(k);for(const k in N2L)if(TPL[k]&&k!=='hiace')TB.push(k);return TB}
 function respawn(c,first){for(let t=0;t<80;t++){const i=(Math.random()*D.e.length)|0,e=D.e[i];if(e[2]<8)continue;const mx=EMID[i],d=Math.hypot(mx[0]-st.x,mx[1]-st.z);if(d>(first?60:200)&&d<(first?450:480)){c.e=i;c.d=Math.random()<.5?1:-1;c.s=rnd(0,ECUM[i][ECUM[i].length-1]);c.hold=0;return}}c.e=0;c.s=0}
-function spawnCar(){const bag=typeBag(),k=bag[(Math.random()*bag.length)|0],I=inst1(k);S.add(I.g);const c={I,g:I.g,e:0,s:0,d:1,sp0:rnd(6,10),sp:0,r:Math.max(1.3,I.l*.36),hold:0,x:0,z:0,fx:0,fz:1,k};respawn(c,true);cars.push(c);carStep(c,0)}
+function wheelDrop(g){let wy=Infinity;g.traverse(o=>{if(o.isMesh&&/wheel|tyre|tire/i.test(o.name)){const bb=new THREE.Box3().setFromObject(o);if(bb.min.y<wy)wy=bb.min.y}});return isFinite(wy)?-wy:null}
+function spawnCar(){const bag=typeBag(),k=bag[(Math.random()*bag.length)|0],I=inst1(k);S.add(I.g);const yd=wheelDrop(I.g);const c={I,g:I.g,e:0,s:0,d:1,sp0:rnd(6,10),sp:0,r:Math.max(1.3,I.l*.36),hold:0,x:0,z:0,fx:0,fz:1,k,yOff:(yd===null?0.05:yd+0.05)};respawn(c,true);cars.push(c);carStep(c,0)}
 function carStep(c,dt){const e=D.e[c.e],cum=ECUM[c.e],L=cum[cum.length-1];
  if(c.hold>0){c.hold-=dt;c.sp=0}else{let tv=c.sp0;for(const o of cars){if(o===c)continue;const dx=o.x-c.x,dz=o.z-c.z,dd=Math.hypot(dx,dz);if(dd<14&&dd>.1){const f=dx*c.fx+dz*c.fz;if(f>0&&f/dd>.75&&Math.abs(dx*c.fz-dz*c.fx)<2.6)tv=Math.min(tv,dd<c.r+o.r+2.5?0:Math.max(0,o.sp))}}
   const dx=st.x-c.x,dz=st.z-c.z,dd=Math.hypot(dx,dz);if(dd<14){const f=dx*c.fx+dz*c.fz;if(f>0&&f/dd>.75&&Math.abs(dx*c.fz-dz*c.fx)<2.6)tv=Math.min(tv,dd<c.r+4?0:Math.abs(st.v))}c.sp+=(tv-c.sp)*Math.min(1,dt*3)}
  c.s+=c.d*c.sp*dt;
  if(c.s<0||c.s>L){const node=c.s>L?e[1]:e[0],opts=(ADJ.get(node)||[]).filter(a=>a[0]!==c.e&&D.e[a[0]][2]>=8);if(!opts.length){c.d=-c.d;c.s=Math.max(0,Math.min(L,c.s))}else{const a=opts[(Math.random()*opts.length)|0];c.e=a[0];const ne=D.e[a[0]];c.d=ne[0]===node?1:-1;c.s=c.d>0?0:ECUM[a[0]][ECUM[a[0]].length-1]}}
  const E=D.e[c.e],cm=ECUM[c.e],q=E[3];let k=0;while(k<cm.length-2&&cm[k+1]<c.s)k++;const u=Math.max(0,Math.min(1,(c.s-cm[k])/((cm[k+1]-cm[k])||1))),x1=q[k*2],z1=q[k*2+1],x2=q[k*2+2],z2=q[k*2+3],l=Math.hypot(x2-x1,z2-z1)||1,fx=(x2-x1)/l*c.d,fz=(z2-z1)/l*c.d,lo=E[2]*.25;
- c.fx=fx;c.fz=fz;c.x=x1+(x2-x1)*u-fz*lo;c.z=z1+(z2-z1)*u+fx*lo;c.g.position.set(c.x,0,c.z);c.g.rotation.y=Math.atan2(fx,fz);if(dt)wheelStep(c.I,c.sp,0,dt)}
+ c.fx=fx;c.fz=fz;c.x=x1+(x2-x1)*u-fz*lo;c.z=z1+(z2-z1)*u+fx*lo;c.g.position.set(c.x,c.yOff,c.z);c.g.rotation.y=Math.atan2(fx,fz);if(dt)wheelStep(c.I,c.sp,0,dt)}
 function carsCollide(){for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){const a=cars[i],b=cars[j],dx=b.x-a.x,dz=b.z-a.z;if(Math.abs(dx)>8||Math.abs(dz)>8)continue;if(Math.hypot(dx,dz)<(a.r+b.r)*.8){const bh=(dx*a.fx+dz*a.fz)>0?a:b;bh.hold=Math.max(bh.hold,1.2)}}}
 /* ===== التخبيط (مشهد سينمائي) ===== */
 let SPK=null;const GLW=[],DEB=[];
