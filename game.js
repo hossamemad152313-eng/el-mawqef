@@ -499,8 +499,10 @@ function meshSnap(p,surf){const cw=p.userData&&p.userData.cw;if(!cw)return;
    if(o.applyBoneTransform)o.applyBoneTransform(i,_sv);else if(o.boneTransform)o.boneTransform(i,_sv);
    _sv.applyMatrix4(o.matrixWorld);if(isFinite(_sv.y))ys.push(_sv.y)}});
  if(ys.length<10)return;ys.sort((a,b)=>a-b);
- /* النسبة بدل الأقل: موديل فيه رؤوس شاردة بيوقع في الأرض لو أخدنا الأقل. */
- const lo=ys[Math.floor((ys.length-1)*0.004)];
+ /* الأقل، بس بعد ما نشيل الرؤوس الشاردة (أبعد من ٣ متر عن الوسيط). */
+ const mid=ys[ys.length>>1];
+ const good=ys.filter(y=>Math.abs(y-mid)<3);
+ const lo=good.length>10?good[0]:ys[0];
  const d=(surf-lo);if(Math.abs(d)>.001)p.position.y+=d}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(!cw)return;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);meshSnap(p,SWH)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
