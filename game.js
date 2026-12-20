@@ -465,7 +465,21 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
-  const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);inst(KM('kit_platform'),[[pxc,pzc,pyaw,plen/18,0]]);s.pc=[pxc,pzc,pyaw,plen,plw];s.slab=[pxc,pzc,pyaw,plen,plw];
+  const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);{const kp=KM('kit_platform');
+ if(kp&&!kp._cl){kp._cl=1;const rm=[];kp.scene.updateMatrixWorld(true);
+  kp.scene.traverse(m=>{if(!m.isMesh||!m.geometry)return;const mt=m.material;if(!mt||!mt.color)return;
+   const c=mt.color.getHexString();if(mt.map||c!=='ffffff')return;
+   m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,sz=bb.getSize(new THREE.Vector3());
+   /* شرايط الدهان الأبيض المسطّحة اللي بتقع على الطوب */
+   if(sz.y<0.08&&(sz.x<0.35||sz.z<0.35))rm.push(m)});
+  rm.forEach(m=>{if(m.parent)m.parent.remove(m)})}
+ inst(KM('kit_platform'),[[pxc,pzc,pyaw,plen/18,0]]);
+ /* حرف الرصيف: شريط حجري على حافة البلاطة يفصلها عن الطوب */
+ const kerb=new THREE.Mesh(new THREE.BoxGeometry(plen+0.3,SWH+0.02,0.34),
+   new THREE.MeshLambertMaterial({color:0x9d9a92}));
+ kerb.position.set(pxc-rx*(plw/2+0.16),(SWH+0.02)/2,pzc-rz*(plw/2+0.16));
+ kerb.rotation.y=pyaw;kerb.receiveShadow=true;S.add(kerb);
+ s.pc=[pxc,pzc,pyaw,plen,plw];s.slab=[pxc,pzc,pyaw,plen,plw];}
 {const sp=plen/2-1.0,sgn=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:signTex(s.n),side:THREE.DoubleSide}));const sx=s.x-rx*1.4+s.tx*sp,sz=s.z-rz*1.4+s.tz*sp;sgn.position.set(sx,SWH+2.5,sz);sgn.rotation.y=Math.atan2(-rx,-rz);S.add(sgn);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.45,8),new THREE.MeshLambertMaterial({color:0x8a8a8a}));pole.position.set(sx,SWH+1.22,sz);S.add(pole)}
   offs.forEach((o0,oi)=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=14&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f;else return}
@@ -825,7 +839,7 @@ function buildCity(){
  mk(ribbon(e=>e[2]>=8?e[2]+4.4:0,.014,2.5),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
  const stW=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.AlwaysStencilFunc;t.stencilZPass=THREE.ReplaceStencilOp;m.renderOrder=1},stT=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.NotEqualStencilFunc;t.stencilFail=t.stencilZFail=t.stencilZPass=THREE.KeepStencilOp;m.renderOrder=2};
  stT(mk(ribbon(e=>e[2]<9?e[2]+17:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
- stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,3),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
+ stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,2.2),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
  const rd=mk(ribbon(e=>e[2],.05,7),M(tex('textures/ground/asphalt.jpg'),0xbdbdbd),true);rd.material.polygonOffset=true;rd.material.polygonOffsetFactor=-2;rd.material.polygonOffsetUnits=-2;stW(rd);
  const ln=mk(ribbon(e=>e[2]>=9?.3:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
  const V=6,Gs=[],Roof=newG();for(let i=0;i<V;i++)Gs.push(newG());
