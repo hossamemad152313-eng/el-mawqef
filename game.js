@@ -841,8 +841,8 @@ function buildCity(){
  const M=(map,c)=>new THREE.MeshLambertMaterial({map,color:c||0xffffff});
  mk(ribbon(e=>e[2]>=8?e[2]+4.4:0,.014,2.5),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
  const stW=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.AlwaysStencilFunc;t.stencilZPass=THREE.ReplaceStencilOp;m.renderOrder=1},stT=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.NotEqualStencilFunc;t.stencilFail=t.stencilZFail=t.stencilZPass=THREE.KeepStencilOp;m.renderOrder=2};
- stT(mk(ribbon(e=>e[2]<9?e[2]+17:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
- stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,2.2),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
+ stT(mk(ribbon(e=>e[2]<9?e[2]+17:0,SWH,1.4),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
+ stT(mk(ribbon(e=>e[2]>=9?e[2]+17:0,SWH,1.4),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
  const rd=mk(ribbon(e=>e[2],.05,7),M(tex('textures/ground/asphalt.jpg'),0xbdbdbd),true);rd.material.polygonOffset=true;rd.material.polygonOffsetFactor=-2;rd.material.polygonOffsetUnits=-2;stW(rd);
  const ln=mk(ribbon(e=>e[2]>=9?.3:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
  const V=6,Gs=[],Roof=newG();for(let i=0;i<V;i++)Gs.push(newG());
