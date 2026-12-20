@@ -328,7 +328,8 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    if(!free(o)){let f=null;for(let d=1.5;d<=12&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f}
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
    if(NMC.length)for(let k=0;k<3;k++){const p=mkPerson(),x=bx-rx*rnd(.3,1.0)+s.tx*rnd(-1.4,1.4),z=bz-rz*rnd(.3,1.0)+s.tz*rnd(-1.4,1.4);p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}
-   if(oi===0||oi===2)STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
+   if(false)STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
+  if(i===0||i===2)STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-1)*2.2;const x=s.px+rx*(s.w/2+2.9)+s.tx*oo,z=s.pz+rz*(s.w/2+2.9)+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,45,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,22,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;p.userData.cw.set(0,0,on?2:0,0)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
