@@ -491,19 +491,24 @@ function staticPerson(st){const g=GM[st.file];if(!g||!g.scene)return null;
    القدم، لأن بعض الموديلات عضمها بالسنتيمتر) ونزحزح الشخصية عليه. كده
    أي موديل يقف على الرصيف بنفس الارتفاع مهما كانت وحدات هيكله. */
 const _sv=new THREE.Vector3();
-function meshSnap(p,surf){const cw=p.userData&&p.userData.cw;if(!cw)return;
- p.updateMatrixWorld(true);const ys=[];
- p.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
-  const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/160));
-  for(let i=0;i<pos.count;i+=stp){_sv.fromBufferAttribute(pos,i);
-   if(o.applyBoneTransform)o.applyBoneTransform(i,_sv);else if(o.boneTransform)o.boneTransform(i,_sv);
-   _sv.applyMatrix4(o.matrixWorld);if(isFinite(_sv.y))ys.push(_sv.y)}});
- if(ys.length<10)return;ys.sort((a,b)=>a-b);
- /* الأقل، بس بعد ما نشيل الرؤوس الشاردة (أبعد من ٣ متر عن الوسيط). */
- const mid=ys[ys.length>>1];
- const good=ys.filter(y=>Math.abs(y-mid)<3);
- const lo=good.length>10?good[0]:ys[0];
- const d=(surf-lo);if(Math.abs(d)>.001)p.position.y+=d}
+const _gv=new THREE.Vector3();
+/* الأرض بتتقاس من الميش نفسه بعد السكيننج في الوضع اللي هو فيه دلوقتي:
+   أقل رأس في الجسم (بعد شيل الشوارد) بيتحط على سطح الرصيف. مفيش عضم
+   ومفيش وضع راحة، عشان كل هيكل بيختلف. */
+function groundOne(g,surf){if(!g||!g.visible)return;
+ g.updateMatrixWorld(true);const ys=[];
+ g.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
+  const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/220));
+  for(let i=0;i<pos.count;i+=stp){_gv.fromBufferAttribute(pos,i);
+   if(o.applyBoneTransform)o.applyBoneTransform(i,_gv);else if(o.boneTransform)o.boneTransform(i,_gv);
+   _gv.applyMatrix4(o.matrixWorld);if(isFinite(_gv.y))ys.push(_gv.y)}});
+ if(ys.length<8)return;
+ ys.sort((a,b)=>a-b);
+ const mid=ys[ys.length>>1];let lo=1e9;
+ for(let i=0;i<ys.length;i++){const y=ys[i];if(y>mid+3)break;if(y<lo&&Math.abs(y-mid)<3)lo=y}
+ if(lo>1e8)lo=ys[0];
+ const d=surf-lo;if(Math.abs(d)>.002)g.position.y+=d}
+function meshSnap(p,surf){groundOne(p,surf)}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(!cw)return;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);meshSnap(p,SWH)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
@@ -994,7 +999,7 @@ let FT=0,FC=0,PRX=R.getPixelRatio();
 function perf(rdt){FT+=rdt;if(++FC>=90){const avg=FT/FC;FT=0;FC=0;if(avg>.034&&PRX>1){PRX=Math.max(1,PRX-.25);R.setPixelRatio(PRX);R.setSize(innerWidth,innerHeight)}}}
 function loop(){requestAnimationFrame(loop);const rdt=Math.min(clock.getDelta(),.05);perf(rdt);if(st.mode==='load'||st.mode==='ready')return;if(BM.open&&st.mode==='drive'){R.render(S,C);return}
  if(st.slowT>0){st.slowT-=rdt;if(st.slowT<=0)st.slow=1}const dt=rdt*st.slow;st.time+=dt;
- if(st.mode!=='show'){peopleUpdate(dt);WK.forEach(w=>walkStep(w,dt));cars.forEach(c=>carStep(c,dt));carsCollide();sparkStep(dt);debStep(dt)}
+ if(st.mode!=='show'){peopleUpdate(dt);WK.forEach(w=>walkStep(w,dt));STOPS.forEach(s2=>s2.people.forEach(p2=>{if(p2.visible&&!p2.userData.walk)groundOne(p2,SWH)}));WK.forEach(w2=>{if(w2.g.visible)groundOne(w2.g,SWH)});cars.forEach(c=>carStep(c,dt));carsCollide();sparkStep(dt);debStep(dt)}
  if(st.mode==='show')showStep(dt);else if(st.mode==='garin'||st.mode==='gwait'||st.mode==='gar'||st.mode==='garout')garageStep(dt);else if(st.mode==='board')updateBoard(dt);else if(st.mode==='drive')driveStep(dt,rdt);
  if(st.mode!=='show'){sun.position.set(st.x-70,90,st.z-50);sun.target.position.set(st.x,0,st.z)}hud();if(st.cp&&st.mode==='drive'){const T=BINST.t,kmh=Math.abs(st.v)*3.6,gear=Math.min(5,1+Math.floor(kmh/26)),rpm=900+((kmh-(gear-1)*26)/26)*3800+(K.w?250:0);cpSet(true,T.cp);updCockpit(kmh,rpm);cpRot(dt)}else if(CPK.shown)cpSet(false);R.render(S,C)}
 async function boot(){try{const paths=[];for(const k in V3)paths.push('models3/vehicles/'+V3[k].f);for(const k in N2L)paths.push('models2/n_'+k);
