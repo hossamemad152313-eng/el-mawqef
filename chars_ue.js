@@ -220,12 +220,21 @@
     /* الأصابع: الراحة اللي جاية من الملف بتبقى مفتوحة، فبنلف كل عضم إصبع
        لفّة خفيفة بعد ما الميكسر يتقدّم، عشان اليد تبان مرتخية مش مفتوحة. */
     const fingerB = [];
-    o.traverse(b => { if (!b.isBone) return; const m = /^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)(\d)_/.exec(b.name);
-      if (m) fingerB.push([b, m[2], +m[3]]); });
-    const curlHands = () => { for (const [b, f, i] of fingerB) {
-      if (b.userData.__rb === undefined) b.userData.__rb = b.rotation.x;
-      const k = f === 'Thumb' ? [0.16,0.14,0.10,0.06] : [0.34,0.30,0.22,0.12];
-      b.rotation.x = b.userData.__rb + (k[i-1] || 0);
+    const FAMS = [
+      [/^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)(\d)_/, 'x', {Thumb:0.16,Index:0.34,Middle:0.34,Ring:0.34,Pinky:0.34}],
+      [/^mixamorig(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)(\d)$/, 'x', {Thumb:0.16,Index:0.34,Middle:0.34,Ring:0.34,Pinky:0.34}],
+      [/^(thumb|f_index|f_middle|f_ring|f_pinky)_(\d+)_([LR])_/, 'z', {thumb:0.16,f_index:0.34,f_middle:0.34,f_ring:0.34,f_pinky:0.34}],
+      [/^CC_Base_([LR])_(Index|Middle|Ring|Pinky|Thumb)(\d)_/, 'x', {Thumb:0.16,Index:0.34,Middle:0.34,Ring:0.34,Pinky:0.34}]
+    ];
+    o.traverse(b => { if (!b.isBone) return;
+      for (const [re, ax, amt] of FAMS) { const m = re.exec(b.name); if (!m) continue;
+        const part = m[2], idx = +m[3];
+        const base = amt[part] || 0.30;
+        const k = part === 'Thumb' || part === 'thumb' ? [0.16,0.14,0.10,0.06] : [base, base*0.88, base*0.65, base*0.35];
+        fingerB.push([b, ax, k[idx-1] || 0]); break; } });
+    const curlHands = () => { for (const [b, ax, amt] of fingerB) {
+      if (b.userData.__rb === undefined) b.userData.__rb = b.rotation[ax];
+      b.rotation[ax] = b.userData.__rb + amt;
     } };
     const baseY = d.kfix ? ((this.amp >= 0.05) ? 0 : (d.yfix || 0)) : (d.yoff || 0), sitLift = 0.36 * (d.h / 1.78);
     const cw = {

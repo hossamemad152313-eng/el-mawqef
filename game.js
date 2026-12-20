@@ -214,12 +214,9 @@ const MHP=[
    ccbaselthigh:'LeftUpLeg',ccbaselcalf:'LeftLeg',ccbaselfoot:'LeftFoot',ccbaseltoebasesharebone:'LeftToeBase',
    ccbaserthigh:'RightUpLeg',ccbasercalf:'RightLeg',ccbaserfoot:'RightFoot',ccbasertoebasesharebone:'RightToeBase'}}];
 /* ستة موديلات تانية من بتاعه، من غير هيكل عضم: واقفين في المحطة مش بيمشوا. */
-const STN_ON=true;/* الملفات الستة على الفرع */
+const STN_ON=true;/* الملفات الستة على الفرع، بس اللي واقف طبيعي بس في الصف */
 const STN=[
- {f:'st0',file:'mawqef-static-fem20',h:1.74},
  {f:'st1',file:'mawqef-static-abaya',h:1.73},
- {f:'st2',file:'mawqef-static-girl',h:1.28},
- {f:'st3',file:'mawqef-static-man',h:1.78},
  {f:'st4',file:'mawqef-static-trader',h:1.75},
  {f:'st5',file:'mawqef-static-fisher',h:1.76}];
 const NMC=[];
