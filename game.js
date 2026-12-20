@@ -293,11 +293,7 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
  w.g.visible=true;w.g.position.set(w.x,SWH,w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/1.35*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
- try{const aMat=new THREE.MeshLambertMaterial({map:tex('textures/ground/asphalt.jpg'),color:0xbdbdbd});
-  aMat.stencilWrite=true;aMat.stencilRef=1;aMat.stencilFunc=THREE.AlwaysStencilFunc;aMat.stencilZPass=THREE.ReplaceStencilOp;
-  STOPS.forEach(sp2=>{const w=Math.max(7,(sp2.w||7)+1.6);const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.02,18),aMat);
-   b.position.set(sp2.px,0.05,sp2.pz);b.rotation.y=Math.atan2(sp2.tx,sp2.tz);b.receiveShadow=true;b.renderOrder=1;S.add(b)});
- }catch(e){}
+
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
   const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);{const kp=KM('kit_platform');
  if(kp&&!kp._cl){kp._cl=1;const rm=[];kp.scene.updateMatrixWorld(true);
