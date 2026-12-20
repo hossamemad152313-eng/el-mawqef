@@ -210,7 +210,7 @@ const MHP=[
  {f:'mh11',file:'mawqef-crowd-c11-v2',h:1.61,stride:1.006983,g:'f'},
  {f:'cw0',file:'mawqef-coolman',h:1.78,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw2',file:'mawqef-racing2',h:1.65,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
- {f:'cw3',file:'mawqef-elder4',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
+ {f:'cw3',file:'mawqef-elder2',h:1.70,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.76,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw4',gy:0.094,file:'mawqef-suit3',h:1.77,stride:1.42,g:'m',nat:1.77,rig:'blender',feet:['foot.L','foot.R'],
   al:{hips:'Hips',spine:'Spine',chest:'Spine1',chest1:'Spine2',neck:'Neck',head:'Head',
@@ -298,6 +298,7 @@ function robustSpheres(){ /* كرة إحاطة معقولة: رؤوس شاذة �
    const cx=med(arr.map(a=>a[0])),cy=med(arr.map(a=>a[1])),cz=med(arr.map(a=>a[2]));
    const dist=arr.map(a=>Math.hypot(a[0]-cx,a[1]-cy,a[2]-cz)).sort((x,y)=>x-y);
    const r=dist[Math.min(dist.length-1,Math.floor(dist.length*0.98))]||dist[dist.length-1];
+   o.frustumCulled=false;
    o.geometry.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx,cy,cz),r*1.15);
    o.geometry.boundingBox=new THREE.Box3(new THREE.Vector3(cx-r,cy-r,cz-r),new THREE.Vector3(cx+r,cy+r,cz+r));
   });
