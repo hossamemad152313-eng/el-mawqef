@@ -196,7 +196,7 @@ function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.travers
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
 const MHP=[
- {f:'cw0',file:'mawqef-coolman',h:1.80,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
+ {f:'cw0',file:'mawqef-coolman',fixScale:0.929,h:1.80,stride:1.62,g:'m',nat:1.78,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
  {f:'cw2',file:'mawqef-racing2',h:1.75,stride:1.30,g:'f',nat:1.65,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw3',file:'mawqef-elder2',h:1.74,stride:1.34,g:'m',nat:1.70,kfix:1,yfix:0,rig:'mixamo',feet:['LeftFoot','RightFoot']},
  {f:'cw1',gy:0.1,file:'mawqef-walkman',h:1.78,stride:1.42,g:'m',nat:1.76,rig:'mixamo',pel:'mixamorig:Hips',hand:'mixamorig:LeftHand',head:'mixamorig:Head',feet:['mixamorig:LeftFoot','mixamorig:RightFoot']},
@@ -351,7 +351,8 @@ function buildRoster(){ROSTER=[];if(!NMC.length)return;
 function mkPerson(idx){if(!ROSTER)buildRoster();if(!ROSTER.length)return null;
  const r=ROSTER[(idx===undefined?RI++:idx)%ROSTER.length],cw=UE.make(r.d),c=new THREE.Color(r.t[0],r.t[1],r.t[2]);
  (cw.mats||[]).forEach(m=>{if(m.color)m.color.multiply(c)});
- cw.g.scale.setScalar(r.s*(cw.d.hs||1));cw.g.userData.cw=cw;cw.g.userData.ph=Math.random()*6.283;
+ cw.g.scale.setScalar(r.s*(cw.d.hs||1));
+ if(cw.d.fixScale&&cw.g.children[0])cw.g.children[0].scale.setScalar(cw.d.fixScale);cw.g.userData.cw=cw;cw.g.userData.ph=Math.random()*6.283;
  cw.g.updateMatrixWorld(true);const FB=[];const _bv=new THREE.Vector3();
  cw.g.traverse(b=>{if(!b.isBone)return;const n=(b.name||'').replace(/[^a-zA-Z]/g,'').toLowerCase();if(n.indexOf('foot')<0&&n.indexOf('toe')<0&&n.indexOf('ankle')<0)return;FB.push(b)});
  if(FB.length){let m=1e9;FB.forEach(b=>{b.getWorldPosition(_bv);if(_bv.y<m)m=_bv.y});cw.fb=FB;cw.f0=m-cw.g.position.y}
@@ -491,13 +492,16 @@ function staticPerson(st){const g=GM[st.file];if(!g||!g.scene)return null;
    أي موديل يقف على الرصيف بنفس الارتفاع مهما كانت وحدات هيكله. */
 const _sv=new THREE.Vector3();
 function meshSnap(p,surf){const cw=p.userData&&p.userData.cw;if(!cw)return;
- p.updateMatrixWorld(true);let lo=1e9;
+ p.updateMatrixWorld(true);const ys=[];
  p.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
   const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/160));
   for(let i=0;i<pos.count;i+=stp){_sv.fromBufferAttribute(pos,i);
    if(o.applyBoneTransform)o.applyBoneTransform(i,_sv);else if(o.boneTransform)o.boneTransform(i,_sv);
-   _sv.applyMatrix4(o.matrixWorld);if(isFinite(_sv.y)&&_sv.y<lo)lo=_sv.y}});
- if(lo<1e8){const d=(surf-lo);if(Math.abs(d)>.001)p.position.y+=d}}
+   _sv.applyMatrix4(o.matrixWorld);if(isFinite(_sv.y))ys.push(_sv.y)}});
+ if(ys.length<10)return;ys.sort((a,b)=>a-b);
+ /* النسبة بدل الأقل: موديل فيه رؤوس شاردة بيوقع في الأرض لو أخدنا الأقل. */
+ const lo=ys[Math.floor((ys.length-1)*0.004)];
+ const d=(surf-lo);if(Math.abs(d)>.001)p.position.y+=d}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const hail=i===st.t&&st.mode==='drive'&&d<65&&d>9;s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;const cw=p.userData.cw;if(!cw)return;if(cw.hail)cw.hail(hail);cw.set(p.userData.ph||0,0,0,0);meshSnap(p,SWH)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
 function seatPerson(p,u){p.visible=false;u.walk=0;if(u.cw&&u.cw.climb)u.cw.climb(null);st.seated.push(p)}
