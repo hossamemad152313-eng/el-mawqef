@@ -467,13 +467,16 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
  STOPS.forEach((s,i)=>{const nx=STOPS[(i+1)%STOPS.length],dot=s.tx*(nx.px-s.px)+s.tz*(nx.pz-s.pz);if(dot<0){s.tx=-s.tx;s.tz=-s.tz}
   const rx=-s.tz,rz=s.tx,off=s.w/2+1.6;s.x=s.px+rx*off;s.z=s.pz+rz*off;s.rx=rx;s.rz=rz;const big=i===0||i===2,offs=big?[-7,0,7]:[-3.8,3.8],bs=GM['models2/p_busstop'];const plen=big?16:13,plw=3.6,pyaw=Math.atan2(s.rx,s.rz)+PI;const pxc=s.px+rx*(s.w/2+1.98),pzc=s.pz+rz*(s.w/2+1.98);{const kp=KM('kit_platform');
  if(kp&&!kp._cl){kp._cl=1;const rm=[];kp.scene.updateMatrixWorld(true);
+  /* البلاطة نفسها فيها دهان أبيض متكسّر على حدودها وبيقع على الطوب:
+     بنستبدل خامتها بخرسانة سادة نظيفة. */
+  kp.scene.traverse(m=>{if(m.isMesh)m.material=new THREE.MeshLambertMaterial({color:0xd7d3cb})});
   kp.scene.traverse(m=>{if(!m.isMesh||!m.geometry)return;const mt=m.material;if(!mt||!mt.color)return;
    const c=mt.color.getHexString();if(mt.map||c!=='ffffff')return;
    m.geometry.computeBoundingBox();const bb=m.geometry.boundingBox,sz=bb.getSize(new THREE.Vector3());
    /* شرايط الدهان الأبيض المسطّحة اللي بتقع على الطوب */
    if(sz.y<0.08&&(sz.x<0.35||sz.z<0.35))rm.push(m)});
   rm.forEach(m=>{if(m.parent)m.parent.remove(m)})}
- inst(KM('kit_platform'),[[pxc,pzc,pyaw,plen/18,0]],{noFlatPaint:1});
+ inst(KM('kit_platform'),[[pxc,pzc,pyaw,plen/18,0]]);
  /* حرف الرصيف: شريط حجري على حافة البلاطة يفصلها عن الطوب */
  const kerb=new THREE.Mesh(new THREE.BoxGeometry(plen+0.3,SWH+0.02,0.34),
    new THREE.MeshLambertMaterial({color:0x9d9a92}));
