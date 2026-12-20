@@ -332,8 +332,12 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    if(false)STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
   if(i===0||i===2)STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-1)*2.6;const x=s.px+rx*(s.w/2+4.6)+s.tx*oo,z=s.pz+rz*(s.w/2+4.6)+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(2.2,2.2,45,20,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,22,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
-function hailArm(p,on){if(!p.userData.arm){if(!p.getObjectByName)return;const a=p.getObjectByName('RightArm');if(!a)return;p.userData.arm=a;p.userData.arm0=a.rotation.clone()}
- const a=p.userData.arm;if(on){a.rotation.copy(p.userData.arm0);a.rotation.x+=1.9}else{a.rotation.copy(p.userData.arm0)}}
+function hailArm(p,on){if(!p.userData.arm){if(!p.getObjectByName)return;const a=p.getObjectByName('RightArm'),h=p.getObjectByName('RightHand');if(!a||!h)return;
+ const base=a.rotation.clone(),V=new THREE.Vector3();let best=null,bestY=-1e9;
+ const tryRot=(ax,v)=>{a.rotation.copy(base);a.rotation[ax]+=v;p.updateMatrixWorld(true);h.getWorldPosition(V);if(V.y>bestY){bestY=V.y;best=[ax,v]}};
+ tryRot('x',1.9);tryRot('x',-1.9);tryRot('z',1.9);tryRot('z',-1.9);tryRot('y',1.9);tryRot('y',-1.9);
+ a.rotation.copy(base);p.userData.arm=a;p.userData.arm0=base;p.userData.armAx=best?best[0]:'x';p.userData.armV=best?best[1]:1.9}
+ const a=p.userData.arm;if(!a)return;if(on){a.rotation.copy(p.userData.arm0);a.rotation[p.userData.armAx]+=p.userData.armV}else{a.rotation.copy(p.userData.arm0)}}
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90;const hail=i===st.t&&st.mode!=='board'&&d<60;
  s.people.forEach(p=>{if(!p.visible||p.userData.walk)return;if(!p.userData.cw)return;p.userData.cw.set(0,0,on?2:0,0);hailArm(p,hail)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
