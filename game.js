@@ -466,7 +466,7 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
 function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2],px:h.x,pz:h.z,tx:h.tx,tz:h.tz,w:D.e[h.e][2],people:[]})});
  /* الطوب حوالين الموقف بس (15 م): بره كده الرصيف حجر زي الأصل */
  try{const bMat=()=>new THREE.MeshLambertMaterial({map:tex('textures/ground/brick.jpg'),color:0xc8b4a4});
-  const nb=(x,z)=>nearStop(x,z,22);
+  const nb=(x,z)=>nearStop(x,z,30);
   [[e=>e[2]<9?e[2]+17:0],[e=>e[2]>=9?e[2]+17:0]].forEach(([f])=>{
    const g2=ribbon(f,SWH+0.004,1.4,nb);
    if(!g2||!g2.attributes||!g2.attributes.position||!g2.attributes.position.count)return;
@@ -688,7 +688,7 @@ function ribbon(wf,y,tile,keep){const G=newG();D.e.forEach(e=>{const q=e[3],w=wf
  const V=[];let L=0;
  for(let k=0;k<m;k++){const a=sn[Math.max(0,k-1)],b=sn[Math.min(sn.length-1,k)];let nx=a[0]+b[0],nz=a[1]+b[1],nl=Math.hypot(nx,nz);if(nl<1e-3){nx=b[0];nz=b[1];nl=1}nx/=nl;nz/=nl;const d=Math.max(.55,nx*b[0]+nz*b[1]),o=w/2/d;
   if(k)L+=Math.hypot(q[k*2]-q[k*2-2],q[k*2+1]-q[k*2-1]);V.push([q[k*2]+nx*o,q[k*2+1]+nz*o,q[k*2]-nx*o,q[k*2+1]-nz*o,L])}
- const uw=w/tile;for(let k=0;k<m-1;k++){const A=V[k],B=V[k+1];if(keep&&!keep((A[0]+B[0])/2,(A[1]+B[1])/2))continue;quad(G,[[A[0],y,A[1]],[A[2],y,A[3]],[B[2],y,B[3]],[B[0],y,B[1]]],[0,1,0],[[0,A[4]/tile],[uw,A[4]/tile],[uw,B[4]/tile],[0,B[4]/tile]])}});return G}
+ const uw=w/tile;for(let k=0;k<m-1;k++){const A=V[k],B=V[k+1];if(keep&&!keep(A[0],A[1])&&!keep(A[2],A[3])&&!keep(B[0],B[1])&&!keep(B[2],B[3]))continue;quad(G,[[A[0],y,A[1]],[A[2],y,A[3]],[B[2],y,B[3]],[B[0],y,B[1]]],[0,1,0],[[0,A[4]/tile],[uw,A[4]/tile],[uw,B[4]/tile],[0,B[4]/tile]])}});return G}
 const FACN=['n1','n2','n5','n6','n7','n8'];
 
 /* ===== خامات العمارة الشعبية ===== */
