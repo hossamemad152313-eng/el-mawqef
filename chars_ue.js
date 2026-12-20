@@ -193,7 +193,7 @@
        مش على بوكس الهندسة (البوكس بيقرا وضع البايند فبيرفع الشخصية فوق الأرض).
        الموديلات اللي بلا عضم بس هي اللي بتتقاس بالهندسة. */
     const footBones = footNames.map(n => findB(n)).filter(Boolean);
-    if (footBones.length) {
+    if (footBones.length && !d.kfix) {
       try {
         const vF = new T.Vector3();
         const minFoot = () => { o.updateMatrixWorld(true); let m = Infinity; footBones.forEach(b => { b.getWorldPosition(vF); if (vF.y < m) m = vF.y; }); return m; };
