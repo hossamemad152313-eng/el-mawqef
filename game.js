@@ -263,12 +263,15 @@ async function setupChars(){try{
    const mx=new THREE.AnimationMixer(pr),ac=mx.clipAction(d.clips.Walk);ac.setEffectiveWeight(1);ac.play();
    let bad=0;
    for(let i=0;i<4;i++){ac.time=(d.clips.Walk.duration||1)*(i/4);mx.update(0);pr.updateMatrixWorld(true);
-    const b=new THREE.Box3(),v=new THREE.Vector3();let n=0;
+    /* بنعدّ الرؤوس الشاردة بنسبة، مش بالصندوق الحاد: رأس واحد بايظ في
+       موديل سليم مش سبب نقفل مشيه. */
+    const v=new THREE.Vector3();let n=0,out=0;
     pr.traverse(o=>{if(!o.isSkinnedMesh||!o.geometry||!o.geometry.attributes||!o.geometry.attributes.position)return;
      const pos=o.geometry.attributes.position,stp=Math.max(1,Math.floor(pos.count/900));
-     for(let j=0;j<pos.count;j+=stp){v.fromBufferAttribute(pos,j);if(o.applyBoneTransform)o.applyBoneTransform(j,v);else if(o.boneTransform)o.boneTransform(j,v);v.applyMatrix4(o.matrixWorld);if(isFinite(v.x)){b.expandByPoint(v);n++}}});
-    if(!n)continue;const sz=b.getSize(new THREE.Vector3());
-    if(!isFinite(sz.y)||sz.y<1.0||sz.y>2.6||sz.x>2.2||sz.z>2.2)bad++;}
+     for(let j=0;j<pos.count;j+=stp){v.fromBufferAttribute(pos,j);if(o.applyBoneTransform)o.applyBoneTransform(j,v);else if(o.boneTransform)o.boneTransform(j,v);v.applyMatrix4(o.matrixWorld);n++;
+      if(!isFinite(v.x)||v.y<-0.8||v.y>2.8||Math.abs(v.x-pr.position.x)>3||Math.abs(v.z-pr.position.z)>3)out++;}});
+    if(!n)continue;
+    if(out/n>0.02)bad++;}
    mx.stopAllAction();mx.uncacheRoot(pr);
    if(bad)d.noWalk=1;
   }catch(e){d.noWalk=1}
