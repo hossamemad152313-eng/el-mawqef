@@ -217,7 +217,7 @@
       if (isFinite(gb2.min.y)) { o.position.y -= gb2.min.y; d.yoff = o.position.y; }
     }
     const handB = findB(d.hand || 'hand_r');
-    const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
+    const baseY = d.kfix ? ((this.amp >= 0.05) ? 0 : (d.yfix || 0)) : (d.yoff || 0), sitLift = 0.36 * (d.h / 1.78);
     const cw = {
       g, mid: g, mats, d, ue: 1, sit: 0, ph: 0, amp: 0, pt: 0, pa: 0, ht: 0, dead: -1, hold: null, lt: 0,
       set(ph, a2, wave, sit) {
