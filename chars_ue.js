@@ -217,6 +217,16 @@
       if (isFinite(gb2.min.y)) { o.position.y -= gb2.min.y; d.yoff = o.position.y; }
     }
     const handB = findB(d.hand || 'hand_r');
+    /* الأصابع: الراحة اللي جاية من الملف بتبقى مفتوحة، فبنلف كل عضم إصبع
+       لفّة خفيفة بعد ما الميكسر يتقدّم، عشان اليد تبان مرتخية مش مفتوحة. */
+    const fingerB = [];
+    o.traverse(b => { if (!b.isBone) return; const m = /^(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)(\d)_/.exec(b.name);
+      if (m) fingerB.push([b, m[2], +m[3]]); });
+    const curlHands = () => { for (const [b, f, i] of fingerB) {
+      if (b.userData.__rb === undefined) b.userData.__rb = b.rotation.x;
+      const k = f === 'Thumb' ? [0.16,0.14,0.10,0.06] : [0.34,0.30,0.22,0.12];
+      b.rotation.x = b.userData.__rb + (k[i-1] || 0);
+    } };
     const baseY = d.kfix ? ((this.amp >= 0.05) ? 0 : (d.yfix || 0)) : (d.yoff || 0), sitLift = 0.36 * (d.h / 1.78);
     const cw = {
       g, mid: g, mats, d, ue: 1, sit: 0, ph: 0, amp: 0, pt: 0, pa: 0, ht: 0, dead: -1, hold: null, lt: 0,
@@ -267,6 +277,7 @@
         /* الميكسر لازم يتقدّم بخطوة صغيرة مش صفر: بعض النسخ بتتجاهل
            التحديث الصفري فالحركة المكتوبة في الملف مابتظهرش. */
         mx.update(0.0001);
+        if (fingerB.length) curlHands();
       },
       fp(on) {
         if (this._fp === on) return; this._fp = on;
