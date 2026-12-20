@@ -191,7 +191,7 @@ function tireTint(sc){if(!TIRE)TIRE=new THREE.MeshLambertMaterial({color:0x17181
 function wrapWheels(sc){sc.updateMatrixWorld(true);const G={},all=[];sc.traverse(o=>{if(o!==sc&&o.name&&/wheel_/i.test(o.name))all.push(o)});
  const top=all.filter(o=>{for(let p=o.parent;p&&p!==sc;p=p.parent)if(all.includes(p))return false;return true});
  top.forEach(o=>{const b=o.name.replace(/_\d+$/,'');(G[b]=G[b]||[]).push(o)});
- for(const b in G){const bb=new THREE.Box3();G[b].forEach(o=>bb.expandByObject(o));if(bb.isEmpty())continue;const pv=new THREE.Group();pv.name=b;pv.userData.pv=1;pv.position.copy(bb.getCenter(new THREE.Vector3()));sc.add(pv);pv.updateMatrixWorld(true);G[b].forEach(o=>pv.attach(o))}}
+ for(const b in G){const bb=new THREE.Box3();G[b].forEach(o=>bb.expandByObject(o));if(bb.isEmpty())continue;const pv=new THREE.Group();pv.name=b;pv.userData.pv=1;{const cc=bb.getCenter(new THREE.Vector3());sc.worldToLocal(cc);pv.position.copy(cc)}sc.add(pv);pv.updateMatrixWorld(true);G[b].forEach(o=>pv.attach(o))}}
 function inst1(k){const t=TPL[k],g=t.g.clone(true),wl=[];let door=null;g.traverse(o=>{if(o.name==='SLIDEDOOR')door=o;if(o.userData&&(o.userData.pv||o.userData.ov)){o.rotation.order='YXZ';wl.push({n:o,f:/wheel_f/i.test(o.name),s:o.userData&&o.userData.ov?1:t.ws})}});return{g,t,wl,door,l:t.l,w:t.w,k,rl:0}}
 function wheelStep(o,sp,steer,dt){o.rl+=sp*dt/o.t.wr;for(const w of o.wl){w.n.rotation.x=o.rl*w.s;if(w.f)w.n.rotation.y=steer*.45}}
 /* ===== الشخصيات: نفس نظام لعبتك التانية (chars_ue.js) ===== */
