@@ -109,16 +109,6 @@
           for (let vi = 0; vi < cnt; vi++) paint(vi, (ps.getY(vi) > hip) ? cT : cP);
         }
         gg.setAttribute('color', new T.BufferAttribute(arr, 3));
-        const lim = bExt > 0 ? bExt * 3 : 1.2;
-        for (let i2 = 0; i2 + 2 < cnt; i2 += 3) {
-          let far = false;
-          for (let k2 = 0; k2 < 3; k2++) {
-            const vi2 = i2 + k2;
-            if (Math.abs(ps.getX(vi2)) > lim || Math.abs(ps.getY(vi2)) > lim || Math.abs(ps.getZ(vi2)) > lim) { far = true; break; }
-          }
-          if (far) { for (let k2 = 1; k2 < 3; k2++) { ps.setXYZ(i2+k2, ps.getX(i2), ps.getY(i2), ps.getZ(i2)); } }
-        }
-        ps.needsUpdate = true;
         n.geometry = gg;
         m.map = null; m.color.setHex(0xffffff); m.vertexColors = true; m.needsUpdate = true;
       }
@@ -126,6 +116,28 @@
       else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
       else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
       else if (/worker|body|skin|teeth|tongue/.test(nm)) { m.color.setHex(cSkin); }
+    });
+    const lim2 = bExt > 0 ? Math.max(0.6, bExt * 2.5) : 0.6;
+    o.traverse(n => {
+      if (!n.isSkinnedMesh) return;
+      const g2 = n.geometry, p2 = g2.attributes.position;
+      if (!p2) return;
+      let bad = false;
+      for (let i3 = 0; i3 < p2.count; i3++) {
+        if (Math.abs(p2.getX(i3)) > lim2 || Math.abs(p2.getY(i3)) > lim2 || Math.abs(p2.getZ(i3)) > lim2) { bad = true; break; }
+      }
+      if (!bad) return;
+      const g3 = g2.clone(), p3 = g3.attributes.position;
+      for (let i3 = 0; i3 + 2 < p3.count; i3 += 3) {
+        let far = false;
+        for (let k3 = 0; k3 < 3; k3++) {
+          const v3 = i3 + k3;
+          if (Math.abs(p3.getX(v3)) > lim2 || Math.abs(p3.getY(v3)) > lim2 || Math.abs(p3.getZ(v3)) > lim2) { far = true; break; }
+        }
+        if (far) { for (let k3 = 1; k3 < 3; k3++) p3.setXYZ(i3+k3, p3.getX(i3), p3.getY(i3), p3.getZ(i3)); }
+      }
+      p3.needsUpdate = true;
+      n.geometry = g3;
     });
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
