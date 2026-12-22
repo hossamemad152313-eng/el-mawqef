@@ -142,12 +142,12 @@ function carveDoor(scene,B){scene.updateMatrixWorld(true);const meshes=[];scene.
   if(!dm.getObjectByName('DFRAME')){const fm=new THREE.MeshLambertMaterial({color:0x33363c});const th=0.006,dp=0.008;
    const bx=(w,h,d,px,py,pz)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),fm);q.name='DFRAME';q.position.set(px,py,pz);dm.add(q)};
    const zc2=(B.z0+B.z1)/2,yc2=(B.y0+B.y1)/2,zw=(B.z1-B.z0),yw=(B.y1-B.y0);
-   bx(th,yw,dp,B.xc-0.004,yc2,B.z0-th/2);bx(th,yw,dp,B.xc-0.004,yc2,B.z1+th/2);
-   bx(zw+th*2,th,dp,B.xc-0.004,B.y1+th/2,zc2);bx(zw+th*2,th,dp,B.xc-0.004,B.y0-th/2,zc2);
-   const hd=new THREE.Mesh(new THREE.BoxGeometry(.012,.05,.018),fm);hd.position.set(B.xc-0.010,yc2,B.z1-0.045);dm.add(hd);}
+   bx(th,yw,dp,-0.213,yc2,B.z0-th/2);bx(th,yw,dp,-0.213,yc2,B.z1+th/2);
+   bx(zw+th*2,th,dp,-0.213,B.y1+th/2,zc2);bx(zw+th*2,th,dp,-0.213,B.y0-th/2,zc2);
+   const hd=new THREE.Mesh(new THREE.BoxGeometry(.012,.05,.018),fm);hd.position.set(-0.217,yc2,B.z1-0.045);dm.add(hd);}
   if(!m.parent.getObjectByName('DOORTRACK')){const sl2=(B.z1-B.z0)*1.02,len=(B.z1-B.z0)+sl2;
    const trk=new THREE.Mesh(new THREE.BoxGeometry(.010,.018,len),new THREE.MeshLambertMaterial({color:0x2f3238}));
-   trk.name='DOORTRACK';trk.position.set(B.xc-.006,B.y1-0.004,((B.z0-sl2)+B.z1)/2);m.parent.add(trk);
+   trk.name='DOORTRACK';trk.position.set(-0.214,B.y1-0.004,((B.z0-sl2)+B.z1)/2);m.parent.add(trk);
    const trk2=trk.clone();trk2.position.y=B.y0+0.004;trk2.name='DOORTRACK2';m.parent.add(trk2);}
   }}
 function buildCab(out,zc,fl){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),
@@ -173,7 +173,7 @@ function stripWheels(sc,wp){sc.updateMatrixWorld(true);const L=wp.la==='x'?0:2,W
  sc.traverse(o=>{if(!o.isMesh||o.name==='SLIDEDOOR')return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,P=[],U=[],N=[];
   for(let i=0;i<pa.count;i+=3){let cx=0,cyy=0,cz=0;const ws=[];for(let k=0;k<3;k++){v.set(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k)).applyMatrix4(o.matrixWorld);ws.push(v.toArray())}
    const c=[0,1,2].map(a=>(ws[0][a]+ws[1][a]+ws[2][a])/3);let kill=false;
-   for(const ax of[wp.fa,wp.ra]){if(Math.hypot(c[L]-ax,c[1]-cy)<wp.R*1.35&&Math.abs(c[W]-wp.cw)>wp.hw*0.12){kill=true;break}}
+   for(const ax of[wp.fa,wp.ra]){if(Math.hypot(c[L]-ax,c[1]-cy)<wp.R*1.12&&Math.abs(c[W]-wp.cw)>wp.hw*0.3){kill=true;break}}
    if(kill)continue;for(let k=0;k<3;k++){P.push(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k));if(ua)U.push(ua.getX(i+k),ua.getY(i+k));if(na)N.push(na.getX(i+k),na.getY(i+k),na.getZ(i+k))}}
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U.length)ng.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(N.length)ng.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.geometry=ng})}
 function buildTplM3(k){const d=V3[k],g=GM['models3/vehicles/'+d.f];if(!g)return;const sc=g.scene;if(k==='micro')carveDoor(sc,DOORB);if(WHL[d.f])stripWheels(sc,WHL[d.f]);
@@ -221,7 +221,7 @@ function newRoute(){const s=STOPS[st.t];PATH=route(st.x,st.z,s.x,s.z)}
 const GD=10.5,GW=6.75,GX=6000,GZ=6000,wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 function makeDentable(root){root.traverse(m=>{if(!m.isMesh||m.userData.nd)return;for(let a=m;a&&a!==root;a=a.parent)if(a.userData&&(a.userData.pv||a.userData.ov))return;m.geometry=m.geometry.clone();m.userData.dent=1})}
 function setVeh(k,prev){const keep=(BINST&&st.veh===k)?st.seated.filter(p=>p.parent===BUS):[];if(!prev){dropSeated();st.pax=0;st.dmg=0}if(!TPL[k])k='micro';st.veh=k;const t=TPL[k];st.cap=t.d.cap;st.vmax=/tuk/.test(k)?14:(k==='isuzu'||k==='maz')?19:25;while(BUS.children.length)BUS.remove(BUS.children[0]);BINST=inst1(k);makeDentable(BINST.g);BUS.add(BINST.g);keep.forEach(p=>BUS.add(p));st.door=0;if(!prev){SAVE.cur=k;save()}}
-function doorSet(o){st.door=o;const d=BINST&&BINST.door;if(d){const sl=(DOORB.z1-DOORB.z0)*1.02;d.position.z=-sl*o;d.position.x=-.004*Math.min(1,o*3)}}
+function doorSet(o){st.door=o;const d=BINST&&BINST.door;if(d){const sl=(DOORB.z1-DOORB.z0)*1.02;d.position.z=-sl*o;d.position.x=-.020*Math.min(1,o*3)}}
 const dW=(x,y,z)=>{BUS.updateMatrixWorld(true);return BUS.localToWorld(new THREE.Vector3(x,y,z))};
 /* ===== الجراجات في الشارع (نفس فكرة لعبتك التانية) ===== */
 function fits(x,z,fx,fz){const px=-fz,pz=fx;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const X=x+fx*a*(GD/2+.8)+px*b*(GW/2+.8),Z=z+fz*a*(GD/2+.8)+pz*b*(GW/2+.8);if(inBld(X,Z,.6)||onRoad(X,Z,.6))return false}
