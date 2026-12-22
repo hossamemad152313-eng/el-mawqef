@@ -90,27 +90,40 @@
         if (hb.min.y > gy) { m.color.setHex(/teeth|tongue/.test(nm) ? 0xffffff : cHair); return; }
       }
       if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) {
-        const gg = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone();
-        if (!gg.boundingBox) gg.computeBoundingBox();
-        const bb = gg.boundingBox, hh = Math.max(1e-4, bb.max.y - bb.min.y);
-        const hip = bb.min.y + hh * 0.52;
-        const ps = gg.attributes.position, cnt = ps.count, arr = new Float32Array(cnt * 3);
-        const cT = new T.Color(cTop), cP = new T.Color(cTrs);
-        const paint = (vi, cc) => { arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b; };
-        const idx = gg.index;
-        if (idx) {
-          for (let f = 0; f < idx.count; f += 3) {
-            const a = idx.getX(f), b2 = idx.getX(f+1), c2 = idx.getX(f+2);
-            const cy = (ps.getY(a) + ps.getY(b2) + ps.getY(c2)) / 3;
-            const cc = (cy > hip) ? cT : cP;
-            paint(a, cc); paint(b2, cc); paint(c2, cc);
+        const g0 = n.geometry, pos0 = g0.attributes.position;
+        if (!g0.boundingBox) g0.computeBoundingBox();
+        const bb0 = g0.boundingBox, hh0 = Math.max(1e-4, bb0.max.y - bb0.min.y);
+        const hip0 = bb0.min.y + hh0 * 0.52;
+        const mT = m.clone(), mB = m.clone();
+        mT.map = null; mT.color.setHex(cTop);
+        mB.map = null; mB.color.setHex(cTrs);
+        if (g0.index) {
+          const src = g0.index.array, top = [], bot = [];
+          for (let f = 0; f + 2 < src.length; f += 3) {
+            const a = src[f], b2 = src[f+1], c2 = src[f+2];
+            const cy = (pos0.getY(a) + pos0.getY(b2) + pos0.getY(c2)) / 3;
+            if (cy > hip0) top.push(a, b2, c2); else bot.push(a, b2, c2);
           }
+          const ni = new (src.constructor)(top.length + bot.length);
+          ni.set(top, 0); ni.set(bot, top.length);
+          const g1 = g0.clone();
+          g1.index = new T.BufferAttribute(ni, 1);
+          g1.clearGroups();
+          g1.addGroup(0, top.length, 0);
+          g1.addGroup(top.length, bot.length, 1);
+          n.geometry = g1;
+          n.material = [mT, mB];
         } else {
-          for (let vi = 0; vi < cnt; vi++) paint(vi, (ps.getY(vi) > hip) ? cT : cP);
+          const ps = pos0, cnt = ps.count, arr = new Float32Array(cnt * 3);
+          const cT = new T.Color(cTop), cP = new T.Color(cTrs);
+          for (let vi = 0; vi < cnt; vi++) {
+            const cc = (ps.getY(vi) > hip0) ? cT : cP;
+            arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b;
+          }
+          g0.setAttribute('color', new T.BufferAttribute(arr, 3));
+          mT.map = null; mT.color.setHex(0xffffff); mT.vertexColors = true; mT.needsUpdate = true;
+          n.material = mT;
         }
-        gg.setAttribute('color', new T.BufferAttribute(arr, 3));
-        n.geometry = gg;
-        m.map = null; m.color.setHex(0xffffff); m.vertexColors = true; m.needsUpdate = true;
       }
       else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
       else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
