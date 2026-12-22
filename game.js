@@ -195,6 +195,7 @@ const NMC=[];
 async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}}
 function mkPerson(){const d=NMC[(Math.random()*NMC.length)|0],cw=UE.make(d);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
+function mkPersonOf(d){const cw=UE.make(d);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
 
 /* ===== اللعبة ===== */
 const K={},cars=[],STOPS=[],GARS=[];let BUS,BINST,PATH=[],rT=0,SKY0,FOG0,SH=null,SHF=0,SHDUST=null;
@@ -330,8 +331,10 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
   offs.forEach((o0,oi)=>{let o=o0;const free=q=>{const X=s.x+s.tx*q,Z=s.z+s.tz*q;for(const u of[-1.9,0,1.9])for(const v of[-.8,.8]){const PX=X+s.tx*u+rx*v,PZ=Z+s.tz*u+rz*v;if(onRoad(PX,PZ,.15)||inBld(PX,PZ,.6))return false}return true};
    if(!free(o)){let f=null;for(let d=1.5;d<=12&&f===null;d+=1.5){if(free(o0+d))f=o0+d;else if(free(o0-d))f=o0-d}if(f!==null)o=f}
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
-   if(NMC.length)for(let k=0;k<3;k++){const p=mkPerson(),rr=s.w/2+rnd(.5,.95);let tt=o+rnd(-1.6,1.6);[-5.2,-3.0,4.2].forEach(so=>{if(Math.abs(tt-so)<1.15)tt=so+1.5});const x=s.px+rx*rr+s.tx*tt,z=s.pz+rz*rr+s.tz*tt;p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}
-   if(false)STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
+   
+   if(false)if(NMC.length){const pool=NMC.filter(d=>d.f!=='w_norm'),n=pool.length;for(let k=0;k<n;k++){const p=mkPersonOf(pool[k]),tt=(offs[0]||0)+(k-(n-1)/2)*1.25,rr=s.w/2+rnd(.55,.95),x=s.px+rx*rr+s.tx*tt,z=s.pz+rz*rr+s.tz*tt;p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}}
+  STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
+  if(NMC.length){const pool=NMC.filter(d=>d.f!=='w_norm'),n=pool.length;for(let k=0;k<n;k++){const p=mkPersonOf(pool[k]),tt=(offs[0]||0)+(k-(n-1)/2)*1.25,rr=s.w/2+rnd(.55,.95),x=s.px+rx*rr+s.tx*tt,z=s.pz+rz*rr+s.tz*tt;p.position.set(x,SWH,z);p.rotation.y=Math.atan2(s.px-x,s.pz-z);p.userData.home=[x,z,p.rotation.y];S.add(p);s.people.push(p)}}
   STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const rr=s.w/2+1.15;let oo=[-5.2,-3.0,4.2][si]||0;const okp=v=>{const X=s.px+rx*rr+s.tx*v,Z=s.pz+rz*rr+s.tz*v;return !onRoad(X,Z,.35)&&!inBld(X,Z,.5)};if(!okp(oo)){let f=null;for(const d of[oo*.55,oo*.3,0,-oo*.55,-oo*.3,oo*.8,-oo*.8]){if(okp(d)){f=d;break}}if(f!==null)oo=f}const x=s.px+rx*rr+s.tx*oo,z=s.pz+rz*rr+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,6.4,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,3.2,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function hailArm(p,on){if(!p.userData.arm){if(!p.getObjectByName)return;const a=p.getObjectByName('RightArm'),h=p.getObjectByName('RightHand');if(!a||!h)return;
