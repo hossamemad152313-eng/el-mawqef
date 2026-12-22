@@ -133,7 +133,6 @@
           g1.addGroup(0, top.length, 0);
           g1.addGroup(top.length, bot.length, 1);
           n.geometry = g1;
-          mkClip(mT, true); mkClip(mB, false);
           n.material = [mT, mB];
         } else {
           const ps = pos0, cnt = ps.count, arr = new Float32Array(cnt * 3);
