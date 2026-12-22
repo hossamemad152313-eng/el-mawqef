@@ -50,7 +50,7 @@
     return d;
   }
 
-  function make(d) {
+  function make(d, oi) {
     const g = new T.Group(), o = T.SkeletonUtils.clone(d.scene), mats = [];
     o.scale.setScalar(d.k);
     o.position.y = d.yoff || 0;
@@ -63,8 +63,21 @@
         mats.push(n.material);
       }
     });
-    const PAL = d.pal || [[.92,.92,.92],[.84,.9,1],[1,.9,.82],[.88,1,.9],[.95,.85,.95]], TN = PAL[Math.floor(Math.random() * PAL.length)];
-    mats.forEach(m => m.color.setRGB(TN[0], TN[1], TN[2]));
+    const OUT_T=[0xe8e4dc,0x9db8d2,0x7d7f5a,0x4a4d52,0x8a6a4a,0x3b4a63,0xb08a86,0xd9cfb8,0xc9b79a,0x6f8f7a],
+          OUT_P=[0x3a4657,0x26282b,0x9a8f74,0x5b5f66,0x6b5641,0x6d7f96,0x8a8378],
+          OUT_S=[0x22252a,0x5a4433,0xd8d5cf,0x8a6f4e],
+          SKINT=[1,0.93,0.86,1.04];
+    const ix = (typeof oi==='number' && isFinite(oi)) ? Math.abs(oi|0) : ((Math.random()*12)|0);
+    const cTop=OUT_T[ix%OUT_T.length], cTrs=OUT_P[(ix*3+1)%OUT_P.length], cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
+    o.traverse(n => {
+      if (!n.isSkinnedMesh) return;
+      const nm = ((n.name||'') + ' ' + (n.material && n.material.name || '')).toLowerCase(), m = n.material;
+      if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) { m.map = null; m.color.setHex(cTop); }
+      else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
+      else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
+      else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
+      else if (/worker|body|skin/.test(nm)) { m.color.setRGB(cSk, cSk*0.97, cSk*0.94); }
+    });
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
       const a = mx.clipAction(d.clips[k]);
