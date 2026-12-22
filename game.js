@@ -118,9 +118,9 @@ function ovWheels(out,mid,wp){mid.updateMatrix();if(!OVT){OVT=new THREE.MeshLamb
  const L=wp.la==='x'?0:2,Wd=wp.la==='x'?2:0,Rm=wp.Rm,wd=Math.max(.26,Rm*.72);
  const mk=(a,sg,fr)=>{const c=[0,0,0];c[L]=a;c[Wd]=wp.cw+sg*(wp.hw-wd/2/wp.k);c[1]=wp.y0+wp.R;const p=new THREE.Vector3(c[0],c[1],c[2]).applyMatrix4(mid.matrix),side=p.x>=0?1:-1,h=new THREE.Group();h.position.copy(p);h.position.y=Rm*1.0;h.userData.ov=1;h.name='wheel_'+(fr?'f':'r')+(side<0?'l':'r');
   const tg=new THREE.CylinderGeometry(Rm*1.0,Rm*1.0,wd,32);tg.rotateZ(PI/2);h.add(new THREE.Mesh(tg,OVT));
-  const rg=new THREE.CylinderGeometry(Rm*.46,Rm*.46,.035,28);rg.rotateZ(PI/2);const rm2=new THREE.Mesh(rg,OVR);rm2.position.x=side*(wd/2-.024);h.add(rm2);
-  const hg=new THREE.CylinderGeometry(Rm*.13,Rm*.13,.04,20);hg.rotateZ(PI/2);const hm=new THREE.Mesh(hg,OVS);hm.position.x=side*(wd/2-.012);h.add(hm);
-  for(let i=0;i<5;i++){const sp=new THREE.Mesh(OVG,OVS);sp.scale.y=Rm*.62;sp.position.x=side*(wd/2-.032);sp.rotation.x=i*PI*2/5;h.add(sp)}out.add(h)};
+  const rg=new THREE.CylinderGeometry(Rm*.46,Rm*.46,.035,28);rg.rotateZ(PI/2);const rm2=new THREE.Mesh(rg,OVR);rm2.position.x=side*(wd/2-.0165);h.add(rm2);
+  const hg=new THREE.CylinderGeometry(Rm*.13,Rm*.13,.04,20);hg.rotateZ(PI/2);const hm=new THREE.Mesh(hg,OVS);hm.position.x=side*(wd/2-.030);h.add(hm);
+  out.add(h)};
  mk(wp.fa,1,1);mk(wp.fa,-1,1);mk(wp.ra,1,0);mk(wp.ra,-1,0)}
 /* ===== الباب الحقيقي: بنقطّع جسم الموديل على حدود الباب بالظبط (أبعاد من صورة الموديل الحقيقي) ===== */
 const DOORB={z0:-.132,z1:.118,y0:-.133,y1:.183,xc:-.14};
@@ -215,7 +215,7 @@ function newRoute(){const s=STOPS[st.t];PATH=route(st.x,st.z,s.x,s.z)}
 const GD=10.5,GW=6.75,GX=6000,GZ=6000,wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 function makeDentable(root){root.traverse(m=>{if(!m.isMesh||m.userData.nd)return;for(let a=m;a&&a!==root;a=a.parent)if(a.userData&&(a.userData.pv||a.userData.ov))return;m.geometry=m.geometry.clone();m.userData.dent=1})}
 function setVeh(k,prev){const keep=(BINST&&st.veh===k)?st.seated.filter(p=>p.parent===BUS):[];if(!prev){dropSeated();st.pax=0;st.dmg=0}if(!TPL[k])k='micro';st.veh=k;const t=TPL[k];st.cap=t.d.cap;st.vmax=/tuk/.test(k)?14:(k==='isuzu'||k==='maz')?19:25;while(BUS.children.length)BUS.remove(BUS.children[0]);BINST=inst1(k);makeDentable(BINST.g);BUS.add(BINST.g);keep.forEach(p=>BUS.add(p));st.door=0;if(!prev){SAVE.cur=k;save()}}
-function doorSet(o){st.door=o;const d=BINST&&BINST.door;if(d){const sl=(DOORB.z1-DOORB.z0)*1.02;d.position.z=-sl*o;d.position.x=-.010*Math.min(1,o*3)}}
+function doorSet(o){st.door=o;const d=BINST&&BINST.door;if(d){const sl=(DOORB.z1-DOORB.z0)*1.02;d.position.z=-sl*o;d.position.x=-.020*Math.min(1,o*3)}}
 const dW=(x,y,z)=>{BUS.updateMatrixWorld(true);return BUS.localToWorld(new THREE.Vector3(x,y,z))};
 /* ===== الجراجات في الشارع (نفس فكرة لعبتك التانية) ===== */
 function fits(x,z,fx,fz){const px=-fz,pz=fx;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const X=x+fx*a*(GD/2+.8)+px*b*(GW/2+.8),Z=z+fz*a*(GD/2+.8)+pz*b*(GW/2+.8);if(inBld(X,Z,.6)||onRoad(X,Z,.6))return false}
