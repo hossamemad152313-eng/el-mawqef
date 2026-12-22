@@ -73,11 +73,20 @@
     const GAL = (ix % 5) === 0;
     const cBody = OUT_B[ix%OUT_B.length], cSkin = SKINS[ix%SKINS.length];
     const cTop=OUT_T[ix%OUT_T.length], cTrs=(GAL?OUT_T[ix%OUT_T.length]:OUT_P[(ix*3+1)%OUT_P.length]), cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
+    const HAIR=[0x2b2118,0x4a3524,0x1a1a1c,0x6a5a48,0x3a2a1c];
+    const cHair=HAIR[ix%HAIR.length];
+    let gb=null;
+    o.traverse(n=>{ if(n.isSkinnedMesh && /worksuit|shirt|jacket/.test((n.name||'').toLowerCase())){ if(!n.geometry.boundingBox) n.geometry.computeBoundingBox(); gb=n.geometry.boundingBox; } });
     o.traverse(n => {
       if (!n.isSkinnedMesh) return;
       const nm = ((n.name||'') + ' ' + (n.material && n.material.name || '')).toLowerCase(), m = n.material;
+      if (gb && /short|hair|low-poly|fedora|hat|cap|teeth|tongue/.test(nm)) {
+        if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
+        const hb = n.geometry.boundingBox, gy = gb.min.y + 0.62 * (gb.max.y - gb.min.y);
+        if (hb.min.y > gy) { m.color.setHex(/teeth|tongue/.test(nm) ? 0xffffff : cHair); return; }
+      }
       if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) {
-        const gg = n.geometry.clone();
+        const gg = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone();
         if (!gg.boundingBox) gg.computeBoundingBox();
         const bb = gg.boundingBox, hh = Math.max(1e-4, bb.max.y - bb.min.y);
         const hip = bb.min.y + hh * 0.52;
