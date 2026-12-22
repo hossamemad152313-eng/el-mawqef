@@ -67,9 +67,10 @@
           OUT_P=[0x3a4657,0x26282b,0x9a8f74,0x5b5f66,0x6b5641,0x6d7f96,0x8a8378],
           OUT_S=[0x22252a,0x5a4433,0xd8d5cf,0x8a6f4e],
           SKINT=[1,0.93,0.86,1.04];
-    const OUT_B=[0x8a5a3a,0x2f4a6a,0x5f6f45,0x9a4038,0x3a3a42,0xc8b89a,0x3f6a72,0x6a4a7a,0x8a7a4a,0x4a5a3a];
+    const OUT_B=[0x2f4a6a,0x6b5b45,0x3d5a4a,0x8a3b34,0x4a4a52,0x7a6a52,0x33566b,0x5c4a63,0x8a7442,0x41513c],
+          SKINS=[0xe8c49a,0xd6a878,0xbd8a5e,0xa06e46,0xf0d2b0,0x8a5a3a];
     const ix = (typeof oi==='number' && isFinite(oi)) ? Math.abs(oi|0) : ((Math.random()*12)|0);
-    const cBody = OUT_B[ix%OUT_B.length];
+    const cBody = OUT_B[ix%OUT_B.length], cSkin = SKINS[ix%SKINS.length];
     const cTop=OUT_T[ix%OUT_T.length], cTrs=OUT_P[(ix*3+1)%OUT_P.length], cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
     o.traverse(n => {
       if (!n.isSkinnedMesh) return;
@@ -78,7 +79,21 @@
       else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
       else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
       else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
-      else if (/worker|body|skin/.test(nm)) { m.color.setHex(cBody); }
+      else if (/worker|body|skin/.test(nm)) {
+        const gg = n.geometry.clone();
+        if (!gg.boundingBox) gg.computeBoundingBox();
+        const bb = gg.boundingBox, hh = Math.max(0.001, bb.max.y - bb.min.y);
+        const neck = bb.min.y + hh * 0.845;
+        const ps = gg.attributes.position, cnt = ps.count, arr = new Float32Array(cnt * 3);
+        const cS = new T.Color(cSkin), cC = new T.Color(cBody);
+        for (let vi = 0; vi < cnt; vi++) {
+          const yy = ps.getY(vi), cc = (yy > neck) ? cS : cC;
+          arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b;
+        }
+        gg.setAttribute('color', new T.BufferAttribute(arr, 3));
+        n.geometry = gg;
+        m.map = null; m.color.setHex(0xffffff); m.vertexColors = true; m.needsUpdate = true;
+      }
     });
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
