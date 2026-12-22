@@ -156,7 +156,7 @@ function buildCab(out,zc,fl){const L=c=>new THREE.MeshLambertMaterial({color:c})
   box(.46,.54,.03,c,x,fl+.76,z-.215,-.12);                                     /* حشوة الضهر */
   box(.26,.16,.09,c,x,fl+1.15,z-.3,-.12);                                      /* مسند راس */
   box(.04,.3,.04,0x4a4d54,x-.18,fl+.14,z);box(.04,.3,.04,0x4a4d54,x+.18,fl+.14,z)};
- [.6,-.5,1.7,-1.6].forEach(rz=>{const z=zc+rz;for(const sx of[-.55,0,.55]){const x=.05+sx;if(z<zB-.1)seat(x,z);slots.push({x,z:z+.02})}});
+ [.6,-.5,1.7,-1.6].forEach(rz=>{const z=zc+rz;for(const sx of[-.55,0,.55]){const x=.05+sx;if(z<zB-.1){seat(x,z);slots.push({x,z:z+.02})}}});
  out.add(grp);return slots}
 /* بنشيل ترس العجلة اللي متحرقة في الموديل نفسه (التكستشر بتاعه فيها طوب) وبنركّب مكانها عجل حقيقي */
 function stripWheels(sc,wp){sc.updateMatrixWorld(true);const L=wp.la==='x'?0:2,W=wp.la==='x'?2:0,cy=wp.y0+wp.R,wd=.05,v=new THREE.Vector3();

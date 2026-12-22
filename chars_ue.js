@@ -112,6 +112,15 @@
         mT.map = null; mT.color.setHex(cTop);
         mB.map = null; mB.color.setHex(cTrs);
         const hipTxt = hip0.toFixed(5);
+        if (lo0 !== null && hi0 !== null) {
+          const bandLo = lo0 - 1e-6, bandHi = hi0 + 1e-6;
+          let moved = 0;
+          for (let vi = 0; vi < pos0.count; vi++) {
+            const yy = pos0.getY(vi);
+            if (yy >= bandLo && yy <= bandHi) { pos0.setY(vi, hip0); moved++; }
+          }
+          if (moved) pos0.needsUpdate = true;
+        }
         const mkClip = (mm, above) => {
           mm.onBeforeCompile = (sh) => {
             sh.vertexShader = 'varying float vHY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHY = position.y;');
