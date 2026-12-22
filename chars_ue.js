@@ -63,8 +63,8 @@
         mats.push(n.material);
       }
     });
-    const OUT_T=[0xdcd6c8,0x8fa8c4,0x6f7350,0x3f4247,0x7d5f42,0x30405c,0xa87872,0xc9bda0,0xb9a488,0x5c7f6c],
-          OUT_P=[0x3a4657,0x26282b,0x9a8f74,0x5b5f66,0x6b5641,0x6d7f96,0x8a8378],
+    const OUT_T=[0xdcd6c8,0x4a6a8a,0x6f7350,0x3f4247,0x7d5f42,0x30405c,0x8a4a4a,0x9a8a66,0x8a7a5a,0x3f6a58],
+          OUT_P=[0x2b3a4a,0x26282b,0x6a604a,0x4a4d52,0x5b4a33,0x4a5a70,0x5a5550],
           OUT_S=[0x22252a,0x5a4433,0xd8d5cf,0x8a6f4e],
           SKINT=[1,0.93,0.86,1.04];
     const OUT_B=[0x2b3a55,0x6b4a2f,0x5a2f2f,0x4a5233,0x33363b,0x7a6a4a,0x2f4f4a,0x5b4a63,0x8a6a3a,0x3c4a3a],
@@ -83,9 +83,17 @@
         const hip = bb.min.y + hh * 0.52;
         const ps = gg.attributes.position, cnt = ps.count, arr = new Float32Array(cnt * 3);
         const cT = new T.Color(cTop), cP = new T.Color(cTrs);
-        for (let vi = 0; vi < cnt; vi++) {
-          const cc = (ps.getY(vi) > hip) ? cT : cP;
-          arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b;
+        const paint = (vi, cc) => { arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b; };
+        const idx = gg.index;
+        if (idx) {
+          for (let f = 0; f < idx.count; f += 3) {
+            const a = idx.getX(f), b2 = idx.getX(f+1), c2 = idx.getX(f+2);
+            const cy = (ps.getY(a) + ps.getY(b2) + ps.getY(c2)) / 3;
+            const cc = (cy > hip) ? cT : cP;
+            paint(a, cc); paint(b2, cc); paint(c2, cc);
+          }
+        } else {
+          for (let vi = 0; vi < cnt; vi++) paint(vi, (ps.getY(vi) > hip) ? cT : cP);
         }
         gg.setAttribute('color', new T.BufferAttribute(arr, 3));
         n.geometry = gg;
