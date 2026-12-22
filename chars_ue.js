@@ -93,7 +93,21 @@
         const g0 = n.geometry, pos0 = g0.attributes.position;
         if (!g0.boundingBox) g0.computeBoundingBox();
         const bb0 = g0.boundingBox, hh0 = Math.max(1e-4, bb0.max.y - bb0.min.y);
-        const hip0 = bb0.min.y + hh0 * 0.52;
+        const target0 = bb0.min.y + hh0 * 0.52;
+        const yv0 = [];
+        for (let i4 = 0; i4 < pos0.count; i4++) yv0.push(pos0.getY(i4));
+        yv0.sort((a4, b4) => a4 - b4);
+        const rings0 = []; let last0 = null, cnt0 = 0;
+        for (const y4 of yv0) {
+          if (last0 === null || Math.abs(y4 - last0) > 0.0015) {
+            if (last0 !== null && cnt0 >= 6) rings0.push(last0);
+            last0 = y4; cnt0 = 1;
+          } else cnt0++;
+        }
+        if (last0 !== null && cnt0 >= 6) rings0.push(last0);
+        let lo0 = null, hi0 = null;
+        for (const r4 of rings0) { if (r4 <= target0) lo0 = r4; else if (hi0 === null) hi0 = r4; }
+        const hip0 = (lo0 !== null && hi0 !== null) ? (lo0 + hi0) / 2 : target0;
         const mT = m.clone(), mB = m.clone();
         mT.map = null; mT.color.setHex(cTop);
         mB.map = null; mB.color.setHex(cTrs);
