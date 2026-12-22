@@ -10,7 +10,7 @@ canvas{display:block}
 #spd{top:calc(60px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));font-size:16px;color:#ddd}
 #goal{top:calc(8px + env(safe-area-inset-top,0px));left:0;right:0;text-align:center;font-size:17px;color:#ffd24a}
 #arrow{display:inline-block;transition:transform .15s;font-size:22px}
-#mm{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));width:150px;height:150px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,20,20,.45);display:none}
+#mm{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:calc(10px + env(safe-area-inset-left,0px));width:clamp(96px,19vh,150px);height:clamp(96px,19vh,150px);border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(20,20,20,.45);display:none}
 #toast{position:fixed;top:36%;left:0;right:0;text-align:center;font-size:24px;font-weight:bold;color:#7dff9b;text-shadow:0 2px 8px #000;opacity:0;transition:opacity .4s;pointer-events:none}
 .bar{position:fixed;left:0;right:0;height:12vh;background:#000;transition:transform .8s;z-index:5;pointer-events:none;display:none}
 #bt{top:0}#bb{bottom:0}
@@ -143,5 +143,5 @@ setTimeout(function(){if(!w.__m)w.__err('اللعبة ما اشتغلتش بعد
 <script src="chars_ue.js"></script>
 <script>__prog(30,'بقرأ الخريطة…')</script>
 <script>window.__m=1</script>
-<script src="game.js?v=94"></script>
+<script src="game.js?v=95"></script>
 </body></html>
