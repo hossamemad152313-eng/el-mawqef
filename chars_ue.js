@@ -75,8 +75,12 @@
     const cTop=OUT_T[ix%OUT_T.length], cTrs=(GAL?OUT_T[ix%OUT_T.length]:OUT_P[(ix*3+1)%OUT_P.length]), cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
     const HAIR=[0x2b2118,0x4a3524,0x1a1a1c,0x6a5a48,0x3a2a1c];
     const cHair=HAIR[ix%HAIR.length];
-    let gb=null;
-    o.traverse(n=>{ if(n.isSkinnedMesh && /worksuit|shirt|jacket/.test((n.name||'').toLowerCase())){ if(!n.geometry.boundingBox) n.geometry.computeBoundingBox(); gb=n.geometry.boundingBox; } });
+    let gb=null, bExt=0;
+    o.traverse(n=>{ if(!n.isSkinnedMesh) return; const nm2=(n.name||'').toLowerCase();
+      if(/worksuit|shirt|jacket/.test(nm2)){ if(!n.geometry.boundingBox) n.geometry.computeBoundingBox(); gb=n.geometry.boundingBox; }
+      if(/worker|body/.test(nm2)){ const pa2=n.geometry.attributes.position; let mx2=0;
+        for(let i2=0;i2<pa2.count;i2+=3){ const m2=Math.max(Math.abs(pa2.getX(i2)),Math.abs(pa2.getY(i2)),Math.abs(pa2.getZ(i2))); if(m2>mx2)mx2=m2; }
+        if(mx2>bExt) bExt=mx2; } });
     o.traverse(n => {
       if (!n.isSkinnedMesh) return;
       const nm = ((n.name||'') + ' ' + (n.material && n.material.name || '')).toLowerCase(), m = n.material;
@@ -105,6 +109,16 @@
           for (let vi = 0; vi < cnt; vi++) paint(vi, (ps.getY(vi) > hip) ? cT : cP);
         }
         gg.setAttribute('color', new T.BufferAttribute(arr, 3));
+        const lim = bExt > 0 ? bExt * 3 : 1.2;
+        for (let i2 = 0; i2 + 2 < cnt; i2 += 3) {
+          let far = false;
+          for (let k2 = 0; k2 < 3; k2++) {
+            const vi2 = i2 + k2;
+            if (Math.abs(ps.getX(vi2)) > lim || Math.abs(ps.getY(vi2)) > lim || Math.abs(ps.getZ(vi2)) > lim) { far = true; break; }
+          }
+          if (far) { for (let k2 = 1; k2 < 3; k2++) { ps.setXYZ(i2+k2, ps.getX(i2), ps.getY(i2), ps.getZ(i2)); } }
+        }
+        ps.needsUpdate = true;
         n.geometry = gg;
         m.map = null; m.color.setHex(0xffffff); m.vertexColors = true; m.needsUpdate = true;
       }
