@@ -297,10 +297,7 @@ function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;i
  if(dd>110||onRoad(w.x,w.z,.3)){w.g.visible=false;if(dd>520)walkPick(w);return}
  w.g.visible=true;w.g.position.set(w.x,SWH,w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/1.35*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
-const STN=[
- {f:'st1',file:'mawqef-static-abaya',h:1.73},
- {f:'st4',file:'mawqef-static-trader',h:1.75},
- {f:'st5',file:'mawqef-static-fisher',h:1.76}];
+const STN=[]; /* old models2 fixed figures removed: new Instinct characters only */
 function staticPerson(st){const g=GM[st.file];if(!g||!g.scene)return null;
  const o=g.scene.clone(true);
  o.traverse(m=>{if(m.isMesh){m.frustumCulled=false;if(m.material){m.material=Array.isArray(m.material)?m.material.map(x=>toLam(x)):toLam(m.material)}}});
