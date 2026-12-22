@@ -113,12 +113,13 @@ const TPL={},LAMC=new Map();
 function toLam(m,gl){if(!m)return m;let r=LAMC.get(m.uuid);if(r)return r;r=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():new THREE.Color(0xffffff),map:m.map||null,vertexColors:!!m.vertexColors,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,alphaTest:m.alphaTest||0,side:m.side||THREE.FrontSide,emissive:m.emissive?m.emissive.clone():new THREE.Color(0),emissiveMap:m.emissiveMap||null});
  if(m.transparent&&!m.map){r.color.set(0x9fbfd8);r.opacity=Math.min(r.opacity,.5)}LAMC.set(m.uuid,r);return r}
 let OVT,OVR,OVS,OVG;
-function ovWheels(out,mid,wp){mid.updateMatrix();if(!OVT){OVT=new THREE.MeshLambertMaterial({color:0x121316});OVR=new THREE.MeshLambertMaterial({color:0x2e3136});OVS=new THREE.MeshLambertMaterial({color:0x9aa0a8});OVG=new THREE.BoxGeometry(.028,.9,.12)}
- const L=wp.la==='x'?0:2,Wd=wp.la==='x'?2:0,Rm=wp.Rm,wd=Math.max(.22,Rm*.66);
+function ovWheels(out,mid,wp){mid.updateMatrix();if(!OVT){OVT=new THREE.MeshLambertMaterial({color:0x141517});OVR=new THREE.MeshLambertMaterial({color:0x8d949c});OVS=new THREE.MeshLambertMaterial({color:0x33373d});OVG=new THREE.BoxGeometry(.028,.9,.12)}
+ const L=wp.la==='x'?0:2,Wd=wp.la==='x'?2:0,Rm=wp.Rm,wd=Math.max(.26,Rm*.72);
  const mk=(a,sg,fr)=>{const c=[0,0,0];c[L]=a;c[Wd]=wp.cw+sg*(wp.hw-wd/2/wp.k);c[1]=wp.y0+wp.R;const p=new THREE.Vector3(c[0],c[1],c[2]).applyMatrix4(mid.matrix),side=p.x>=0?1:-1,h=new THREE.Group();h.position.copy(p);h.userData.ov=1;h.name='wheel_'+(fr?'f':'r')+(side<0?'l':'r');
-  const tg=new THREE.CylinderGeometry(Rm*1.02,Rm*1.02,wd,20);tg.rotateZ(PI/2);h.add(new THREE.Mesh(tg,OVT));const rg=new THREE.CylinderGeometry(Rm*.46,Rm*.46,wd*1.04,16);rg.rotateZ(PI/2);h.add(new THREE.Mesh(rg,OVR));
-  const hg=new THREE.CylinderGeometry(Rm*.17,Rm*.17,wd*1.06,12);hg.rotateZ(PI/2);h.add(new THREE.Mesh(hg,OVS));
-  for(let i=0;i<5;i++){const sp=new THREE.Mesh(OVG,OVS);sp.scale.y=Rm*.62;sp.position.x=side*wd*.53;sp.rotation.x=i*PI*2/5;h.add(sp)}out.add(h)};
+  const tg=new THREE.CylinderGeometry(Rm*1.02,Rm*1.02,wd,20);tg.rotateZ(PI/2);h.add(new THREE.Mesh(tg,OVT));
+  const rg=new THREE.CylinderGeometry(Rm*.54,Rm*.54,.03,18);rg.rotateZ(PI/2);const rm2=new THREE.Mesh(rg,OVR);rm2.position.x=side*(wd/2-.012);h.add(rm2);
+  const hg=new THREE.CylinderGeometry(Rm*.15,Rm*.15,.05,10);hg.rotateZ(PI/2);const hm=new THREE.Mesh(hg,OVS);hm.position.x=side*(wd/2+.006);h.add(hm);
+  for(let i=0;i<5;i++){const sp=new THREE.Mesh(OVG,OVS);sp.scale.y=Rm*.5;sp.position.x=side*(wd/2+.008);sp.rotation.x=i*PI*2/5;h.add(sp)}out.add(h)};
  mk(wp.fa,1,1);mk(wp.fa,-1,1);mk(wp.ra,1,0);mk(wp.ra,-1,0)}
 /* ===== الباب الحقيقي: بنقطّع جسم الموديل على حدود الباب بالظبط (أبعاد من صورة الموديل الحقيقي) ===== */
 const DOORB={z0:-.132,z1:.118,y0:-.133,y1:.183,xc:-.14};
