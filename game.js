@@ -139,16 +139,6 @@ function carveDoor(scene,B){scene.updateMatrixWorld(true);const meshes=[];scene.
    if(mnx>=B.xc||mxz<B.z0||mnz>B.z1||mxy<B.y0||mny>B.y1)body.push(tr);else splitTri(tr,B,door,body)}
   if(!door.length){m.geometry=g;continue}
   m.geometry=polysGeo(body);const dm=new THREE.Mesh(polysGeo(door),m.material);dm.name='SLIDEDOOR';dm.frustumCulled=false;dm.castShadow=true;m.parent.add(dm);
-  if(!dm.getObjectByName('DFRAME')){const fm=new THREE.MeshLambertMaterial({color:0x33363c});const th=0.006,dp=0.008;
-   const bx=(w,h,d,px,py,pz)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(d,h,w),fm);q.name='DFRAME';q.position.set(px,py,pz);dm.add(q)};
-   const zc2=(B.z0+B.z1)/2,yc2=(B.y0+B.y1)/2,zw=(B.z1-B.z0),yw=(B.y1-B.y0);
-   bx(th,yw,dp,-0.213,yc2,B.z0-th/2);bx(th,yw,dp,-0.213,yc2,B.z1+th/2);
-   bx(zw+th*2,th,dp,-0.213,B.y1+th/2,zc2);bx(zw+th*2,th,dp,-0.213,B.y0-th/2,zc2);
-   const hd=new THREE.Mesh(new THREE.BoxGeometry(.012,.05,.018),fm);hd.position.set(-0.217,yc2,B.z1-0.045);dm.add(hd);}
-  if(!m.parent.getObjectByName('DOORTRACK')){const sl2=(B.z1-B.z0)*1.02,len=(B.z1-B.z0)+sl2;
-   const trk=new THREE.Mesh(new THREE.BoxGeometry(.010,.018,len),new THREE.MeshLambertMaterial({color:0x2f3238}));
-   trk.name='DOORTRACK';trk.position.set(-0.214,B.y1-0.004,((B.z0-sl2)+B.z1)/2);m.parent.add(trk);
-   const trk2=trk.clone();trk2.position.y=B.y0+0.004;trk2.name='DOORTRACK2';m.parent.add(trk2);}
   }}
 function buildCab(out,zc,fl){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),
  box=(w,h,d,c,x,y,z,rx)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.userData.nd=1;m.position.set(x,y,z);if(rx)m.rotation.x=rx;grp.add(m);return m};
