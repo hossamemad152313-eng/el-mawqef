@@ -63,37 +63,38 @@
         mats.push(n.material);
       }
     });
-    const OUT_T=[0xe8e4dc,0x9db8d2,0x7d7f5a,0x4a4d52,0x8a6a4a,0x3b4a63,0xb08a86,0xd9cfb8,0xc9b79a,0x6f8f7a],
+    const OUT_T=[0xdcd6c8,0x8fa8c4,0x6f7350,0x3f4247,0x7d5f42,0x30405c,0xa87872,0xc9bda0,0xb9a488,0x5c7f6c],
           OUT_P=[0x3a4657,0x26282b,0x9a8f74,0x5b5f66,0x6b5641,0x6d7f96,0x8a8378],
           OUT_S=[0x22252a,0x5a4433,0xd8d5cf,0x8a6f4e],
           SKINT=[1,0.93,0.86,1.04];
-    const OUT_B=[0x2f4a6a,0x6b5b45,0x3d5a4a,0x8a3b34,0x4a4a52,0x7a6a52,0x33566b,0x5c4a63,0x8a7442,0x41513c],
-          SKINS=[0xe8c49a,0xd6a878,0xbd8a5e,0xa06e46,0xf0d2b0,0x8a5a3a];
+    const OUT_B=[0x2b3a55,0x6b4a2f,0x5a2f2f,0x4a5233,0x33363b,0x7a6a4a,0x2f4f4a,0x5b4a63,0x8a6a3a,0x3c4a3a],
+          SKINS=[0xffffff,0xf2dcc6,0xe4c8ab,0xd4b191,0xc49a78,0xa87e5c];
     const ix = (typeof oi==='number' && isFinite(oi)) ? Math.abs(oi|0) : ((Math.random()*12)|0);
+    const GAL = (ix % 5) === 0;
     const cBody = OUT_B[ix%OUT_B.length], cSkin = SKINS[ix%SKINS.length];
-    const cTop=OUT_T[ix%OUT_T.length], cTrs=OUT_P[(ix*3+1)%OUT_P.length], cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
+    const cTop=OUT_T[ix%OUT_T.length], cTrs=(GAL?OUT_T[ix%OUT_T.length]:OUT_P[(ix*3+1)%OUT_P.length]), cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
     o.traverse(n => {
       if (!n.isSkinnedMesh) return;
       const nm = ((n.name||'') + ' ' + (n.material && n.material.name || '')).toLowerCase(), m = n.material;
-      if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) { m.map = null; m.color.setHex(cTop); }
-      else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
-      else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
-      else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
-      else if (/worker|body|skin/.test(nm)) {
+      if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) {
         const gg = n.geometry.clone();
         if (!gg.boundingBox) gg.computeBoundingBox();
-        const bb = gg.boundingBox, hh = Math.max(0.001, bb.max.y - bb.min.y);
-        const neck = bb.min.y + hh * 0.845;
+        const bb = gg.boundingBox, hh = Math.max(1e-4, bb.max.y - bb.min.y);
+        const hip = bb.min.y + hh * 0.52;
         const ps = gg.attributes.position, cnt = ps.count, arr = new Float32Array(cnt * 3);
-        const cS = new T.Color(cSkin), cC = new T.Color(cBody);
+        const cT = new T.Color(cTop), cP = new T.Color(cTrs);
         for (let vi = 0; vi < cnt; vi++) {
-          const yy = ps.getY(vi), cc = (yy > neck) ? cS : cC;
+          const cc = (ps.getY(vi) > hip) ? cT : cP;
           arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b;
         }
         gg.setAttribute('color', new T.BufferAttribute(arr, 3));
         n.geometry = gg;
         m.map = null; m.color.setHex(0xffffff); m.vertexColors = true; m.needsUpdate = true;
       }
+      else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
+      else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
+      else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
+      else if (/worker|body|skin|teeth|tongue/.test(nm)) { m.color.setHex(cSkin); }
     });
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
