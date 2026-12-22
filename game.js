@@ -96,19 +96,20 @@ async function ldAll(list){const q=list.slice();const run=async()=>{while(q.leng
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
  micro:{f:'hiace_2000',y:PI,len:5.3,cap:14,nm:'ميكروباص هايس ٢٠٠٠',price:0,cp:'micro',w:6},
- portsaid:{f:'hiace_portsaid',y:PI,len:5.3,cap:14,nm:'ميكروباص بورسعيد',price:2500,cp:'micro',w:2,n2:'n_hiace'},
- grand:{f:'hiace_grand',y:PI/2,len:5.6,cap:14,nm:'هايس جراند كابين',price:4000,cp:'micro',w:2,n2:'n_hiace'},
- hiace04:{f:'hiace_2004',y:0,len:5.3,cap:12,nm:'هايس ٢٠٠٤',price:3500,gl:1,cp:'micro',w:2,n2:'n_hiace'},
- laban:{f:'hiace_laban',y:PI/2,len:5.4,cap:2,nm:'هايس توصيل (لبن)',price:1500,cp:'micro',w:1,nogar:1,n2:'n_hiace'},
- taxi:{f:'corolla_2004',y:0,len:4.5,cap:4,nm:'تاكسي كورولا',price:1500,gl:1,cp:'car',w:6,n2:'n_tempra'},
- sedan:{f:'corolla_1994',y:0,len:4.5,cap:4,nm:'كورولا ١٩٩٤',price:1000,cp:'car',w:4,n2:'n_vesta'},
- pick:{f:'minicab',y:-PI/2,len:3.4,cap:2,nm:'ميتسوبيشي ربع نقل',price:1200,cp:'car',w:3,n2:'n_pickup'},
- vaz:{f:'vaz_2101',y:-PI/2,len:4.1,cap:4,nm:'لادا ٢١٠١',price:800,cp:'car',w:3,n2:'n_fiat147'},
- damas:{f:'damas',y:-PI/2,len:3.6,cap:6,nm:'شيفروليه داماس',price:1800,cp:'car',w:3,n2:'n_furgao'},
- isuzu:{f:'isuzu_bus',y:PI/2,len:10.5,cap:30,nm:'أتوبيس إيسوزو',price:9000,cp:'bus',w:1,n2:'n_bus2'},
- maz:{f:'maz_500',y:-PI/2,len:6.7,cap:2,nm:'ماز ٥٠٠',price:5000,cp:'bus',w:1,nogar:1,n2:'n_truck01'}};
+ portsaid:{f:'hiace_portsaid',y:PI,len:5.3,cap:14,nm:'ميكروباص بورسعيد',price:1600,cp:'micro',w:2,n2:'n_hiace'},
+ grand:{f:'hiace_grand',y:PI/2,len:5.6,cap:14,nm:'هايس جراند كابين',price:2000,cp:'micro',w:2,n2:'n_hiace'},
+ hiace04:{f:'hiace_2004',y:0,len:5.3,cap:12,nm:'هايس ٢٠٠٤',price:1800,gl:1,cp:'micro',w:2,n2:'n_hiace'},
+ laban:{f:'hiace_laban',y:PI/2,len:5.4,cap:2,nm:'هايس توصيل (لبن)',price:950,cp:'micro',w:1,n2:'n_hiace'},
+ taxi:{f:'corolla_2004',y:0,len:4.5,cap:4,nm:'تاكسي كورولا',price:900,gl:1,cp:'car',w:6,n2:'n_tempra'},
+ sedan:{f:'corolla_1994',y:0,len:4.5,cap:4,nm:'كورولا ١٩٩٤',price:650,cp:'car',w:4,n2:'n_vesta'},
+ pick:{f:'minicab',y:-PI/2,len:3.4,cap:2,nm:'ميتسوبيشي ربع نقل',price:820,cp:'car',w:3,n2:'n_pickup'},
+ vaz:{f:'vaz_2101',y:-PI/2,len:4.1,cap:4,nm:'لادا ٢١٠١',price:450,cp:'car',w:3,n2:'n_fiat147'},
+ damas:{f:'damas',y:-PI/2,len:3.6,cap:6,nm:'شيفروليه داماس',price:1000,cp:'car',w:3,n2:'n_furgao'},
+ isuzu:{f:'isuzu_bus',y:PI/2,len:10.5,cap:30,nm:'أتوبيس إيسوزو',price:5000,cp:'bus',w:1,n2:'n_bus2'},
+ maz:{f:'maz_500',y:-PI/2,len:6.7,cap:2,nm:'ماز ٥٠٠',price:2400,cp:'bus',w:1,n2:'n_truck01'}};
 const N2L={tempra:4.4,soul:4,vesta:4.4,fiat147:3.7,fiat148:3.7,car06:3.95,granfury:6.3,truck01:5.3,furgao:5.3,pickup:5.3,bus2:11,tuk1:3.3,tuk2:3.1,tuk3:3.1,ambuE:4.6,policeE:5,garbage:8,foodtruck:6.4,fire:7.7,tow:6.6,mixer:9.3,tanker:9.2,scania:8.8,'1950pickup':5.3,'1950roadster':4.4,'1960conv':4.8,'1990off':4.3,offroad4:4.6,rob3:4.3,tro1:4.1,hiace:5.25};
 const N2NAME={tuk1:'توك توك',bus2:'أتوبيس مدينة'};
+const N2SHOP={tempra:[700,4,'فيات تمبرا'],soul:[720,4,'كيا سول'],vesta:[750,4,'لادا فيستا'],fiat147:[400,4,'فيات ١٤٧'],fiat148:[420,4,'فيات ١٤٨'],car06:[600,4,'عربية ٢٠٠٦'],granfury:[1400,5,'جران فيوري'],truck01:[1300,2,'شاحنة نقل'],furgao:[1100,8,'فولكس فورجاو'],pickup:[850,2,'بيك أب'],bus2:[3600,24,'أتوبيس مدينة'],tuk1:[250,2,'توك توك'],tuk2:[280,2,'توك توك ٢'],tuk3:[280,2,'توك توك ٣'],ambuE:[1700,6,'إسعاف'],policeE:[1500,4,'عربية شرطة'],garbage:[2800,2,'عربية زبالة'],foodtruck:[2200,2,'عربية أكل'],fire:[2600,6,'مطافي'],tow:[1900,2,'ونش'],mixer:[3200,2,'خلاطة أسمنت'],tanker:[3000,2,'تنكر مياه'],scania:[3400,2,'سكانيا'],'1950pickup':[500,2,'بيك أب ١٩٥٠'],'1950roadster':[520,2,'رودستر ١٩٥٠'],'1960conv':[560,4,'كابريوليه ١٩٦٠'],'1990off':[800,4,'أوف رود ٩٠'],offroad4:[820,5,'جيب أوف رود'],rob3:[460,4,'عربية روب ٣'],tro1:[480,4,'ترو ١'],hiace:[1200,12,'هايس']};
 const TPL={},LAMC=new Map();
 function toLam(m,gl){if(!m)return m;let r=LAMC.get(m.uuid);if(r)return r;r=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():new THREE.Color(0xffffff),map:m.map||null,vertexColors:!!m.vertexColors,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,alphaTest:m.alphaTest||0,side:m.side||THREE.FrontSide,emissive:m.emissive?m.emissive.clone():new THREE.Color(0),emissiveMap:m.emissiveMap||null});
  if(m.transparent&&!m.map){r.color.set(0x9fbfd8);r.opacity=Math.min(r.opacity,.5)}LAMC.set(m.uuid,r);return r}
@@ -262,7 +263,7 @@ function envShow(on){if(on){S.background=new THREE.Color(0x1b2547);S.fog=new THR
 /* ===== واجهة الجراج (اختيار/شراء) ===== */
 let GLIST=[],gi=0;
 function gRefresh(){const k=GLIST[gi],t=TPL[k];setVeh(k,true);const own=!!SAVE.owned[k];$('gname').textContent=t.d.nm;$('gcap').textContent='السعة: '+t.d.cap+' راكب';$('gprice').textContent=own?(st.veh===SAVE.cur&&SAVE.cur===k?'✔ عربيتك الحالية':'✔ ملكك'):('السعر: '+t.d.price+' ج');$('gmoney').textContent='رصيدك: '+st.money+' ج';$('gbuy').style.display=own?'none':'inline-block';$('gsel').style.display=own&&SAVE.cur!==k?'inline-block':'none'}
-function openGarUI(){GLIST=Object.keys(V3).filter(k=>!V3[k].nogar&&TPL[k]);if(TPL.tuk1)GLIST.push('tuk1');gi=Math.max(0,GLIST.indexOf(SAVE.cur));$('garage').style.display='block';gRefresh()}
+function openGarUI(){GLIST=Object.keys(TPL).sort((a,b)=>TPL[a].d.price-TPL[b].d.price);gi=Math.max(0,GLIST.indexOf(SAVE.cur));$('garage').style.display='block';gRefresh()}
 $('gL').onclick=()=>{gi=(gi+GLIST.length-1)%GLIST.length;gRefresh()};$('gR').onclick=()=>{gi=(gi+1)%GLIST.length;gRefresh()};
 $('gbuy').onclick=()=>{const k=GLIST[gi],t=TPL[k];if(st.money>=t.d.price){st.money-=t.d.price;SAVE.owned[k]=1;SAVE.cur=k;save();toast('اشتريت '+t.d.nm+' 🎉')}else toast('رصيدك مش كفاية');gRefresh()};
 $('gsel').onclick=()=>{SAVE.cur=GLIST[gi];save();gRefresh()};
@@ -349,7 +350,7 @@ function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.
 function seatPerson(p,u){const T=BINST.t,idx=st.seated.length;if(!T.slots||!T.slots[idx]){p.visible=false;u.walk=0;st.seated.push(p);return}
  u.cw.set(0,0,0,1);BUS.attach(p);const sl=T.slots[idx],o=p.children[0];p.position.set(sl.x,T.floorY-(o.position.y+.04),sl.z);p.rotation.set(0,0,0);u.walk=0;st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
-function payOff(){let m='';if(st.pax){const g=st.pax*5+10;st.money+=g;m='نزّلت '+st.pax+' ركاب · +'+g+' ج';st.pax=0;save()}dropSeated();return m}
+function payOff(){let m='';if(st.pax){const g=st.pax*70+40;st.money+=g;m='نزّلت '+st.pax+' ركاب · +'+g+' ج';st.pax=0;save()}dropSeated();return m}
 function stopHere(){const s=STOPS[st.t],al=s.people.filter(p=>p.visible);if(!al.length){arrive();return}st.msg=payOff();st.mode='board';st.vx=st.vz=0;st.bp=0;st.btm=0;const T=BINST&&BINST.t,hw=T?T.w/2:1.15,off=Math.max(.75,s.w/2-.32-hw);st.berth={x:s.px+s.rx*off,z:s.pz+s.rz*off,h:Math.atan2(s.rz,-s.rx)};st.crew=al.slice(0,st.cap);st.crew.forEach((p,i)=>{p.userData.st=0;p.userData.dl=1+i*.5;p.userData.u=0;p.userData.ph=0})}
 function arrive(){const s=STOPS[st.t];const m=payOff();toast(m||'وصلت '+s.n);st.t=(st.t+1)%STOPS.length;st.cool=4;newRoute()}
 function finishBoard(){let m=st.msg||'';const cr=st.crew;st.pax=cr.length;m+=(m?' — ':'')+'ركب '+st.pax+' 🚐';save();toast(m);st.t=(st.t+1)%STOPS.length;st.cool=4;st.mode='drive';st.vx=st.vz=0;newRoute()}
@@ -519,7 +520,7 @@ function placeProps(){const o0=D.s[0],byD=(a,b)=>Math.hypot(a[0]-o0[0],a[1]-o0[1
  inst(G('models2/p_kiosk'),STOPS.map(s=>{const f=freeSpot(s.x+s.tx*18,s.z+s.tz*18,0,30,1,.8);return f?[f[0],f[1],Math.atan2(s.px-f[0],s.pz-f[1]),1]:null}).filter(Boolean));
  inst(G('models2/p_pharm'),[0,2].map(i=>{const s=STOPS[i],f=freeSpot(s.x-s.tx*20,s.z-s.tz*20,0,35,1,3.5);return f?[f[0],f[1],Math.atan2(s.px-f[0],s.pz-f[1]),1]:null}).filter(Boolean))}
 /* ===== الحلقة الرئيسية ===== */
-function setup(){buildCity();BUS=new THREE.Group();S.add(BUS);for(const k in V3){const d=V3[k];if(d.n2)buildTplN2(k,'models2/'+d.n2,d.len,{nm:d.nm,cap:d.cap,price:d.price,cp:d.cp});else buildTplM3(k)}for(const k in N2L)buildTplN2(k);
+function setup(){buildCity();BUS=new THREE.Group();S.add(BUS);for(const k in V3){const d=V3[k];if(d.n2)buildTplN2(k,'models2/'+d.n2,d.len,{nm:d.nm,cap:d.cap,price:d.price,cp:d.cp});else buildTplM3(k)}for(const k in N2L){const q=N2SHOP[k];buildTplN2(k,null,null,q?{nm:q[2],cap:q[1],price:q[0],cp:/bus/.test(k)?'bus':/tuk/.test(k)?'tuk':'car'}:null)}
  if(!TPL.micro)throw new Error('موديل الميكروباص مش موجود');
  setupStops();placeProps();buildBumps();buildShow();garSpots().forEach((s,i)=>GARS.push(buildGarage(s,i)));SKY0=S.background;FOG0=S.fog;
  const g0=GARS[0];if(g0){{const di=Math.max(-.4,GD/2-5.3/2-1.2);st.x=g0.sp.x+g0.sp.fx*di;st.z=g0.sp.z+g0.sp.fz*di}st.h=Math.atan2(-g0.sp.fx,-g0.sp.fz)}else{const s0=STOPS[0];st.x=s0.px+s0.rx*s0.w*.2;st.z=s0.pz+s0.rz*s0.w*.2;st.h=Math.atan2(s0.tx,s0.tz)}
