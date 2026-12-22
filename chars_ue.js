@@ -111,6 +111,13 @@
         const mT = m.clone(), mB = m.clone();
         mT.map = null; mT.color.setHex(cTop);
         mB.map = null; mB.color.setHex(cTrs);
+        const mkClip = (mm, above) => {
+          mm.onBeforeCompile = (sh) => {
+            sh.uniforms.uHip = { value: hip0 };
+            sh.vertexShader = 'varying float vHY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHY = position.y;');
+            sh.fragmentShader = 'uniform float uHip;\nvarying float vHY;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vHY ' + (above ? '<' : '>=') + ' uHip) discard;');
+          };
+        };
         if (g0.index) {
           const src = g0.index.array, top = [], bot = [];
           for (let f = 0; f + 2 < src.length; f += 3) {
@@ -126,6 +133,7 @@
           g1.addGroup(0, top.length, 0);
           g1.addGroup(top.length, bot.length, 1);
           n.geometry = g1;
+          mkClip(mT, true); mkClip(mB, false);
           n.material = [mT, mB];
         } else {
           const ps = pos0, cnt = ps.count, arr = new Float32Array(cnt * 3);
