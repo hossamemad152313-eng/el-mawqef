@@ -193,7 +193,7 @@ const UEW=[{f:'w_norm',file:'w_norm',h:1.78,g:'m',ue:1},{f:'w_tall',file:'w_tall
 const PALN=[[1,1,1],[1.12,.8,.82],[.82,.9,1.12],[.88,1.1,.9],[1.1,1,.72],[1,.82,1.1],[.95,.95,.95]];
 const UEO=[];
 const NMC=[];
-async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
+async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){if(f.f==='w_asian')continue;const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}}
 function mkPerson(){const d=NMC[(Math.random()*NMC.length)|0],cw=UE.make(d);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
 function mkPersonOf(d,oi){const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
@@ -334,7 +334,7 @@ function setupStops(){D.s.forEach(p=>{const h=near(p[0],p[1]);STOPS.push({n:p[2]
    const bx=s.px+rx*(s.w/2+2.5)+s.tx*o,bz=s.pz+rz*(s.w/2+2.5)+s.tz*o;inst(KM('kit_shelter'),[[bx,bz,Math.atan2(rx,rz)+PI,1,0.18]])
    
      STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const oo=(si-2.5)*2.2;const x=bx-rx*2.25+s.tx*oo,z=bz-rz*2.25+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)})});
-  if(NMC.length){const pool=NMC.filter(d=>d.f!=='w_norm'),n=pool.length,so=STOPS.indexOf(s)*n;for(let k=0;k<n;k++){const p=mkPersonOf(pool[k],so+k),tt=(offs[0]||0)+(k-(n-1)/2)*1.25,rr=s.w/2+rnd(.55,.95),x=s.px+rx*rr+s.tx*tt,z=s.pz+rz*rr+s.tz*tt;p.position.set(x,SWH,z);const fa=Math.atan2(s.px-x,s.pz-z)+(k%2?rnd(-.75,-.25):rnd(.25,.75))+((k===3)?PI*.55:0);p.rotation.y=fa;p.userData.home=[x,z,fa];S.add(p);s.people.push(p)}}
+  if(NMC.length){const pool=NMC.slice(),n=pool.length,so=STOPS.indexOf(s)*n;for(let k=0;k<n;k++){const p=mkPersonOf(pool[k],so+k),tt=(offs[0]||0)+(k-(n-1)/2)*1.25,rr=s.w/2+rnd(.55,.95),x=s.px+rx*rr+s.tx*tt,z=s.pz+rz*rr+s.tz*tt;p.position.set(x,SWH,z);const fa=Math.atan2(s.px-x,s.pz-z)+(k%2?rnd(-.75,-.25):rnd(.25,.75))+((k===3)?PI*.55:0);p.rotation.y=fa;p.userData.home=[x,z,fa];S.add(p);s.people.push(p)}}
   STN.forEach((st2,si)=>{const q=staticPerson(st2);if(!q)return;const rr=s.w/2+1.15;let oo=[-5.2,-3.0,4.2][si]||0;const okp=v=>{const X=s.px+rx*rr+s.tx*v,Z=s.pz+rz*rr+s.tz*v;return !onRoad(X,Z,.35)&&!inBld(X,Z,.5)};if(!okp(oo)){let f=null;for(const d of[oo*.55,oo*.3,0,-oo*.55,-oo*.3,oo*.8,-oo*.8]){if(okp(d)){f=d;break}}if(f!==null)oo=f}const x=s.px+rx*rr+s.tx*oo,z=s.pz+rz*rr+s.tz*oo;q.position.set(x,SWH,z);q.rotation.y=Math.atan2(s.px-x,s.pz-z);S.add(q)});
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.35,6.4,18,1,true),new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false,fog:false}));beam.position.set(s.x,3.2,s.z);beam.visible=false;S.add(beam);s.beam=beam})}
 function hailArm(p,on){if(!p.userData.arm){if(!p.getObjectByName)return;const a=p.getObjectByName('RightArm'),h=p.getObjectByName('RightHand');if(!a||!h)return;
