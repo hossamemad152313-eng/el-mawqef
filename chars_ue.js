@@ -111,11 +111,11 @@
         const mT = m.clone(), mB = m.clone();
         mT.map = null; mT.color.setHex(cTop);
         mB.map = null; mB.color.setHex(cTrs);
+        const hipTxt = hip0.toFixed(5);
         const mkClip = (mm, above) => {
           mm.onBeforeCompile = (sh) => {
-            sh.uniforms.uHip = { value: hip0 };
             sh.vertexShader = 'varying float vHY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHY = position.y;');
-            sh.fragmentShader = 'uniform float uHip;\nvarying float vHY;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vHY ' + (above ? '<' : '>=') + ' uHip) discard;');
+            sh.fragmentShader = 'varying float vHY;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vHY ' + (above ? '<' : '>=') + ' ' + hipTxt + ') discard;');
           };
         };
         if (g0.index) {
