@@ -67,16 +67,18 @@
           OUT_P=[0x3a4657,0x26282b,0x9a8f74,0x5b5f66,0x6b5641,0x6d7f96,0x8a8378],
           OUT_S=[0x22252a,0x5a4433,0xd8d5cf,0x8a6f4e],
           SKINT=[1,0.93,0.86,1.04];
+    const OUT_B=[0xc9b79a,0x8fa0b5,0x93a37f,0xb59a9a,0x7f8b99,0xa88f6a,0x9aa89a,0xc0a58f,0x8b7f9a,0xa8a08a];
     const ix = (typeof oi==='number' && isFinite(oi)) ? Math.abs(oi|0) : ((Math.random()*12)|0);
+    const cBody = OUT_B[ix%OUT_B.length];
     const cTop=OUT_T[ix%OUT_T.length], cTrs=OUT_P[(ix*3+1)%OUT_P.length], cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
     o.traverse(n => {
       if (!n.isSkinnedMesh) return;
       const nm = ((n.name||'') + ' ' + (n.material && n.material.name || '')).toLowerCase(), m = n.material;
-      if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) { m.map = null; m.color.setHex(cTop); }
+      if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) { m.map = null; m.color.setHex(cTop).multiplyScalar(0.86); }
       else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
       else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
       else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
-      else if (/worker|body|skin/.test(nm)) { m.color.setRGB(cSk, cSk*0.97, cSk*0.94); }
+      else if (/worker|body|skin/.test(nm)) { m.color.setHex(cBody); }
     });
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
