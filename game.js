@@ -140,7 +140,7 @@ function carveDoor(scene,B){scene.updateMatrixWorld(true);const meshes=[];scene.
   if(!door.length){m.geometry=g;continue}
   m.geometry=polysGeo(body);const dm=new THREE.Mesh(polysGeo(door),m.material);dm.name='SLIDEDOOR';dm.frustumCulled=false;dm.castShadow=true;m.parent.add(dm);
   }}
-const WINB=[{z0:-.525,z1:-.177},{z0:-.156,z1:.098},{z0:.116,z1:.315}],WINY={y0:.048,y1:.169};
+const WINB=[{z0:-.525,z1:-.177},{z0:-.156,z1:.098},{z0:.116,z1:.315}],WINY={y0:.062,y1:.152};
 function carveGlass(m){if(!m||!m.geometry||!m.geometry.attributes.position)return 0;
  const g=m.geometry,pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,ix=g.index;const n=ix?ix.count:pa.count;
  const vt=i=>{const j=ix?ix.getX(i):i;return[pa.getX(j),pa.getY(j),pa.getZ(j),ua?ua.getX(j):0,ua?ua.getY(j):0,na?na.getX(j):0,na?na.getY(j):1,na?na.getZ(j):0]};
