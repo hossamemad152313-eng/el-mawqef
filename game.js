@@ -479,11 +479,11 @@ bm.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag
 bm.onpointerup=e=>{if(drag&&drag.m<10){const r=bm.getBoundingClientRect(),px=(e.clientX-r.left)*bm.width/r.width,py=(e.clientY-r.top)*bm.height/r.height;let hit=-1,bd=1100;BM.pins.forEach(p=>{const d=(p.x-px)**2+(p.y-py)**2;if(d<bd){bd=d;hit=p.i}});if(hit>=0){st.t=hit;newRoute();closeMap();toast('رايح '+STOPS[hit].n)}}drag=null};
 
 /* ===== بناء المدينة ===== */
-function ribbon(wf,y,tile){const G=newG();D.e.forEach(e=>{const q=e[3],w=wf(e);if(!w||q.length<4)return;const m=q.length/2,sn=[];
+function ribbon(wf,y,tile,of){const G=newG();D.e.forEach(e=>{const q=e[3],w=wf(e);if(!w||q.length<4)return;const m=q.length/2,sn=[];
  for(let k=0;k<m-1;k++){const dx=q[k*2+2]-q[k*2],dz=q[k*2+3]-q[k*2+1],l=Math.hypot(dx,dz)||1;sn.push([-dz/l,dx/l])}
  const V=[];let L=0;
  for(let k=0;k<m;k++){const a=sn[Math.max(0,k-1)],b=sn[Math.min(sn.length-1,k)];let nx=a[0]+b[0],nz=a[1]+b[1],nl=Math.hypot(nx,nz);if(nl<1e-3){nx=b[0];nz=b[1];nl=1}nx/=nl;nz/=nl;const d=Math.max(.55,nx*b[0]+nz*b[1]),o=w/2/d;
-  if(k)L+=Math.hypot(q[k*2]-q[k*2-2],q[k*2+1]-q[k*2-1]);V.push([q[k*2]+nx*o,q[k*2+1]+nz*o,q[k*2]-nx*o,q[k*2+1]-nz*o,L])}
+  if(k)L+=Math.hypot(q[k*2]-q[k*2-2],q[k*2+1]-q[k*2-1]);const sh=of?of(e):0;V.push([q[k*2]+nx*(o+sh),q[k*2+1]+nz*(o+sh),q[k*2]-nx*(o-sh),q[k*2+1]-nz*(o-sh),L])}
  const uw=w/tile;for(let k=0;k<m-1;k++){const A=V[k],B=V[k+1];quad(G,[[A[0],y,A[1]],[A[2],y,A[3]],[B[2],y,B[3]],[B[0],y,B[1]]],[0,1,0],[[0,A[4]/tile],[uw,A[4]/tile],[uw,B[4]/tile],[0,B[4]/tile]])}});return G}
 const FACN=['n1','n2','n5','n6','n7','n8'];
 function buildCity(){maskBuild();
@@ -491,7 +491,7 @@ function buildCity(){maskBuild();
  const M=(map,c)=>new THREE.MeshLambertMaterial({map,color:c||0xffffff});
  mk(ribbon(e=>e[2]>=11?e[2]+8.5:0,.012,6),M(tex('textures/ground/grass.jpg'),0x9aa88a),true);
  const stW=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.AlwaysStencilFunc;t.stencilZPass=THREE.ReplaceStencilOp;m.renderOrder=1},stT=m=>{const t=m.material;t.stencilWrite=true;t.stencilRef=1;t.stencilFunc=THREE.NotEqualStencilFunc;t.stencilFail=t.stencilZFail=t.stencilZPass=THREE.KeepStencilOp;m.renderOrder=2};
- stT(mk(ribbon(e=>e[2]<11?e[2]+3.5:0,SWH,3.2),M(tex('textures/ground/stone.jpg'),0xb0aca4),true));
+ {const _sw=e=>e[2]<11?1.75:0,_so=e=>e[2]<11?e[2]/2+0.875:0,_sm=M(tex('textures/ground/stone.jpg'),0xb0aca4);stT(mk(ribbon(_sw,SWH,3.2,e=>_so(e)),_sm,true));stT(mk(ribbon(_sw,SWH,3.2,e=>-_so(e)),_sm,true));}
  stT(mk(ribbon(e=>e[2]>=11?e[2]+3.5:0,SWH,3),M(tex('textures/ground/brick.jpg'),0xc8b4a4),true));
  const rd=mk(ribbon(e=>e[2],.05,7),M(tex('textures/ground/asphalt.jpg'),0xbdbdbd),true);rd.material.polygonOffset=true;rd.material.polygonOffsetFactor=-2;rd.material.polygonOffsetUnits=-2;stW(rd);
  const ln=mk(ribbon(e=>e[2]>=11?.35:0,.07,6),new THREE.MeshLambertMaterial({color:0xe8d27a}));ln.material.polygonOffset=true;ln.material.polygonOffsetFactor=-4;ln.material.polygonOffsetUnits=-4;
