@@ -163,7 +163,7 @@ function stripWheels(sc,wp){sc.updateMatrixWorld(true);const L=wp.la==='x'?0:2,W
  sc.traverse(o=>{if(!o.isMesh||o.name==='SLIDEDOOR')return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,P=[],U=[],N=[];
   for(let i=0;i<pa.count;i+=3){let cx=0,cyy=0,cz=0;const ws=[];for(let k=0;k<3;k++){v.set(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k)).applyMatrix4(o.matrixWorld);ws.push(v.toArray())}
    const c=[0,1,2].map(a=>(ws[0][a]+ws[1][a]+ws[2][a])/3);let kill=false;
-   for(const ax of[wp.fa,wp.ra]){if(Math.hypot(c[L]-ax,c[1]-cy)<wp.R*1.12&&Math.abs(c[W]-wp.cw)>wp.hw*0.3){kill=true;break}}
+   for(const ax of[wp.fa,wp.ra]){if(Math.hypot(c[L]-ax,c[1]-cy)<wp.R*1.12&&Math.abs(c[W]-wp.cw)>wp.hw*0.3){kill=true;break}if(c[1]<cy-wp.R*0.99&&Math.abs(c[L]-ax)<wp.R*1.9){kill=true;break}}
    if(kill)continue;for(let k=0;k<3;k++){P.push(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k));if(ua)U.push(ua.getX(i+k),ua.getY(i+k));if(na)N.push(na.getX(i+k),na.getY(i+k),na.getZ(i+k))}}
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U.length)ng.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(N.length)ng.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.geometry=ng})}
 function buildTplM3(k){const d=V3[k],g=GM['models3/vehicles/'+d.f];if(!g)return;const sc=g.scene;if(k==='micro')carveDoor(sc,DOORB);if(WHL[d.f])stripWheels(sc,WHL[d.f]);
