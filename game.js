@@ -143,8 +143,8 @@ function carveDoor(scene,B){scene.updateMatrixWorld(true);const meshes=[];scene.
 function buildCab(out,zc,fl){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),
  box=(w,h,d,c,x,y,z,rx)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.userData.nd=1;m.position.set(x,y,z);if(rx)m.rotation.x=rx;grp.add(m);return m};
  const zA=zc-2.0,zB=zc+1.45;
- box(1.9,.04,4.2,0x33353a,0,fl-.02,zc-.1);            /* أرضية لاستيك */
- box(1.7,.03,zB-zA,0xc6c9cf,0,1.88,(zA+zB)/2);        /* سقف داخلي جوه الشكل */
+ box(1.58,.04,3.92,0x33353a,0,fl-.02,zc-.1);            /* أرضية لاستيك */
+ box(1.56,.03,zB-zA-0.18,0xc6c9cf,0,1.88,(zA+zB)/2);        /* سقف داخلي جوه الشكل */
  box(.04,1.3,zB-zA,0x6b7078,.9,fl+.7,(zA+zB)/2);      /* بطانة الجنب الشمال */
  box(1.7,1.3,.04,0x6b7078,0,fl+.7,zA);                /* بطانة الضهر */
  const li=new THREE.PointLight(0xfff2dc,.9,8);li.position.set(0,fl+1.62,zc);grp.add(li);
