@@ -140,6 +140,29 @@ function carveDoor(scene,B){scene.updateMatrixWorld(true);const meshes=[];scene.
   if(!door.length){m.geometry=g;continue}
   m.geometry=polysGeo(body);const dm=new THREE.Mesh(polysGeo(door),m.material);dm.name='SLIDEDOOR';dm.frustumCulled=false;dm.castShadow=true;m.parent.add(dm);
   }}
+const WINB=[{z0:-.525,z1:-.177},{z0:-.156,z1:.098},{z0:.116,z1:.315}],WINY={y0:.048,y1:.169};
+function carveGlass(m){if(!m||!m.geometry||!m.geometry.attributes.position)return 0;
+ const g=m.geometry,pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,ix=g.index;const n=ix?ix.count:pa.count;
+ const vt=i=>{const j=ix?ix.getX(i):i;return[pa.getX(j),pa.getY(j),pa.getZ(j),ua?ua.getX(j):0,ua?ua.getY(j):0,na?na.getX(j):0,na?na.getY(j):1,na?na.getZ(j):0]};
+ const cl=(poly,ax,val,less)=>{const out=[];for(let i2=0;i2<poly.length;i2++){const a=poly[i2],b2=poly[(i2+1)%poly.length];const da=less?val-a[ax]:a[ax]-val,db=less?val-b2[ax]:b2[ax]-val;if(da>=0)out.push(a);if((da>=0)!==(db>=0)){const t=da/(da-db);out.push(a.map((v,k)=>v+(b2[k]-v)*t))}}return out};
+ const body=[],glass=[];
+ for(let i=0;i<n;i+=3){const tr=[vt(i),vt(i+1),vt(i+2)];let mnz=1e9,mxz=-1e9,mny=1e9,mxy=-1e9,mnx=1e9,mxx=-1e9;
+  for(const v of tr){mnz=Math.min(mnz,v[2]);mxz=Math.max(mxz,v[2]);mny=Math.min(mny,v[1]);mxy=Math.max(mxy,v[1]);mnx=Math.min(mnx,v[0]);mxx=Math.max(mxx,v[0])}
+  let done=false;
+  for(const side of[-1,1]){const xc=side<0?-0.14:0.14;if(side<0?(mxx>=xc):(mnx<=xc))continue;
+   for(const W of WINB){if(mxz<W.z0||mnz>W.z1||mxy<WINY.y0||mny>WINY.y1)continue;
+    let s2=tr.slice(),p=cl(s2,2,W.z0,true);if(p.length>=3)body.push(p);s2=cl(s2,2,W.z0,false);if(s2.length<3){done=true;break}
+    p=cl(s2,2,W.z1,false);if(p.length>=3)body.push(p);s2=cl(s2,2,W.z1,true);if(s2.length<3){done=true;break}
+    p=cl(s2,1,WINY.y0,true);if(p.length>=3)body.push(p);s2=cl(s2,1,WINY.y0,false);if(s2.length<3){done=true;break}
+    p=cl(s2,1,WINY.y1,false);if(p.length>=3)body.push(p);s2=cl(s2,1,WINY.y1,true);if(s2.length<3){done=true;break}
+    glass.push(s2);done=true;break}
+   if(done)break}
+  if(!done)body.push(tr)}
+ if(!glass.length)return 0;
+ m.geometry=polysGeo(body);
+ const gm=new THREE.MeshLambertMaterial({color:0x9dc6b6,transparent:true,opacity:0.38,side:THREE.DoubleSide,depthWrite:false});
+ const gn=new THREE.Mesh(polysGeo(glass),gm);gn.name='GLASSPANE';gn.frustumCulled=false;gn.renderOrder=2;m.parent.add(gn);
+ return glass.length}
 function buildCab(out,zc,fl){const L=c=>new THREE.MeshLambertMaterial({color:c}),grp=new THREE.Group(),
  box=(w,h,d,c,x,y,z,rx)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),L(c));m.userData.nd=1;m.position.set(x,y,z);if(rx)m.rotation.x=rx;grp.add(m);return m};
  const zA=zc-2.0,zB=zc+1.45;
@@ -166,7 +189,7 @@ function stripWheels(sc,wp){sc.updateMatrixWorld(true);const L=wp.la==='x'?0:2,W
    for(const ax of[wp.fa,wp.ra]){if(Math.hypot(c[L]-ax,c[1]-cy)<wp.R*1.12&&Math.abs(c[W]-wp.cw)>wp.hw*0.3){kill=true;break}}
    if(kill)continue;for(let k=0;k<3;k++){P.push(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k));if(ua)U.push(ua.getX(i+k),ua.getY(i+k));if(na)N.push(na.getX(i+k),na.getY(i+k),na.getZ(i+k))}}
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U.length)ng.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(N.length)ng.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.geometry=ng})}
-function buildTplM3(k){const d=V3[k],g=GM['models3/vehicles/'+d.f];if(!g)return;const sc=g.scene;if(k==='micro')carveDoor(sc,DOORB);if(WHL[d.f])stripWheels(sc,WHL[d.f]);
+function buildTplM3(k){const d=V3[k],g=GM['models3/vehicles/'+d.f];if(!g)return;const sc=g.scene;if(k==='micro'){carveDoor(sc,DOORB);sc.traverse(o=>{if(o.isMesh&&(o.name==='Object_2'||o.name==='SLIDEDOOR'))carveGlass(o)})}if(WHL[d.f])stripWheels(sc,WHL[d.f]);
  sc.traverse(o=>{if(o.isMesh){o.material=toLam(o.material,d.gl);o.castShadow=true;o.frustumCulled=false}});
  const out=new THREE.Group(),mid=new THREE.Group();mid.add(sc);mid.rotation.y=d.y+PI;out.add(mid);out.updateMatrixWorld(true);
  const b=new THREE.Box3().setFromObject(out),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3()),kk=d.len/Math.max(s.x,s.z);
