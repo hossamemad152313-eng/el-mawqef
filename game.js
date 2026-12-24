@@ -244,8 +244,15 @@ function auInit(){
 }
 async function auLoadVoice(){
  if(!AU.ctx)return;
- const L=['audio/voice_m1.ogg','audio/voice_m2.ogg','audio/voice_m3.ogg','audio/voice_f1.ogg','audio/voice_f2.ogg','audio/voice_f3.ogg'];
- for(const u of L){try{const r=await fetch(u);if(!r.ok)continue;const b=await r.arrayBuffer();const buf=await AU.ctx.decodeAudioData(b);AU.voice.buf.push({buf:buf,male:u.indexOf('_m')>0,u:u})}catch(e){}}
+ const L=['audio/voice_m1','audio/voice_m2','audio/voice_m3','audio/voice_f1','audio/voice_f2','audio/voice_f3'];
+ for(const u of L){
+  let buf=null,src=null;
+  for(const ext of ['.ogg','.m4a']){
+   if(buf)break;
+   try{const r=await fetch(u+ext);if(!r.ok)continue;const b=await r.arrayBuffer();const d=await AU.ctx.decodeAudioData(b);if(d){buf=d;src=u+ext}}catch(e){}
+  }
+  if(buf)AU.voice.buf.push({buf:buf,male:u.indexOf('_m')>0,u:src});
+ }
 }
 function auSay(kind){
  if(!AU.ctx)return;
