@@ -620,7 +620,7 @@ function buildCity(){maskBuild();
    quad(G,[[p1[0],0,p1[1]],[p2[0],0,p2[1]],[p2[0],h,p2[1]],[p1[0],h,p1[1]]],n,[[0,0],[fw/9,0],[fw/9,h/10.2],[0,h/10.2]])}
   quad(Roof,[[co[0][0],h,co[0][1]],[co[1][0],h,co[1][1]],[co[2][0],h,co[2][1]],[co[3][0],h,co[3][1]]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]])});
  Gs.forEach((G,i)=>mk(G,M(tex('textures/facades/fac_'+FACN[i]+'.jpg'),0xdcdcdc),false));
- mk(Roof,new THREE.MeshLambertMaterial({color:0x63605a}),false);
+ mk(Roof,new THREE.MeshLambertMaterial({color:0x3a3833}),false);
  {const Apron=newG(),Par=newG(),tanks=[];
   D.b.forEach((q,bi)=>{const[x,z,r,w,d,h]=q,th=-r*PI/180,c=Math.cos(th),sn=Math.sin(th),hw=w/2,hd=d/2,A=3.4,yA=SWH-.03+(bi%9)*.003;
    const co=[[-hw-A,-hd-A],[hw+A,-hd-A],[hw+A,hd+A],[-hw-A,hd+A]].map(([a,b])=>[x+a*c+b*sn,z-a*sn+b*c]);
