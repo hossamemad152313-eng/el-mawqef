@@ -628,11 +628,19 @@ function buildCity(){maskBuild();
    const k2=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([a,b])=>[x+a*c+b*sn,z-a*sn+b*c]);
    for(let i=0;i<4;i++){const p1=k2[i],p2=k2[(i+1)%4],dx=p2[0]-p1[0],dz=p2[1]-p1[1],fw=Math.hypot(dx,dz)||1;let n=[dz/fw,0,-dx/fw];if(n[0]*(p1[0]-x)+n[2]*(p1[1]-z)<0)n=[-n[0],0,-n[2]];
     quad(Par,[[p1[0],h,p1[1]],[p2[0],h,p2[1]],[p2[0],h+.9,p2[1]],[p1[0],h+.9,p1[1]]],n,[[0,0],[fw/3,0],[fw/3,.3],[0,.3]])}
-   if(h>9&&Math.random()<.34)tanks.push([x+(Math.random()-.5)*hw*.8,z+(Math.random()-.5)*hd*.8,Math.random()*6.283,.85+Math.random()*.4,h+.9]);
+   if(h>9&&Math.random()<.45)tanks.push([x+(Math.random()-.5)*hw*.7,z+(Math.random()-.5)*hd*.7,Math.random()*6.283,.7+Math.random()*.5,h]);
   });
   stT(mk(Apron,M(tex('textures/ground/stone.jpg'),0xc9c4ba),true));
   mk(Par,new THREE.MeshLambertMaterial({color:0x7d7a72}),true);
-  if(GM['kit_tank']&&tanks.length)inst(GM['kit_tank'],tanks);
+  {const Tank=newG();
+   for(const tk of tanks){const[tx,tz,tr,ts,ty]=tk,w=1.5*ts,d=1.5*ts,hh=1.5*ts,ca=Math.cos(tr),sa=Math.sin(tr),y0=ty+.9;
+    const co=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[tx+a*ca+b*sa,tz-a*sa+b*ca]);
+    for(let i=0;i<4;i++){const p1=co[i],p2=co[(i+1)%4],dx=p2[0]-p1[0],dz=p2[1]-p1[1],fw=Math.hypot(dx,dz)||1;let n=[dz/fw,0,-dx/fw];if(n[0]*(p1[0]-tx)+n[2]*(p1[1]-tz)<0)n=[-n[0],0,-n[2]];
+     quad(Tank,[[p1[0],y0,p1[1]],[p2[0],y0,p2[1]],[p2[0],y0+hh,p2[1]],[p1[0],y0+hh,p1[1]]],n,[[0,0],[1,0],[1,1],[0,1]])}
+    quad(Tank,[[co[0][0],y0+hh,co[0][1]],[co[1][0],y0+hh,co[1][1]],[co[2][0],y0+hh,co[2][1]],[co[3][0],y0+hh,co[3][1]]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]]);
+   }
+   if(tanks.length)mk(Tank,new THREE.MeshLambertMaterial({color:0x3b4048}),true);
+  }
  }
  buildCurbs()}
 /* ===== الشجر والإشارات والأغراض ===== */
