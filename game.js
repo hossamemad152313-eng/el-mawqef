@@ -127,7 +127,23 @@ function splitTri(tr,B,door,body){let p=clipP(tr,0,B.xc,false);if(p.length>=3)bo
  p=clipP(s,1,B.y0,true);if(p.length>=3)body.push(p);s=clipP(s,1,B.y0,false);if(s.length<3)return;
  p=clipP(s,1,B.y1,false);if(p.length>=3)body.push(p);s=clipP(s,1,B.y1,true);if(s.length>=3)door.push(s)}
 function polysGeo(polys){const P=[],U=[],N=[];for(const q of polys)for(let i=1;i<q.length-1;i++)for(const v of[q[0],q[i],q[i+1]]){P.push(v[0],v[1],v[2]);U.push(v[3],v[4]);N.push(v[5],v[6],v[7])}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return g}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));if(polys[0]&&polys[0][0].length>8){const K=[];for(const q of polys)for(let i=1;i<q.length-1;i++)for(const v of[q[0],q[i],q[i+1]])K.push(v[8],v[9],v[10]);g.setAttribute('color',new THREE.Float32BufferAttribute(K,3))}return g}
+/* مكان باب كل عربية: [بداية, نهاية] بالنسبة للطول، و[تحت, فوق] بالنسبة للارتفاع */
+const DOORS={damas:[-.17,.07,.17,.86,'slide'],taxi:[-.27,-.04,.13,.93],sedan:[-.27,-.04,.1,.92],vaz:[-.2,-.01,.11,.94],tempra:[-.27,-.07,.16,.93],soul:[-.23,-.01,.17,.9],vesta:[-.28,-.05,.18,.91],fiat147:[-.08,.17,.17,.94],fiat148:[-.08,.17,.17,.94],car06:[-.13,.13,.18,.93],policeE:[-.27,-.05,.15,.9]};
+function addDoor(t){const c=t&&DOORS[t.key];if(!c)return;const root=t.g,w=t.w,z0=c[0]*t.l,z1=c[1]*t.l,y0=c[2]*t.hh,y1=c[3]*t.hh,slide=c[4]==='slide',B={xc:-w*.27,z0,z1,y0,y1};
+ root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),list=[];
+ root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;for(let q=o;q&&q!==root;q=q.parent)if(q.userData.pv||q.userData.ov||/wheel/i.test(q.name))return;list.push(o)});
+ const hx=-w/2;let found=false;for(const m of list){const g=m.geometry.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));
+  const pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,ca=g.attributes.color,ix=g.index,n=ix?ix.count:pa.count,vt=i=>{const j=ix?ix.getX(i):i;return[pa.getX(j),pa.getY(j),pa.getZ(j),ua?ua.getX(j):0,ua?ua.getY(j):0,na?na.getX(j):0,na?na.getY(j):1,na?na.getZ(j):0,...(ca?[ca.getX(j),ca.getY(j),ca.getZ(j)]:[])]};
+  const door=[],body=[];for(let i=0;i<n;i+=3){const tr=[vt(i),vt(i+1),vt(i+2)],xs=tr.map(v=>v[0]),ys=tr.map(v=>v[1]),zs=tr.map(v=>v[2]);
+   if(Math.min(...xs)>=B.xc||Math.max(...zs)<z0||Math.min(...zs)>z1||Math.max(...ys)<y0||Math.min(...ys)>y1)body.push(tr);else splitTri(tr,B,door,body)}
+  if(!door.length)continue;found=true;const bm=new THREE.Mesh(polysGeo(body),m.material),dg=polysGeo(door),mat=m.material.clone();mat.side=THREE.DoubleSide;bm.castShadow=true;dg.translate(-hx,0,-z1);
+  const dm=new THREE.Mesh(dg,mat);dm.name='SLIDEDOOR';dm.userData={hinge:slide?0:1,slideLen:slide?(z1-z0):0,home:[hx,0,z1]};dm.position.set(hx,0,z1);dm.frustumCulled=false;m.parent.remove(m);root.add(bm);root.add(dm)}
+ if(!found)return;const L=col=>new THREE.MeshLambertMaterial({color:col}),box=(sx,sy,sz,col,x,y,z)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),L(col));b.position.set(x,y,z);root.add(b)},ln=z1-z0,zm=(z0+z1)/2,h=y1-y0;
+ box(.02,h*.94,ln*.94,0x33363d,-w*.22,y0+h*.48,zm);                       /* بطانة */
+ box(w*.1,h*.12,ln*.7,0x6b4f3a,-w*.27,y0+h*.2,zm);                        /* قعدة الكنبة */
+ box(w*.05,h*.4,ln*.22,0x6b4f3a,-w*.25,y0+h*.44,z0+ln*.18);               /* ضهر الكنبة */
+ t.hasDoor=true;t.door=new THREE.Vector3(-w/2,0,zm)}
 function carveDoor(scene,B){scene.updateMatrixWorld(true);const meshes=[];scene.traverse(o=>{if(o.isMesh)meshes.push(o)});
  for(const m of meshes){const g=m.geometry.clone();g.applyMatrix4(m.matrixWorld);m.position.set(0,0,0);m.quaternion.identity();m.scale.set(1,1,1);m.updateMatrix();
   const pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,ix=g.index,n=ix?ix.count:pa.count,vt=i=>{const j=ix?ix.getX(i):i;return[pa.getX(j),pa.getY(j),pa.getZ(j),ua?ua.getX(j):0,ua?ua.getY(j):0,na?na.getX(j):0,na?na.getY(j):1,na?na.getZ(j):0]};
@@ -347,7 +363,7 @@ const GD=10.5,GW=6.75,GX=6000,GZ=6000,wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a
 function makeDentable(root){root.traverse(m=>{if(!m.isMesh||m.userData.nd)return;for(let a=m;a&&a!==root;a=a.parent)if(a.userData&&(a.userData.pv||a.userData.ov))return;m.geometry=m.geometry.clone();m.userData.dent=1})}
 function setVeh(k,prev){const keep=(BINST&&st.veh===k)?st.seated.filter(p=>p.parent===BUS):[];if(!prev){dropSeated();st.pax=0;st.dmg=0}if(!TPL[k])k='micro';st.veh=k;const t=TPL[k];st.cap=t.d.cap;st.vmax=/tuk/.test(k)?14:(k==='isuzu'||k==='maz')?19:25;while(BUS.children.length)BUS.remove(BUS.children[0]);BINST=inst1(k);makeDentable(BINST.g);BUS.add(BINST.g);keep.forEach(p=>BUS.add(p));st.door=0;if(!prev){SAVE.cur=k;save()}}
 function doorSet(o){st.door=o;if(!BINST||!BINST.door)return;const T=BINST.t,sx=T.door.x<0?-1:1;BUS.updateMatrixWorld(true);
- BINST.g.traverse(d=>{if(d.name!=='SLIDEDOOR')return;const par=d.parent,a=par.worldToLocal(BUS.localToWorld(new THREE.Vector3())),b=par.worldToLocal(BUS.localToWorld(new THREE.Vector3(sx*.12*Math.min(1,o*4),0,-T.slide*o)));d.position.copy(b.sub(a))})}
+ BINST.g.traverse(d=>{if(d.name!=='SLIDEDOOR')return;const u=d.userData;if(u.home){const k=Math.min(1,o*4);if(u.hinge)d.rotation.y=o*1.1;else d.position.set(u.home[0]-.1*k,u.home[1],u.home[2]-u.slideLen*o);return}const par=d.parent,a=par.worldToLocal(BUS.localToWorld(new THREE.Vector3())),b=par.worldToLocal(BUS.localToWorld(new THREE.Vector3(sx*.12*Math.min(1,o*4),0,-T.slide*o)));d.position.copy(b.sub(a))})}
 const dW=(x,y,z)=>{BUS.updateMatrixWorld(true);return BUS.localToWorld(new THREE.Vector3(x,y,z))};
 /* ===== الجراجات في الشارع (نفس فكرة لعبتك التانية) ===== */
 function fits(x,z,fx,fz){const px=-fz,pz=fx;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const X=x+fx*a*(GD/2+.8)+px*b*(GW/2+.8),Z=z+fz*a*(GD/2+.8)+pz*b*(GW/2+.8);if(inBld(X,Z,.6)||onRoad(X,Z,.6))return false}
@@ -496,7 +512,7 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
  else if(st.bp===2){let done=0;const out=dW(T.door.x+sx*.95,0,T.door.z),inn=dW(T.door.x-sx*.55,0,T.door.z);
   st.crew.forEach(p=>{const u=p.userData;if(u.st===3){done++;return}if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
    if(u.st===1){const dx=out.x-p.position.x,dz=out.z-p.position.z,d=Math.hypot(dx,dz);if(d<.12){u.st=2;u.u=0}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
-   if(u.st===2){u.u=Math.min(1,u.u+dt*.9);const e=u.u;p.scale.y=1-.2*Math.min(1,e*2.5);p.position.set(out.x+(inn.x-out.x)*e,.4*Math.min(1,e*2.5),out.z+(inn.z-out.z)*e);p.rotation.y=Math.atan2(inn.x-out.x,inn.z-out.z);u.ph+=dt*2.2*PI;u.cw.set(u.ph,.55,0,0);if(e>=1){u.st=3;seatPerson(p,u)}}});
+   if(u.st===2){u.u=Math.min(1,u.u+dt*.9);const e=u.u;const low=BINST.t.hh<1.8;p.scale.y=1-(low?.34:.2)*Math.min(1,e*2.5);p.position.set(out.x+(inn.x-out.x)*e,(low?.08:.4)*Math.min(1,e*2.5),out.z+(inn.z-out.z)*e);p.rotation.y=Math.atan2(inn.x-out.x,inn.z-out.z);u.ph+=dt*2.2*PI;u.cw.set(u.ph,.55,0,0);if(e>=1){u.st=3;seatPerson(p,u)}}});
   if(done>=st.crew.length||st.btm>18){st.bp=3;st.btm=0}}
  else{doorSet(Math.max(0,st.door-dt/.8));if(st.door<=0){finishBoard();return}}
  const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z),cp=new THREE.Vector3(dw.x-sx*rx*2.1+fx*3.6,2.35,dw.z-sx*rz*2.1+fz*3.6);C.position.lerp(cp,1-Math.exp(-4*dt));C.lookAt(dw.x-sx*rx*.5-fx*.3,1,dw.z-sx*rz*.5-fz*.3)}
@@ -678,7 +694,7 @@ function placeProps(){const o0=D.s[0],byD=(a,b)=>Math.hypot(a[0]-o0[0],a[1]-o0[1
 /* ===== الحلقة الرئيسية ===== */
 function setup(){buildCity();BUS=new THREE.Group();S.add(BUS);for(const k in V3){const d=V3[k];if(d.n2)buildTplN2(k,'models2/'+d.n2,d.len,{nm:d.nm,cap:d.cap,price:d.price,cp:d.cp});else buildTplM3(k)}for(const k in N2L){const q=N2SHOP[k];buildTplN2(k,null,null,q?{nm:q[2],cap:q[1],price:q[0],cp:/bus/.test(k)?'bus':/tuk/.test(k)?'tuk':'car'}:null)}
  if(!TPL.micro)throw new Error('موديل الميكروباص مش موجود');
- setupStops();placeProps();buildBumps();buildShow();garSpots().forEach((s,i)=>GARS.push(buildGarage(s,i)));SKY0=S.background;FOG0=S.fog;
+ for(const k in DOORS)if(TPL[k])addDoor(TPL[k]);setupStops();placeProps();buildBumps();buildShow();garSpots().forEach((s,i)=>GARS.push(buildGarage(s,i)));SKY0=S.background;FOG0=S.fog;
  const g0=GARS[0];if(g0){{const di=Math.max(-.4,GD/2-5.3/2-1.2);st.x=g0.sp.x+g0.sp.fx*di;st.z=g0.sp.z+g0.sp.fz*di}st.h=Math.atan2(-g0.sp.fx,-g0.sp.fz)}else{const s0=STOPS[0];st.x=s0.px+s0.rx*s0.w*.2;st.z=s0.pz+s0.rz*s0.w*.2;st.h=Math.atan2(s0.tx,s0.tz)}
  setVeh(SAVE.cur);BUS.position.set(st.x,0,st.z);BUS.rotation.y=st.h;st.t=0;for(let i=0;i<24;i++)spawnCar();spawnWalkers(22);newRoute();st.mode='ready'}
 function hud(){if(st.mode!=='drive'&&st.mode!=='board')return;const fx=Math.sin(st.h),fz=Math.cos(st.h),s=STOPS[st.t];rT-=.016;if(rT<=0){rT=4;newRoute()}while(PATH.length>1&&Math.hypot(PATH[0][0]-st.x,PATH[0][1]-st.z)<30)PATH.shift();
