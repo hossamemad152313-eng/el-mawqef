@@ -4,6 +4,7 @@
 (function (global) {
   'use strict';
   const T = global.THREE, PI = Math.PI;
+  const ARM = /^(clavicle|upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)_/;
   const CLIPS = ['Idle', 'Walk', 'Run', 'Punch', 'Kick', 'Hit Reaction', 'Death', 'Pointing', 'Wave', 'Sitting Idle'];
 
   /* يجهّز شخصية محمّلة: الحجم، الخامات، والـclips بأسماء عضمها */
@@ -37,7 +38,7 @@
       for (let i = 0; i < c.n; i++) times.push(Math.min(c.dur, i / c.fps));
       const tracks = [];
       for (const b in c.q) {
-        if (!scene.getObjectByName(b)) continue;
+        if (ARM.test(b) || !scene.getObjectByName(b)) continue;
         tracks.push(new T.QuaternionKeyframeTrack(b + '.quaternion', times, c.q[b]));
       }
       if (pel && c.hy) {
@@ -48,6 +49,18 @@
       d.clips[name] = new T.AnimationClip(name, c.dur, tracks);
     }
     return d;
+  }
+
+  const V = () => new T.Vector3(), Qn = () => new T.Quaternion();
+  const va = V(), vb = V(), vt = V(), qa = Qn(), qb = Qn(), qc = Qn();
+  /* يلف العضمة لحد ما تشاور على اتجاه معيّن (في محاور الشخصية) */
+  function aim(g, bone, child, x, y, z) {
+    bone.updateWorldMatrix(false, true);
+    bone.getWorldPosition(va); child.getWorldPosition(vb); vb.sub(va).normalize();
+    g.getWorldQuaternion(qa); vt.set(x, y, z).normalize().applyQuaternion(qa);
+    qb.setFromUnitVectors(vb, vt); bone.getWorldQuaternion(qc); qb.multiply(qc);
+    bone.parent.getWorldQuaternion(qc).invert(); bone.quaternion.copy(qc.multiply(qb));
+    bone.updateWorldMatrix(false, true);
   }
 
   function make(d, oi) {
@@ -75,118 +88,43 @@
     const cTop=OUT_T[ix%OUT_T.length], cTrs=(GAL?OUT_T[ix%OUT_T.length]:OUT_P[(ix*3+1)%OUT_P.length]), cSho=OUT_S[(ix*2+1)%OUT_S.length], cSk=SKINT[ix%SKINT.length];
     const HAIR=[0x2b2118,0x4a3524,0x1a1a1c,0x6a5a48,0x3a2a1c];
     const cHair=HAIR[ix%HAIR.length];
-    let gb=null, bExt=0;
-    o.traverse(n=>{ if(!n.isSkinnedMesh) return; const nm2=(n.name||'').toLowerCase();
-      if(/worksuit|shirt|jacket/.test(nm2)){ if(!n.geometry.boundingBox) n.geometry.computeBoundingBox(); gb=n.geometry.boundingBox; }
-      if(/worker|body/.test(nm2)){ const pa2=n.geometry.attributes.position; let mx2=0;
-        for(let i2=0;i2<pa2.count;i2+=3){ const m2=Math.max(Math.abs(pa2.getX(i2)),Math.abs(pa2.getY(i2)),Math.abs(pa2.getZ(i2))); if(m2>mx2)mx2=m2; }
-        if(mx2>bExt) bExt=mx2; } });
+    const PANTS=[0x2f4a7a,0x2b2b30,0x6b4a2f,0x4a5233,0x55585e,0x8a7a5a,0x5a2f2f],
+          SHIRT=[0xffffff,0x9fc4e8,0xd9c79a,0xc25b4e,0x6f9a74,0x8a8d94,0xe8b04a];
     o.traverse(n => {
-      if (!n.isSkinnedMesh) return;
-      const nm = ((n.name||'') + ' ' + (n.material && n.material.name || '')).toLowerCase(), m = n.material;
-      if (gb && /short|hair|low-poly|fedora|hat|cap|teeth|tongue/.test(nm)) {
-        if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
-        const hb = n.geometry.boundingBox, gy = gb.min.y + 0.62 * (gb.max.y - gb.min.y);
-        if (hb.min.y > gy) { m.color.setHex(/teeth|tongue/.test(nm) ? 0xffffff : cHair); return; }
-      }
-      if (/worksuit|shirt|jacket|abaya|galab/.test(nm)) {
-        const g0 = n.geometry, pos0 = g0.attributes.position;
-        if (!g0.boundingBox) g0.computeBoundingBox();
-        const bb0 = g0.boundingBox, hh0 = Math.max(1e-4, bb0.max.y - bb0.min.y);
-        const target0 = bb0.min.y + hh0 * 0.52;
-        const yv0 = [];
-        for (let i4 = 0; i4 < pos0.count; i4++) yv0.push(pos0.getY(i4));
-        yv0.sort((a4, b4) => a4 - b4);
-        const rings0 = []; let last0 = null, cnt0 = 0;
-        for (const y4 of yv0) {
-          if (last0 === null || Math.abs(y4 - last0) > 0.0015) {
-            if (last0 !== null && cnt0 >= 6) rings0.push(last0);
-            last0 = y4; cnt0 = 1;
-          } else cnt0++;
-        }
-        if (last0 !== null && cnt0 >= 6) rings0.push(last0);
-        let lo0 = null, hi0 = null;
-        for (const r4 of rings0) { if (r4 <= target0) lo0 = r4; else if (hi0 === null) hi0 = r4; }
-        const hip0 = (lo0 !== null && hi0 !== null) ? (lo0 + hi0) / 2 : target0;
-        const mT = m.clone(), mB = m.clone();
-        mT.map = null; mT.color.setHex(cTop);
-        mB.map = null; mB.color.setHex(cTrs);
-        const hipTxt = hip0.toFixed(5);
-        if (lo0 !== null && hi0 !== null) {
-          const bandLo = lo0 - 1e-6, bandHi = hi0 + 1e-6;
-          let moved = 0;
-          for (let vi = 0; vi < pos0.count; vi++) {
-            const yy = pos0.getY(vi);
-            if (yy >= bandLo && yy <= bandHi) { pos0.setY(vi, hip0); moved++; }
-          }
-          if (moved) pos0.needsUpdate = true;
-        }
-        const mkClip = (mm, above) => {
-          mm.onBeforeCompile = (sh) => {
-            sh.vertexShader = 'varying float vHY;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vHY = position.y;');
-            sh.fragmentShader = 'varying float vHY;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (vHY ' + (above ? '<' : '>=') + ' ' + hipTxt + ') discard;');
-          };
-        };
-        if (g0.index) {
-          const src = g0.index.array, top = [], bot = [];
-          for (let f = 0; f + 2 < src.length; f += 3) {
-            const a = src[f], b2 = src[f+1], c2 = src[f+2];
-            const cy = (pos0.getY(a) + pos0.getY(b2) + pos0.getY(c2)) / 3;
-            if (cy > hip0) top.push(a, b2, c2); else bot.push(a, b2, c2);
-          }
-          const ni = new (src.constructor)(top.length + bot.length);
-          ni.set(top, 0); ni.set(bot, top.length);
-          const g1 = g0.clone();
-          g1.index = new T.BufferAttribute(ni, 1);
-          g1.clearGroups();
-          g1.addGroup(0, top.length, 0);
-          g1.addGroup(top.length, bot.length, 1);
-          n.geometry = g1;
-          n.material = [mT, mB];
-        } else {
-          const ps = pos0, cnt = ps.count, arr = new Float32Array(cnt * 3);
-          const cT = new T.Color(cTop), cP = new T.Color(cTrs);
-          for (let vi = 0; vi < cnt; vi++) {
-            const cc = (ps.getY(vi) > hip0) ? cT : cP;
-            arr[vi*3] = cc.r; arr[vi*3+1] = cc.g; arr[vi*3+2] = cc.b;
-          }
-          g0.setAttribute('color', new T.BufferAttribute(arr, 3));
-          mT.map = null; mT.color.setHex(0xffffff); mT.vertexColors = true; mT.needsUpdate = true;
-          n.material = mT;
-        }
-      }
-      else if (/short|pant|trouser|jeans/.test(nm)) { m.map = null; m.color.setHex(cTrs); }
-      else if (/shoe|boot|sandal|sneaker/.test(nm)) { m.map = null; m.color.setHex(cSho); }
-      else if (/fedora|hat|cap/.test(nm)) { m.map = null; m.color.setHex(cSho); }
-      else if (/worker|body|skin|teeth|tongue/.test(nm)) { m.color.setHex(cSkin); }
-    });
-    const lim2 = bExt > 0 ? Math.max(0.6, bExt * 2.5) : 0.6;
-    o.traverse(n => {
-      if (!n.isSkinnedMesh) return;
-      const g2 = n.geometry, p2 = g2.attributes.position;
-      if (!p2) return;
-      let bad = false;
-      for (let i3 = 0; i3 < p2.count; i3++) {
-        if (Math.abs(p2.getX(i3)) > lim2 || Math.abs(p2.getY(i3)) > lim2 || Math.abs(p2.getZ(i3)) > lim2) { bad = true; break; }
-      }
-      if (!bad) return;
-      const g3 = g2.clone(), p3 = g3.attributes.position;
-      for (let i3 = 0; i3 + 2 < p3.count; i3 += 3) {
-        let far = false;
-        for (let k3 = 0; k3 < 3; k3++) {
-          const v3 = i3 + k3;
-          if (Math.abs(p3.getX(v3)) > lim2 || Math.abs(p3.getY(v3)) > lim2 || Math.abs(p3.getZ(v3)) > lim2) { far = true; break; }
-        }
-        if (far) { for (let k3 = 1; k3 < 3; k3++) p3.setXYZ(i3+k3, p3.getX(i3), p3.getY(i3), p3.getZ(i3)); }
-      }
-      p3.needsUpdate = true;
-      n.geometry = g3;
+      if (!n.isSkinnedMesh || !/worksuit/i.test(n.name + ' ' + n.material.name)) return;
+      const uP = { value: new T.Color(PANTS[ix % PANTS.length]).convertSRGBToLinear() }, uS = { value: new T.Color(SHIRT[(ix * 3 + 1) % SHIRT.length]).convertSRGBToLinear() };
+      n.material.onBeforeCompile = sh => {
+        sh.uniforms.uPants = uP; sh.uniforms.uShirt = uS;
+        sh.fragmentShader = 'uniform vec3 uPants;\nuniform vec3 uShirt;\n' + sh.fragmentShader.replace('#include <map_fragment>',
+          '#include <map_fragment>\n  { vec3 c = diffuseColor.rgb; float l = dot(c, vec3(.3,.59,.11));\n    if (c.b > c.r * 1.2) diffuseColor.rgb = uPants * (.35 + l * 2.6);\n    else if (min(c.r, min(c.g, c.b)) > .35 && max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)) < .12) diffuseColor.rgb = c * uShirt; }');
+      };
     });
     const mx = new T.AnimationMixer(o), A = {}, W = {};
     for (const k in d.clips) {
       const a = mx.clipAction(d.clips[k]);
       a.play(); a.setEffectiveWeight(0);
       A[k] = a; W[k] = 0;
+    }
+    const B = n => o.getObjectByName(n);
+    const arms = ['l', 'r'].map(k => ({ k, u: B('upperarm_' + k), f: B('lowerarm_' + k), h: B('hand_' + k), foot: B('foot_' + (k === 'l' ? 'r' : 'l')) }))
+      .filter(a => a.u && a.f && a.h);
+    const pelvis = B('pelvis');
+    g.updateMatrixWorld(true);
+    arms.forEach(a => { a.u0 = a.u.quaternion.clone(); a.f0 = a.f.quaternion.clone(); a.s = Math.sign(g.worldToLocal(a.u.getWorldPosition(V())).x) || 1; });
+    function poseArms(sit, wave, walking, now) {
+      g.updateWorldMatrix(true, true);
+      for (const a of arms) {
+        a.u.quaternion.copy(a.u0); a.f.quaternion.copy(a.f0);
+        const s = a.s, right = a.k === 'r';
+        if (sit) { aim(g, a.u, a.f, s * .14, -.9, .35); aim(g, a.f, a.h, -s * .12, -.3, 1); }
+        else if (right && wave > 1.5) { aim(g, a.u, a.f, s * .8, .15, .2); aim(g, a.f, a.h, s * .15 + Math.sin(now / 130) * .35, 1, .1); }
+        else if (right && wave > .5) { aim(g, a.u, a.f, s * .3, -.35, 1); aim(g, a.f, a.h, s * .1, 0, 1); }
+        else {
+          let z = 0;
+          if (walking && a.foot && pelvis) { z = g.worldToLocal(a.foot.getWorldPosition(va)).z - g.worldToLocal(pelvis.getWorldPosition(vb)).z; z = Math.max(-.45, Math.min(.45, z)); }
+          aim(g, a.u, a.f, s * .16, -1, z); aim(g, a.f, a.h, s * .06, -1, z + .22);
+        }
+      }
     }
     const handB = o.getObjectByName(d.hand || 'hand_r');
     const baseY = d.yoff || 0, sitLift = 0.36 * (d.h / 1.78);
@@ -227,6 +165,7 @@
         }
         o.position.y = baseY + (sit ? sitLift : 0);
         mx.update(0);
+        poseArms(sit, wave, want === 'Walk' || want === 'Run', now);
       },
       fp(on) {
         if (this._fp === on) return; this._fp = on;
