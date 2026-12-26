@@ -96,13 +96,13 @@ async function ldAll(list){const q=list.slice();const run=async()=>{while(q.leng
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
  micro:{f:'hiace_2000',y:PI,len:5.3,cap:14,nm:'ميكروباص هايس ٢٠٠٠',price:0,cp:'micro',w:6},
- taxi:{f:'corolla_2004',y:0,len:4.5,cap:4,nm:'تاكسي كورولا',price:900,gl:1,cp:'car',w:6,n2:'n_tempra'},
- sedan:{f:'corolla_1994',y:0,len:4.5,cap:4,nm:'كورولا ١٩٩٤',price:650,cp:'car',w:4,n2:'n_vesta'},
- pick:{f:'minicab',y:-PI/2,len:3.4,cap:2,nm:'ميتسوبيشي ربع نقل',price:820,cp:'car',w:3,n2:'n_pickup'},
- vaz:{f:'vaz_2101',y:-PI/2,len:4.1,cap:4,nm:'لادا ٢١٠١',price:450,cp:'car',w:3,n2:'n_fiat147'},
- damas:{f:'damas',y:-PI/2,len:3.6,cap:6,nm:'شيفروليه داماس',price:1000,cp:'car',w:3,n2:'n_furgao'},
- isuzu:{f:'isuzu_bus',y:PI/2,len:10.5,cap:30,nm:'أتوبيس إيسوزو',price:5000,cp:'bus',w:1,n2:'n_bus2'},
- maz:{f:'maz_500',y:-PI/2,len:6.7,cap:2,nm:'ماز ٥٠٠',price:2400,cp:'bus',w:1,n2:'n_truck01'}};
+ taxi:{f:'corolla_2004',y:0,len:4.5,cap:4,nm:'تاكسي كورولا',price:900,gl:1,cp:'car',w:6},
+ sedan:{f:'corolla_1994',y:0,len:4.5,cap:4,nm:'كورولا ١٩٩٤',price:650,cp:'car',w:4},
+ pick:{f:'minicab',y:-PI/2,len:3.4,cap:2,nm:'ميتسوبيشي ربع نقل',price:820,cp:'car',w:3},
+ vaz:{f:'vaz_2101',y:-PI/2,len:4.1,cap:4,nm:'لادا ٢١٠١',price:450,cp:'car',w:3},
+ damas:{f:'damas',y:-PI/2,len:3.6,cap:6,nm:'شيفروليه داماس',price:1000,cp:'car',w:3},
+ isuzu:{f:'isuzu_bus',y:PI/2,len:10.5,cap:30,nm:'أتوبيس إيسوزو',price:5000,cp:'bus',w:1},
+ maz:{f:'maz_500',y:-PI/2,len:6.7,cap:2,nm:'ماز ٥٠٠',price:2400,cp:'bus',w:1}};
 const N2L={tempra:4.4,soul:4,vesta:4.4,fiat147:3.7,fiat148:3.7,car06:3.95,truck01:5.3,furgao:5.3,pickup:5.3,bus2:11,tuk1:3.3,tuk2:3.1,tuk3:3.1,ambuE:4.6,policeE:5,garbage:8,foodtruck:6.4,fire:7.7,tow:6.6,mixer:9.3,tanker:9.2,scania:8.8,'1950pickup':5.3,'1950roadster':4.4,'1960conv':4.8,'1990off':4.3,offroad4:4.6,rob3:4.3,tro1:4.1};
 const N2NAME={tuk1:'توك توك',bus2:'أتوبيس مدينة'};
 const N2SHOP={tempra:[700,4,'فيات تمبرا'],soul:[720,4,'كيا سول'],vesta:[750,4,'لادا فيستا'],fiat147:[400,4,'فيات ١٤٧'],fiat148:[420,4,'فيات ١٤٨'],car06:[600,4,'عربية ٢٠٠٦'],truck01:[1300,2,'شاحنة نقل'],furgao:[1100,8,'فولكس فورجاو'],pickup:[850,2,'بيك أب'],bus2:[3600,24,'أتوبيس مدينة'],tuk1:[250,2,'توك توك'],tuk2:[280,2,'توك توك ٢'],tuk3:[280,2,'توك توك ٣'],ambuE:[1700,6,'إسعاف'],policeE:[1500,4,'عربية شرطة'],garbage:[2800,2,'عربية زبالة'],foodtruck:[2200,2,'عربية أكل'],fire:[2600,6,'مطافي'],tow:[1900,2,'ونش'],mixer:[3200,2,'خلاطة أسمنت'],tanker:[3000,2,'تنكر مياه'],scania:[3400,2,'سكانيا'],'1950pickup':[500,2,'بيك أب ١٩٥٠'],'1950roadster':[520,2,'رودستر ١٩٥٠'],'1960conv':[560,4,'كابريوليه ١٩٦٠'],'1990off':[800,4,'أوف رود ٩٠'],offroad4:[820,5,'جيب أوف رود'],rob3:[460,4,'عربية روب ٣'],tro1:[480,4,'ترو ١']};
@@ -156,11 +156,11 @@ function buildCab(out,zc,fl){const L=c=>new THREE.MeshLambertMaterial({color:c})
  out.add(grp);return slots}
 /* بنشيل ترس العجلة اللي متحرقة في الموديل نفسه (التكستشر بتاعه فيها طوب) وبنركّب مكانها عجل حقيقي */
 function stripWheels(sc,wp){sc.updateMatrixWorld(true);const L=wp.la==='x'?0:2,W=wp.la==='x'?2:0,cy=wp.y0+wp.R,wd=.05,v=new THREE.Vector3();
- sc.traverse(o=>{if(!o.isMesh||o.name==='SLIDEDOOR')return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,P=[],U=[],N=[];
-  for(let i=0;i<pa.count;i+=3){let cx=0,cyy=0,cz=0;const ws=[];for(let k=0;k<3;k++){v.set(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k)).applyMatrix4(o.matrixWorld);ws.push(v.toArray())}
+ sc.traverse(o=>{if(!o.isMesh||o.name==='SLIDEDOOR')return;const g=o.geometry,ix=g.index,n=ix?ix.count:g.attributes.position.count,at=j=>ix?ix.getX(j):j,pa=g.attributes.position,ua=g.attributes.uv,na=g.attributes.normal,P=[],U=[],N=[];
+  for(let i=0;i<n;i+=3){let cx=0,cyy=0,cz=0;const ws=[];for(let k=0;k<3;k++){const q=at(i+k);v.set(pa.getX(q),pa.getY(q),pa.getZ(q)).applyMatrix4(o.matrixWorld);ws.push(v.toArray())}
    const c=[0,1,2].map(a=>(ws[0][a]+ws[1][a]+ws[2][a])/3);let kill=false;
    for(const ax of[wp.fa,wp.ra]){if(Math.hypot(c[L]-ax,c[1]-cy)<wp.R*1.12&&Math.abs(c[W]-wp.cw)>wp.hw*0.3){kill=true;break}}
-   if(kill)continue;for(let k=0;k<3;k++){P.push(pa.getX(i+k),pa.getY(i+k),pa.getZ(i+k));if(ua)U.push(ua.getX(i+k),ua.getY(i+k));if(na)N.push(na.getX(i+k),na.getY(i+k),na.getZ(i+k))}}
+   if(kill)continue;for(let k=0;k<3;k++){const q=at(i+k);P.push(pa.getX(q),pa.getY(q),pa.getZ(q));if(ua)U.push(ua.getX(q),ua.getY(q));if(na)N.push(na.getX(q),na.getY(q),na.getZ(q))}}
   const ng=new THREE.BufferGeometry();ng.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(U.length)ng.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));if(N.length)ng.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));o.geometry=ng})}
 function buildTplM3(k){const d=V3[k],g=GM['models3/vehicles/'+d.f];if(!g)return;const sc=g.scene;if(k==='micro')carveDoor(sc,DOORB);if(WHL[d.f])stripWheels(sc,WHL[d.f]);
  sc.traverse(o=>{if(o.isMesh){o.material=toLam(o.material,d.gl);o.castShadow=true;o.frustumCulled=false}});
