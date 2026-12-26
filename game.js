@@ -207,19 +207,31 @@ const UEO=[];
 const NMC=[];
 async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){if(f.f==='w_asian')continue;const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}}
-const EG=[];
-async function loadEG(){for(const n of['abaya','trader','fisher']){try{const g=await new Promise((ok,no)=>new THREE.GLTFLoader().load('models3/characters/eg_'+n+'.glb',ok,null,no));const root=g.scene;root.updateMatrixWorld(true);
- const bx=new THREE.Box3().setFromObject(root),sz=bx.getSize(new THREE.Vector3()),c=bx.getCenter(new THREE.Vector3()),k=(n==='abaya'?1.68:1.74)/sz.y,
- M=new THREE.Matrix4().makeScale(k,k,k).multiply(new THREE.Matrix4().makeTranslation(-c.x,-bx.min.y,-c.z)),parts=[];
- root.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();geo.applyMatrix4(M.clone().multiply(o.matrixWorld));parts.push({geo,map:o.material.map})}});EG.push(parts)}catch(e){console.warn('eg',n,e)}}}
-function mkStatic(i){const g=new THREE.Group(),o=new THREE.Group(),inner=new THREE.Group(),cut={value:-1};g.add(o);o.add(inner);
- for(const p of EG[i%EG.length]){const m=new THREE.MeshLambertMaterial({map:p.map,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uCut=cut;
-   sh.vertexShader='varying float vH;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vH=position.y;');
-   sh.fragmentShader='uniform float uCut;\nvarying float vH;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(vH<uCut)discard;')};
-  const mesh=new THREE.Mesh(p.geo,m);mesh.castShadow=true;mesh.frustumCulled=false;inner.add(mesh)}
- const cw={g,set(ph,amp,wave,sit){cut.value=sit?.72:-1;inner.position.y=sit?-.4:Math.abs(Math.sin(ph))*.05*Math.min(1,amp*2);inner.rotation.z=sit?0:Math.sin(ph)*.045*Math.min(1,amp*2)},fp(){},punch(){},hit(){},die(){}};
+/* الركاب: صور حقيقية من 4 زوايا بتلف مع الكاميرا (منقولة من «على جنب يا اسطى») */
+const PPL=[['abaya',1.62,1],['lavender',1.62,1],['hijabgray',1.6,1],['blackshirt',1.76],['orange',1.74],['tracksuit',1.78],['me_track',1.76],['suit',1.76],['hijab_blue',1.6,1],['hijab_pink',1.6,1],['hijab_teal',1.6,1],['kid_gray',1.2],['old_gray',1.68]].map(a=>({s:a[0],h:a[1],dress:a[2],t:null}));
+const BBV=['front','back','L','R'],PBAG=[];let BBG=null,_bv=null;
+async function loadPeople(){const ldr=new THREE.TextureLoader(),lt=u=>new Promise(res=>ldr.load(u,t=>{t.anisotropy=4;if(R.outputEncoding===THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
+ await Promise.all(PPL.map(async d=>{const ts=await Promise.all(BBV.map(v=>lt('textures/people/'+d.s+'_'+v+'.webp')));if(ts.every(Boolean)){d.t={};BBV.forEach((v,k)=>d.t[v]=ts[k])}}));
+ _bv=new THREE.Vector3();BBG=new THREE.PlaneGeometry(1,1,6,24);BBG.translate(0,.5,0);const na=BBG.attributes.normal;for(let k=0;k<na.count;k++)na.setXYZ(k,0,1,0)}
+function bbWalk(m){m.userData.u={uPh:{value:0},uAm:{value:0},uSd:{value:0},uAs:{value:.3}};
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
+  sh.vertexShader='uniform float uPh;uniform float uAm;uniform float uSd;uniform float uAs;\n'+sh.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);
+  float hy=uv.y,lo=1.-smoothstep(0.,.52,hy),arm=smoothstep(.30,.42,hy)*(1.-smoothstep(.56,.74,hy)),s=sin(uPh);
+  transformed.x+=uSd*uAm*(s*.17*lo-s*.04*arm)/uAs;
+  float sl=1.-smoothstep(.44,.56,uv.x),lift=(sl*max(s,0.)+(1.-sl)*max(-s,0.))*.05*(1.-smoothstep(0.,.28,hy));
+  transformed.y+=(1.-uSd)*uAm*lift;`)};
+ m.customProgramCacheKey=()=>'bbw1'}
+function bbSit(t){if(t.userData&&t.userData.sit)return t.userData.sit;const im=t.image,w=im.width,h=Math.round(im.height*.6),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h,0,0,w,h);const st=new THREE.CanvasTexture(c);st.encoding=t.encoding;st.anisotropy=t.anisotropy;t.userData={sit:st};return st}
+function mkPhoto(){const ok=PPL.filter(d=>d.t);if(!PBAG.length){PBAG.push(...ok);for(let i=PBAG.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[PBAG[i],PBAG[j]]=[PBAG[j],PBAG[i]]}}
+ const d=PBAG.pop(),H=d.h,g=new THREE.Group(),o=new THREE.Group();g.add(o);
+ const m=new THREE.MeshLambertMaterial({map:d.t.front,alphaTest:.5,side:THREE.DoubleSide,emissive:new THREE.Color(.05,.05,.06)});m.color.setRGB(.8,.8,.8);bbWalk(m);
+ const mesh=new THREE.Mesh(BBG,m);mesh.frustumCulled=false;o.add(mesh);let ph=0,amp=0,sit=0;
+ const cw={g,d,set(p,a,wave,s){ph=p;amp=a*(d.dress?.82:1);sit=s?1:0},fp(){},punch(){},hit(){},die(){}};
+ mesh.onBeforeRender=function(r,sc,cm){_bv.setFromMatrixPosition(cm.matrixWorld);o.worldToLocal(_bv);const lx=_bv.x,lz=_bv.z,an=Math.atan2(-lx,lz),ap=Math.abs(an),v=ap<.785?'front':ap>2.356?'back':(an>0?'R':'L'),tx=d.t[v];
+  m.map=sit?bbSit(tx):tx;const asp=tx.image.width/tx.image.height,bob=amp>0?Math.abs(Math.sin(ph))*.03*H*amp:0,U=m.userData.u;U.uPh.value=ph;U.uAm.value=sit?0:Math.min(1,amp*1.5);U.uSd.value=(v==='L'||v==='R')?1:0;U.uAs.value=asp;
+  this.scale.set(H*asp,sit?H*.6:H,1);this.position.set(0,(sit?H*.4:0)+bob,0);this.rotation.set(0,Math.atan2(lx,lz),Math.sin(ph)*.03*amp);this.updateMatrix();this.matrixWorld.multiplyMatrices(o.matrixWorld,this.matrix)};
  g.userData.cw=cw;g.userData.ph=0;return g}
-function mkPersonOf(d,oi){if(EG.length&&Math.random()<.55)return mkStatic((Math.random()*EG.length)|0);const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
+function mkPersonOf(d,oi){if(PPL.some(q=>q.t))return mkPhoto();const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
 function mkPerson(){return mkPersonOf(NMC[(Math.random()*NMC.length)|0])}
 
 /* ===== اللعبة ===== */
@@ -770,7 +782,7 @@ async function boot(){try{const paths=[];for(const k in V3){const d=V3[k],p=d.n2
  ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead','kit_shelter','kit_platform'].forEach(k=>paths.push(k));
  STN.forEach(s2=>paths.push(s2.file));
  paths.push('models3/props/tree','models3/world/garage_interior');UEW.forEach(f=>paths.push('models3/characters/'+f.file));UEO.forEach(f=>{const p='models2/'+f.file;if(!paths.includes(p))paths.push(p)});
- LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();await loadEG();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
+ LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();await loadPeople();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
 $('go').onclick=()=>{try{auInit();auApply();auBtn();const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){const pr=rf.call(de,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}$('start').style.display='none';$('fade').style.opacity=1;setTimeout(()=>$('fade').style.opacity=0,60);enterShow()};
 loop();boot();
