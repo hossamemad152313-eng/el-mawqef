@@ -96,10 +96,6 @@ async function ldAll(list){const q=list.slice();const run=async()=>{while(q.leng
 /* ===== العربيات: جدول لعبتك التانية (y قبل التعديل = اتجاه لعبتها، بنضيف PI لاتجاهنا) ===== */
 const V3={
  micro:{f:'hiace_2000',y:PI,len:5.3,cap:14,nm:'ميكروباص هايس ٢٠٠٠',price:0,cp:'micro',w:6},
- portsaid:{f:'hiace_portsaid',y:PI,len:5.3,cap:14,nm:'ميكروباص بورسعيد',price:1600,cp:'micro',w:2,n2:'n_hiace'},
- grand:{f:'hiace_grand',y:PI/2,len:5.6,cap:14,nm:'هايس جراند كابين',price:2000,cp:'micro',w:2,n2:'n_hiace'},
- hiace04:{f:'hiace_2004',y:0,len:5.3,cap:12,nm:'هايس ٢٠٠٤',price:1800,gl:1,cp:'micro',w:2,n2:'n_hiace'},
- laban:{f:'hiace_laban',y:PI/2,len:5.4,cap:2,nm:'هايس توصيل (لبن)',price:950,cp:'micro',w:1,n2:'n_hiace'},
  taxi:{f:'corolla_2004',y:0,len:4.5,cap:4,nm:'تاكسي كورولا',price:900,gl:1,cp:'car',w:6,n2:'n_tempra'},
  sedan:{f:'corolla_1994',y:0,len:4.5,cap:4,nm:'كورولا ١٩٩٤',price:650,cp:'car',w:4,n2:'n_vesta'},
  pick:{f:'minicab',y:-PI/2,len:3.4,cap:2,nm:'ميتسوبيشي ربع نقل',price:820,cp:'car',w:3,n2:'n_pickup'},
@@ -107,9 +103,9 @@ const V3={
  damas:{f:'damas',y:-PI/2,len:3.6,cap:6,nm:'شيفروليه داماس',price:1000,cp:'car',w:3,n2:'n_furgao'},
  isuzu:{f:'isuzu_bus',y:PI/2,len:10.5,cap:30,nm:'أتوبيس إيسوزو',price:5000,cp:'bus',w:1,n2:'n_bus2'},
  maz:{f:'maz_500',y:-PI/2,len:6.7,cap:2,nm:'ماز ٥٠٠',price:2400,cp:'bus',w:1,n2:'n_truck01'}};
-const N2L={tempra:4.4,soul:4,vesta:4.4,fiat147:3.7,fiat148:3.7,car06:3.95,granfury:6.3,truck01:5.3,furgao:5.3,pickup:5.3,bus2:11,tuk1:3.3,tuk2:3.1,tuk3:3.1,ambuE:4.6,policeE:5,garbage:8,foodtruck:6.4,fire:7.7,tow:6.6,mixer:9.3,tanker:9.2,scania:8.8,'1950pickup':5.3,'1950roadster':4.4,'1960conv':4.8,'1990off':4.3,offroad4:4.6,rob3:4.3,tro1:4.1,hiace:5.25};
+const N2L={tempra:4.4,soul:4,vesta:4.4,fiat147:3.7,fiat148:3.7,car06:3.95,truck01:5.3,furgao:5.3,pickup:5.3,bus2:11,tuk1:3.3,tuk2:3.1,tuk3:3.1,ambuE:4.6,policeE:5,garbage:8,foodtruck:6.4,fire:7.7,tow:6.6,mixer:9.3,tanker:9.2,scania:8.8,'1950pickup':5.3,'1950roadster':4.4,'1960conv':4.8,'1990off':4.3,offroad4:4.6,rob3:4.3,tro1:4.1};
 const N2NAME={tuk1:'توك توك',bus2:'أتوبيس مدينة'};
-const N2SHOP={tempra:[700,4,'فيات تمبرا'],soul:[720,4,'كيا سول'],vesta:[750,4,'لادا فيستا'],fiat147:[400,4,'فيات ١٤٧'],fiat148:[420,4,'فيات ١٤٨'],car06:[600,4,'عربية ٢٠٠٦'],granfury:[1400,5,'جران فيوري'],truck01:[1300,2,'شاحنة نقل'],furgao:[1100,8,'فولكس فورجاو'],pickup:[850,2,'بيك أب'],bus2:[3600,24,'أتوبيس مدينة'],tuk1:[250,2,'توك توك'],tuk2:[280,2,'توك توك ٢'],tuk3:[280,2,'توك توك ٣'],ambuE:[1700,6,'إسعاف'],policeE:[1500,4,'عربية شرطة'],garbage:[2800,2,'عربية زبالة'],foodtruck:[2200,2,'عربية أكل'],fire:[2600,6,'مطافي'],tow:[1900,2,'ونش'],mixer:[3200,2,'خلاطة أسمنت'],tanker:[3000,2,'تنكر مياه'],scania:[3400,2,'سكانيا'],'1950pickup':[500,2,'بيك أب ١٩٥٠'],'1950roadster':[520,2,'رودستر ١٩٥٠'],'1960conv':[560,4,'كابريوليه ١٩٦٠'],'1990off':[800,4,'أوف رود ٩٠'],offroad4:[820,5,'جيب أوف رود'],rob3:[460,4,'عربية روب ٣'],tro1:[480,4,'ترو ١'],hiace:[1200,12,'هايس']};
+const N2SHOP={tempra:[700,4,'فيات تمبرا'],soul:[720,4,'كيا سول'],vesta:[750,4,'لادا فيستا'],fiat147:[400,4,'فيات ١٤٧'],fiat148:[420,4,'فيات ١٤٨'],car06:[600,4,'عربية ٢٠٠٦'],truck01:[1300,2,'شاحنة نقل'],furgao:[1100,8,'فولكس فورجاو'],pickup:[850,2,'بيك أب'],bus2:[3600,24,'أتوبيس مدينة'],tuk1:[250,2,'توك توك'],tuk2:[280,2,'توك توك ٢'],tuk3:[280,2,'توك توك ٣'],ambuE:[1700,6,'إسعاف'],policeE:[1500,4,'عربية شرطة'],garbage:[2800,2,'عربية زبالة'],foodtruck:[2200,2,'عربية أكل'],fire:[2600,6,'مطافي'],tow:[1900,2,'ونش'],mixer:[3200,2,'خلاطة أسمنت'],tanker:[3000,2,'تنكر مياه'],scania:[3400,2,'سكانيا'],'1950pickup':[500,2,'بيك أب ١٩٥٠'],'1950roadster':[520,2,'رودستر ١٩٥٠'],'1960conv':[560,4,'كابريوليه ١٩٦٠'],'1990off':[800,4,'أوف رود ٩٠'],offroad4:[820,5,'جيب أوف رود'],rob3:[460,4,'عربية روب ٣'],tro1:[480,4,'ترو ١']};
 const TPL={},LAMC=new Map();
 function toLam(m,gl){if(!m)return m;let r=LAMC.get(m.uuid);if(r)return r;r=new THREE.MeshLambertMaterial({color:m.color?m.color.clone():new THREE.Color(0xffffff),map:m.map||null,vertexColors:!!m.vertexColors,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,alphaTest:m.alphaTest||0,side:m.side||THREE.FrontSide,emissive:m.emissive?m.emissive.clone():new THREE.Color(0),emissiveMap:m.emissiveMap||null});
  if(m.transparent&&!m.map){r.color.set(0x9fbfd8);r.opacity=Math.min(r.opacity,.5)}LAMC.set(m.uuid,r);return r}
