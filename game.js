@@ -410,7 +410,8 @@ function garageStep(dt){const ga=st.ga,g=ga.g,sp=g.sp;
    if(Math.hypot(st.x-g.px,st.z-g.pz)<4)gSet(g,Math.max(0,g.open-dt*0));if(done){st.mode='drive';st.h=Math.atan2(-sp.fz,sp.fx);st.v=3;st.gcool=14;st.cool=2;startDrive();gSet(g,0)}}else{C.position.lerp(new THREE.Vector3(sp.x+sp.fx*5+(-sp.fz)*2.8,1.7,sp.z+sp.fz*5+sp.fx*2.8),1-Math.exp(-3*dt));C.lookAt(st.x,1,st.z)}}
  BUS.position.set(st.x,Math.hypot(st.x-sp.x,st.z-sp.z)<GD/2+.3?.04:0,st.z);if(st.mode!=='gar')BUS.rotation.y=st.h;if(st.mode==='garin'||st.mode==='garout')wheelStep(BINST,st.v,0,dt);
  if(st.mode==='garout'&&g.open>.95&&Math.hypot(st.x-g.px,st.z-g.pz)<2.5)gSet(g,.999)}
-function showStep(dt){BUS.position.set(GX,SHF+.2,GZ);BUS.rotation.y+=dt*.5;wheelStep(BINST,2,0,dt);C.position.set(GX+3.6+Math.sin(st.time*.3)*.4,SHF+1.7,GZ+5.6);C.lookAt(GX,SHF+.9,GZ);C.fov=60;C.updateProjectionMatrix();
+function fitGarage(){const t=TPL[st.veh];if(!BUS||!t)return;BUS.scale.setScalar(st.mode==='show'||st.mode==='gar'?Math.min(1,5.4/t.l,2.5/t.hh):1)}
+function showStep(dt){BUS.position.set(GX,SHF+.2,GZ);BUS.rotation.y+=dt*.5;wheelStep(BINST,2,0,dt);C.position.set(GX+3.6+Math.sin(st.time*.3)*.4,SHF+2.3,GZ+5.6);C.lookAt(GX,SHF+.8,GZ);C.fov=60;C.updateProjectionMatrix();
  if(SHDUST){const p=SHDUST.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setY(i,p.getY(i)+dt*.12);if(p.getY(i)>SHF+5.2)p.setY(i,SHF+.2)}p.needsUpdate=true}}
 /* ===== ناس ماشية على الأرصفة ===== */
 const WK=[];
@@ -731,7 +732,7 @@ function loop(){requestAnimationFrame(loop);const raw=Math.min(clock.getDelta(),
  const rdt=Math.min(raw,MAXSTEP),NS=raw>MAXSTEP?Math.min(MAXSUB,Math.max(1,Math.ceil(raw/MAXSTEP-.0001))):1,sdt=Math.min(MAXSTEP,raw/NS);
  for(let _s=0;_s<NS;_s++){const dt=sdt*st.slow;st.time+=dt;
   if(st.mode!=='show'){peopleUpdate(dt);WK.forEach(w=>walkStep(w,dt));cars.forEach(c=>carStep(c,dt));carsCollide();sparkStep(dt);debStep(dt)}
-  if(st.mode==='show')showStep(dt);else if(st.mode==='garin'||st.mode==='gwait'||st.mode==='gar'||st.mode==='garout')garageStep(dt);else if(st.mode==='board')updateBoard(dt);else if(st.mode==='drive')driveStep(dt,rdt);
+  fitGarage();if(st.mode==='show')showStep(dt);else if(st.mode==='garin'||st.mode==='gwait'||st.mode==='gar'||st.mode==='garout')garageStep(dt);else if(st.mode==='board')updateBoard(dt);else if(st.mode==='drive')driveStep(dt,rdt);
  }
  auUpdate(rdt);
  if(st.mode!=='show'){sun.position.set(st.x-70,90,st.z-50);sun.target.position.set(st.x,0,st.z)}hud();if(st.cp&&st.mode==='drive'){const T=BINST.t,kmh=Math.abs(st.v)*3.6,gear=Math.min(5,1+Math.floor(kmh/26)),rpm=900+((kmh-(gear-1)*26)/26)*3800+(K.w?250:0);cpSet(true,T.cp);updCockpit(kmh,rpm);cpRot(rdt)}else if(CPK.shown)cpSet(false);R.render(S,C)}
