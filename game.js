@@ -191,8 +191,20 @@ const UEO=[];
 const NMC=[];
 async function setupChars(){try{const jr=await fetch('models3/characters/anims_ue.json').then(r=>r.json());for(const f of UEW){if(f.f==='w_asian')continue;const g=GM['models3/characters/'+f.file];if(g){UE.setup(f,g,jr);NMC.push(f)}}}catch(e){FAILS.push('ue:'+e.message)}
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}}
-function mkPerson(){const d=NMC[(Math.random()*NMC.length)|0],cw=UE.make(d);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
-function mkPersonOf(d,oi){const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
+const EG=[];
+async function loadEG(){for(const n of['abaya','trader','fisher']){try{const g=await new Promise((ok,no)=>new THREE.GLTFLoader().load('models3/characters/eg_'+n+'.glb',ok,null,no));const root=g.scene;root.updateMatrixWorld(true);
+ const bx=new THREE.Box3().setFromObject(root),sz=bx.getSize(new THREE.Vector3()),c=bx.getCenter(new THREE.Vector3()),k=(n==='abaya'?1.68:1.74)/sz.y,
+ M=new THREE.Matrix4().makeScale(k,k,k).multiply(new THREE.Matrix4().makeTranslation(-c.x,-bx.min.y,-c.z)),parts=[];
+ root.traverse(o=>{if(o.isMesh){const geo=o.geometry.clone();geo.applyMatrix4(M.clone().multiply(o.matrixWorld));parts.push({geo,map:o.material.map})}});EG.push(parts)}catch(e){console.warn('eg',n,e)}}}
+function mkStatic(i){const g=new THREE.Group(),o=new THREE.Group(),inner=new THREE.Group(),cut={value:-1};g.add(o);o.add(inner);
+ for(const p of EG[i%EG.length]){const m=new THREE.MeshLambertMaterial({map:p.map,side:THREE.DoubleSide});m.onBeforeCompile=sh=>{sh.uniforms.uCut=cut;
+   sh.vertexShader='varying float vH;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vH=position.y;');
+   sh.fragmentShader='uniform float uCut;\nvarying float vH;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(vH<uCut)discard;')};
+  const mesh=new THREE.Mesh(p.geo,m);mesh.castShadow=true;mesh.frustumCulled=false;inner.add(mesh)}
+ const cw={g,set(ph,amp,wave,sit){cut.value=sit?.72:-1;inner.position.y=sit?-.4:Math.abs(Math.sin(ph))*.05*Math.min(1,amp*2);inner.rotation.z=sit?0:Math.sin(ph)*.045*Math.min(1,amp*2)},fp(){},punch(){},hit(){},die(){}};
+ g.userData.cw=cw;g.userData.ph=0;return g}
+function mkPersonOf(d,oi){if(EG.length&&Math.random()<.55)return mkStatic((Math.random()*EG.length)|0);const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
+function mkPerson(){return mkPersonOf(NMC[(Math.random()*NMC.length)|0])}
 
 /* ===== اللعبة ===== */
 const K={},cars=[],STOPS=[],GARS=[];let BUS,BINST,PATH=[],rT=0,SKY0,FOG0,SH=null,SHF=0,SHDUST=null;
@@ -471,7 +483,7 @@ function hailArm(p,on){if(!p.userData.arm){if(!p.getObjectByName)return;const a=
 function peopleUpdate(dt){STOPS.forEach((s,i)=>{const d=Math.hypot(st.x-s.px,st.z-s.pz);if(d>150)return;const on=i===st.t&&st.mode!=='board'&&d<90;const hail=i===st.t&&st.mode!=='board'&&d<60;
  s.people.forEach(p=>{if(!p.visible||p.userData.walk||p.parent===BUS)return;if(!p.userData.cw)return;p.userData.cw.set(0,0,on?2:0,0);hailArm(p,hail)})})}
 /* ===== الركوب بالباب الحقيقي ===== */
-function seatPerson(p,u){const T=BINST.t,idx=st.seated.length;if(!T.slots||!T.slots[idx]){p.visible=false;u.walk=0;st.seated.push(p);return}
+function seatPerson(p,u){p.scale.y=1;const T=BINST.t,idx=st.seated.length;if(!T.slots||!T.slots[idx]){p.visible=false;u.walk=0;st.seated.push(p);return}
  u.cw.set(0,0,0,1);BUS.attach(p);const sl=T.slots[idx],o=p.children[0];p.position.set(sl.x,T.floorY-(o.position.y+.04),sl.z);p.rotation.set(0,0,0);u.walk=0;st.seated.push(p)}
 function dropSeated(){const L=st.seated;st.seated=[];L.forEach(p=>{if(p.parent)p.parent.remove(p);p.visible=false;p.userData.walk=0;setTimeout(()=>{const h=p.userData.home;if(!p.parent)S.add(p);p.position.set(h[0],0,h[1]);p.rotation.set(0,h[2],0);p.visible=true;p.userData.cw.set(0,0,0,0)},35000)})}
 function payOff(){let m='';if(st.pax){const g=st.pax*70+40;st.money+=g;m='نزّلت '+st.pax+' ركاب · +'+g+' ج';st.pax=0;save()}dropSeated();return m}
@@ -484,7 +496,7 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
  else if(st.bp===2){let done=0;const out=dW(T.door.x+sx*.95,0,T.door.z),inn=dW(T.door.x-sx*.55,0,T.door.z);
   st.crew.forEach(p=>{const u=p.userData;if(u.st===3){done++;return}if(st.btm<u.dl){p.userData.cw.set(0,0,2,0);return}if(u.st===0){u.st=1;u.walk=1}
    if(u.st===1){const dx=out.x-p.position.x,dz=out.z-p.position.z,d=Math.hypot(dx,dz);if(d<.12){u.st=2;u.u=0}else{const sp=Math.min(1.7*dt,d);p.position.x+=dx/d*sp;p.position.z+=dz/d*sp;p.rotation.y=Math.atan2(dx,dz);u.ph+=sp/1.35*PI*2;u.cw.set(u.ph,.55,0,0)}}
-   if(u.st===2){u.u=Math.min(1,u.u+dt*.9);const e=u.u;p.position.set(out.x+(inn.x-out.x)*e,.4*Math.min(1,e*2.5),out.z+(inn.z-out.z)*e);p.rotation.y=Math.atan2(inn.x-out.x,inn.z-out.z);u.ph+=dt*2.2*PI;u.cw.set(u.ph,.55,0,0);if(e>=1){u.st=3;seatPerson(p,u)}}});
+   if(u.st===2){u.u=Math.min(1,u.u+dt*.9);const e=u.u;p.scale.y=1-.2*Math.min(1,e*2.5);p.position.set(out.x+(inn.x-out.x)*e,.4*Math.min(1,e*2.5),out.z+(inn.z-out.z)*e);p.rotation.y=Math.atan2(inn.x-out.x,inn.z-out.z);u.ph+=dt*2.2*PI;u.cw.set(u.ph,.55,0,0);if(e>=1){u.st=3;seatPerson(p,u)}}});
   if(done>=st.crew.length||st.btm>18){st.bp=3;st.btm=0}}
  else{doorSet(Math.max(0,st.door-dt/.8));if(st.door<=0){finishBoard();return}}
  const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z),cp=new THREE.Vector3(dw.x-sx*rx*2.1+fx*3.6,2.35,dw.z-sx*rz*2.1+fz*3.6);C.position.lerp(cp,1-Math.exp(-4*dt));C.lookAt(dw.x-sx*rx*.5-fx*.3,1,dw.z-sx*rz*.5-fz*.3)}
@@ -742,7 +754,7 @@ async function boot(){try{const paths=[];for(const k in V3){const d=V3[k],p=d.n2
  ['kit_unfinished','kit_balcony','kit_ac','kit_dish','kit_tank','kit_bulkhead','kit_shelter','kit_platform'].forEach(k=>paths.push(k));
  STN.forEach(s2=>paths.push(s2.file));
  paths.push('models3/props/tree','models3/world/garage_interior');UEW.forEach(f=>paths.push('models3/characters/'+f.file));UEO.forEach(f=>{const p='models2/'+f.file;if(!paths.includes(p))paths.push(p)});
- LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
+ LOADT=paths.length;__prog(35,'بحمّل الموديلات…');await ldAll(paths);__prog(92,'بجهّز الشخصيات…');await setupChars();await loadEG();__prog(95,'ببني المدينة والجراجات…');await new Promise(r=>setTimeout(r,60));setup();
  if(FAILS.length)__err('موديلات ما اتحمّلتش: '+FAILS.slice(0,8).join(' | '));__prog(100,'جاهز يا أسطى');$('go').style.display='inline-block'}catch(e){__err('خطأ في التحميل: '+(e&&e.message||e));console.error(e)}}
 $('go').onclick=()=>{try{auInit();auApply();auBtn();const de=document.documentElement,rf=de.requestFullscreen||de.webkitRequestFullscreen;if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){const pr=rf.call(de,{navigationUI:'hide'});if(pr&&pr.catch)pr.catch(()=>{});}if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}$('start').style.display='none';$('fade').style.opacity=1;setTimeout(()=>$('fade').style.opacity=0,60);enterShow()};
 loop();boot();
