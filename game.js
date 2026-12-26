@@ -334,7 +334,8 @@ function newRoute(){const s=STOPS[st.t];PATH=route(st.x,st.z,s.x,s.z)}
 const GD=10.5,GW=6.75,GX=6000,GZ=6000,wrapA=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 function makeDentable(root){root.traverse(m=>{if(!m.isMesh||m.userData.nd)return;for(let a=m;a&&a!==root;a=a.parent)if(a.userData&&(a.userData.pv||a.userData.ov))return;m.geometry=m.geometry.clone();m.userData.dent=1})}
 function setVeh(k,prev){const keep=(BINST&&st.veh===k)?st.seated.filter(p=>p.parent===BUS):[];if(!prev){dropSeated();st.pax=0;st.dmg=0}if(!TPL[k])k='micro';st.veh=k;const t=TPL[k];st.cap=t.d.cap;st.vmax=/tuk/.test(k)?14:(k==='isuzu'||k==='maz')?19:25;while(BUS.children.length)BUS.remove(BUS.children[0]);BINST=inst1(k);makeDentable(BINST.g);BUS.add(BINST.g);keep.forEach(p=>BUS.add(p));st.door=0;if(!prev){SAVE.cur=k;save()}}
-function doorSet(o){st.door=o;const d=BINST&&BINST.door;if(d){d.position.z=0;d.position.x=0}}
+function doorSet(o){st.door=o;if(!BINST||!BINST.door)return;const T=BINST.t,sx=T.door.x<0?-1:1;BUS.updateMatrixWorld(true);
+ BINST.g.traverse(d=>{if(d.name!=='SLIDEDOOR')return;const par=d.parent,a=par.worldToLocal(BUS.localToWorld(new THREE.Vector3())),b=par.worldToLocal(BUS.localToWorld(new THREE.Vector3(sx*.12*Math.min(1,o*4),0,-T.slide*o)));d.position.copy(b.sub(a))})}
 const dW=(x,y,z)=>{BUS.updateMatrixWorld(true);return BUS.localToWorld(new THREE.Vector3(x,y,z))};
 /* ===== الجراجات في الشارع (نفس فكرة لعبتك التانية) ===== */
 function fits(x,z,fx,fz){const px=-fz,pz=fx;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const X=x+fx*a*(GD/2+.8)+px*b*(GW/2+.8),Z=z+fz*a*(GD/2+.8)+pz*b*(GW/2+.8);if(inBld(X,Z,.6)||onRoad(X,Z,.6))return false}
