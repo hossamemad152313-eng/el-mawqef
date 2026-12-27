@@ -92,7 +92,7 @@
           SHIRT=[0xffffff,0x9fc4e8,0xd9c79a,0xc25b4e,0x6f9a74,0x8a8d94,0xe8b04a];
     o.traverse(n => {
       if (!n.isSkinnedMesh || !/worksuit/i.test(n.name + ' ' + n.material.name)) return;
-      const uP = { value: new T.Color(PANTS[ix % PANTS.length]).convertSRGBToLinear() }, uS = { value: new T.Color(SHIRT[(ix * 3 + 1) % SHIRT.length]).convertSRGBToLinear() };
+      const uP = { value: new T.Color(d.pants || PANTS[ix % PANTS.length]).convertSRGBToLinear() }, uS = { value: new T.Color(d.shirt || SHIRT[(ix * 3 + 1) % SHIRT.length]).convertSRGBToLinear() };
       n.material.onBeforeCompile = sh => {
         sh.uniforms.uPants = uP; sh.uniforms.uShirt = uS;
         sh.fragmentShader = 'uniform vec3 uPants;\nuniform vec3 uShirt;\n' + sh.fragmentShader.replace('#include <map_fragment>',

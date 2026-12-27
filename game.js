@@ -244,7 +244,7 @@ function sitLegs(d){const img=d.t.front.image,c=document.createElement('canvas')
  const box=(w,h,l,m,px,py,pz)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);b.position.set(px,py,pz);g.add(b)};
  for(const sx of[-.09,.09]){box(.14,.13,H*.25,cloth,sx,H*.4,H*.11);box(.11,H*.24,.12,cloth,sx,H*.29,H*.23);box(.12,.07,.22,shoe,sx,H*.17,H*.26)}
  g.visible=false;return g}
-function mkPhoto(){const ok=PPL.filter(d=>d.t);if(!PBAG.length){PBAG.push(...ok);for(let i=PBAG.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[PBAG[i],PBAG[j]]=[PBAG[j],PBAG[i]]}}
+function mkPhoto(){const ok=PPL.filter(d=>d.t&&d.s!=='me_track');if(!PBAG.length){PBAG.push(...ok);for(let i=PBAG.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[PBAG[i],PBAG[j]]=[PBAG[j],PBAG[i]]}}
  const d=PBAG.pop(),H=d.h,g=new THREE.Group(),o=new THREE.Group();g.add(o);
  const m=new THREE.MeshLambertMaterial({map:d.t.front,alphaTest:.5,side:THREE.DoubleSide,emissive:new THREE.Color(.05,.05,.06)});m.color.setRGB(.8,.8,.8);bbWalk(m);
  const hip=HIPS[d.s]||.44;const mesh=new THREE.Mesh(BBG,m);mesh.frustumCulled=false;o.add(mesh);const legs=sitLegs(d);o.add(legs);let ph=0,amp=0,sit=0;
