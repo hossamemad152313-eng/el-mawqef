@@ -160,3 +160,41 @@ S7.tick=()=>{tick();const now=performance.now(),dt=Math.min(.2,(now-last)/1000);
  const h='<b style="color:#ffcc33">اليوم ٣ من ٧</b><br>لمّ للقسط: '+Math.min(earned,goal())+' / '+goal()+' ج<br>💼 أخدت من الشنطة: '+Q.taken+' ج';
  if(h!==html){html=h;box.innerHTML=h}};
 })();
+
+/* ===== اليوم الرابع: سباق على الركاب ===== */
+(()=>{
+const S7=window.STORY,Q=S7.Q,SPD=10;
+const box=document.createElement('div');box.id='day4';box.style.cssText='position:fixed;left:10px;top:118px;z-index:20;display:none;direction:rtl;background:rgba(40,8,8,.88);color:#fff;border-right:4px solid #e44;border-radius:10px;padding:6px 10px;font-size:12px;min-width:160px;line-height:1.7;pointer-events:none';document.body.appendChild(box);
+const css=document.createElement('style');css.textContent='body.cining #day4{display:none!important}';document.head.appendChild(css);
+let on=false,busy=false,wait=0,car=null,path=[],len=0,d=0,target=-1,moved=0,me=0,him=0,html='',last=performance.now();
+const shot=(a,b,l)=>()=>[S7.rel(...a),S7.rel(...b),S7.rel(...l)];
+function halt(){st.mode='cine';st.v=0;st.vx=st.vz=0}
+function place(){let r=d,i=1;while(i<path.length-1&&r>path[i].l)r-=path[i++].l;const a=path[i-1],b=path[i],k=Math.min(1,r/(b.l||1)),dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz)||1;
+ car.position.set(a.x+dx*k+dz/n*2.6,0,a.z+dz*k-dx/n*2.6);car.rotation.y=Math.atan2(dx,dz)}
+function round(){target=st.t;const s=STOPS[target],p=route(st.x,st.z,s.x,s.z).map(q=>({x:q[0]!==undefined?q[0]:q.x,z:q[1]!==undefined?q[1]:q.z}));
+ const fx=Math.sin(st.h),fz=Math.cos(st.h);while(p.length&&(p[0].x-st.x)*fx+(p[0].z-st.z)*fz<4)p.shift();   /* نقط ورا العربية */
+ path=[{x:st.x,z:st.z},...p,{x:s.px,z:s.pz}];len=0;path.forEach((q,i)=>{q.l=i?Math.hypot(q.x-path[i-1].x,q.z-path[i-1].z):0;len+=q.l});d=0;moved=0;place()}
+function ask(){busy=true;S7.show([
+  {text:'<b style="color:#ffcc33">اليوم الرابع</b><br>حسام وصل الموقف.. لقاه مقفول في وشه.',go:halt,cam:shot([10,3,7],[7,2.3,5],[0,1.2,0])},
+  {who:'رجالة شحتة',text:'«مفيش تحميل ليك هنا يا أسطى. من النهارده الزبون للي يسبق!»',cam:shot([3,2,4.5],[2.6,1.8,3.6],[0,1.4,.5])},
+  {who:'حسام',text:'للي يسبق؟ ماشي.. أنا حافظ الشوارع دي من وأنا قاعد جنب أبويا.',cam:shot([5,1.6,1],[4.2,1.6,1],[0,1.4,.3])},
+  {text:'اسبق العربية الحمرا للموقف. <b>مين يكسب مرتين الأول</b> ياخد الخط.',rain:false,cam:shot([-7,3,0],[-10,4.5,0],[0,1,5])}],
+  ()=>{busy=false;on=true;me=him=0;car=inst1(TPL.vaz?'vaz':'sedan').g;S.add(car);startDrive();round()})}
+function win(){on=false;busy=true;box.style.display='none';S.remove(car);st.x=BUS.position.x;st.z=BUS.position.z;st.h=BUS.rotation.y;halt();
+ S7.show([{who:'سواق من الموقف',text:'«عاش يا ابن الأسطى! أبوك كان بيسوق كده بالظبط.. <b>لما كان الموقف بتاعه</b>.»',rain:false,cam:shot([6,2.2,4],[4,1.8,3],[0,1.3,0])},
+  {text:'<b style="color:#ffcc33">اليوم الرابع خلص</b><br>السواقين بدأوا يبصوا لحسام بعين تانية.. وفاضل ٣ أيام.',rain:false,cam:shot([-8,3,0],[-26,20,0],[0,1,4])}],
+  ()=>{Q.day4=1;S7.keep();busy=false;startDrive()})}
+const tick=S7.tick;
+S7.tick=()=>{tick();const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;
+ if(!Q.day3||Q.day4||busy){box.style.display='none';return}
+ const drive=st.mode==='drive';
+ if(!on){wait=drive?wait+dt:0;if(wait>3){wait=0;ask()}return}
+ if(target<0){if(drive)round();return}                       /* جولة جديدة بعد ما التحميل يخلص */
+ if(st.mode==='board'||st.t!==target){me++;target=-1;toast('سبقته! 💪');if(me>=2&&drive)win();return}
+ if(!drive){box.style.display='none';return}
+ if(me>=2){win();return}
+ moved+=Math.abs(st.v)*dt;if(moved>3){d=Math.min(len,d+SPD*dt);place()}
+ if(d>=len){him++;toast('سبقك وأخد الركاب 😤');st.t=(st.t+1)%STOPS.length;newRoute();target=-1;
+  if(him>=2){him=me=0;st.money=Math.max(0,st.money-200);save();toast('خسرت الجولة.. دفعت 200 ج. حاول تاني')}return}
+ box.style.display='block';const h='<b style="color:#ff7b7b">سباق الموقف</b><br>إنت '+me+' — '+him+' هو<br>فاضل له: '+Math.round(len-d)+' م';if(h!==html){html=h;box.innerHTML=h}};
+})();
