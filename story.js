@@ -7,14 +7,14 @@ body.cining .btn,body.cining .hud,body.cining #mm,body.cining #cpbtn,body.cining
 #cine{position:fixed;inset:0;z-index:60;display:none;direction:rtl;font-family:inherit;color:#fff;cursor:pointer}
 #cine .shade{position:absolute;inset:0;background:rgba(8,14,38,.55)}
 #cine canvas{position:absolute;inset:0;width:100%;height:100%}
-#cine .bar{position:absolute;left:0;right:0;height:11%;background:#000}
-#cine .say{position:absolute;left:8%;right:8%;bottom:13%;text-align:center;font-size:clamp(15px,4.6vh,26px);text-shadow:0 2px 6px #000;line-height:1.6}
+#cine .cbar{position:absolute;z-index:1;left:0;right:0;height:11%;background:#000}
+#cine .say{z-index:2;position:absolute;left:8%;right:8%;bottom:13%;text-align:center;font-size:clamp(15px,4.6vh,26px);text-shadow:0 2px 6px #000;line-height:1.6}
 #cine .who{display:block;color:#ffcc33;font-weight:bold;font-size:.8em}
-#cine .hint{position:absolute;bottom:3%;left:12px;font-size:12px;color:#aaa}
-#cine .skip{position:absolute;top:2%;left:10px;background:#222;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 14px;font:inherit}
+#cine .hint{z-index:2;position:absolute;bottom:3%;left:12px;font-size:12px;color:#aaa}
+#cine .skip{z-index:2;position:absolute;top:2%;left:10px;background:#222;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 14px;font:inherit}
 #cine .ch{display:block;margin:8px auto;min-width:220px;background:#1b1f2a;color:#fff;border:2px solid #ffcc33;border-radius:12px;padding:8px 18px;font:inherit;font-size:.85em}`;
 document.head.appendChild(css);
-const el=document.createElement('div');el.id='cine';el.innerHTML='<div class="shade"></div><canvas></canvas><div class="bar" style="top:0"></div><div class="bar" style="bottom:0"></div><div class="say"></div><button class="skip">تخطّي ⏭</button><div class="hint">دوس عشان تكمّل</div>';
+const el=document.createElement('div');el.id='cine';el.innerHTML='<div class="shade"></div><canvas></canvas><div class="cbar" style="top:0"></div><div class="cbar" style="bottom:0"></div><div class="say"></div><button class="skip">تخطّي ⏭</button><div class="hint">دوس عشان تكمّل</div>';
 document.body.appendChild(el);
 const say=el.querySelector('.say'),cv=el.querySelector('canvas'),g=cv.getContext('2d');
 const drops=Array.from({length:140},()=>[Math.random(),Math.random(),.5+Math.random()]);
@@ -42,15 +42,18 @@ function intro(end){place();const look=(y=1.2,f=0,r=0)=>rel(f,y,r);let p0;
  show([
   {text:'القاهرة.. الساعة ٢ بالليل.',cam:()=>[rel(-40,32,26),rel(-16,14,14),look(1)]},
   {who:'حسام',text:'تلاتين ألف جنيه.. وسبع أيام. لو القسط ما اتدفعش، عربية أبويا هتتسحب.',cam:()=>[rel(9,2.2,5),rel(6,1.7,3.4),look(1.2)]},
-  {who:'راجل عجوز',text:'اطلع يا ابني.. ومتبصش وراك!',dur:2600,go:()=>{actor=person('old_gray');p0=rel(-9,0,3.2)},
-   tick:k=>{const b=rel(.3,0,1.6);actor.position.lerpVectors(p0,b,k);actor.rotation.y=Math.atan2(b.x-p0.x,b.z-p0.z);actor.userData.cw.set(k*26,k<1?.6:0,0,0)},cam:()=>[rel(5,2.4,7),rel(4,2,5.5),look(1.1,-2,1.5)]},
+  {who:'راجل عجوز',text:'اطلع يا ابني.. ومتبصش وراك!',dur:2600,go:()=>{actor=person('old_gray');p0=ground(rel(-9,0,3.2))},
+   tick:k=>{const b=rel(.3,0,1.6);b.y=p0.y;actor.position.lerpVectors(p0,b,k);actor.rotation.y=Math.atan2(b.x-p0.x,b.z-p0.z);actor.userData.cw.set(k*26,k<1?.6:0,0,0)},cam:()=>[rel(5,2.4,7),rel(4,2,5.5),look(1.1,-2,1.5)]},
   {who:'حسام',text:'على فين يا حاج؟',dur:3500,go:()=>{if(actor)S.remove(actor);base=[st.x,st.z]},tick:k=>{st.x=base[0]+Math.sin(st.h)*k*18;st.z=base[1]+Math.cos(st.h)*k*18;BUS.position.set(st.x,0,st.z)},cam:()=>[rel(-9,3.4,-1),rel(-7,2.6,1),look(1.2,4)]},
   {who:'راجل عجوز',text:'أي حتة.. بعيدة.',cam:()=>[rel(7,1.9,-2.5),rel(5.5,1.8,-2),look(1.5)]},
   {text:'نزل بعد محطتين من غير ما يدفع.. ونسي على الكنبة شنطة 💼',cam:()=>[rel(2,3,7),rel(.5,2.4,4.5),look(1)]},
   {who:'حسام',text:'فلوس تسدد القسط عشر مرات!.. وإيه دي؟ <b>صورة أبويا؟!</b>',cam:()=>[rel(6,1.6,1.5),rel(3.8,1.6,1),look(1.4)]},
   {text:'<b style="font-size:2.2em;color:#ffcc33">على القسط</b>',rain:true,cam:()=>[rel(-6,2,0),rel(-30,26,0),look(1,6)]}],
   ()=>{Q.intro=1;keep();startDrive();if(end)end()})}
-window.STORY={Q,keep,show,intro,person,rel,tick:null};
+/* يوقّف الشخصية على وش الأرض (الرصيف أعلى من الأسفلت) */
+function ground(v){const rc=new THREE.Raycaster(new THREE.Vector3(v.x,.9,v.z),new THREE.Vector3(0,-1,0));rc.camera=C;
+ const h=rc.intersectObjects(S.children.filter(o=>o!==BUS&&!o.userData.cw),true)[0];v.y=h?Math.max(0,h.point.y):0;return v}
+window.STORY={Q,keep,show,intro,person,rel,ground,tick:null};
 const go=$('go'),old=go.onclick;go.onclick=e=>{old.call(go,e);if(!Q.intro)setTimeout(()=>intro(window.STORY.day1),300)};
 })();
 
@@ -65,7 +68,7 @@ function begin(){if(Q.day1)return;on=true;prev=st.money;prevPax=st.pax;earned=0;
 function end(){on=false;box.style.display='none';st.x=BUS.position.x;st.z=BUS.position.z;st.h=BUS.rotation.y;st.v=0;st.vx=st.vz=0;
  const s=Math.sin(st.h),c=Math.cos(st.h);const cam=(f,y,r)=>S7.rel(f,y,r);let man;
  S7.show([
-  {text:'آخر الوردية.. حد خبّط على الإزاز.',rain:true,go:()=>{st.mode='cine';man=S7.person('blackshirt');man.position.copy(cam(1.2,0,2));man.rotation.y=Math.atan2(c,-s)},cam:()=>[cam(6,2.4,7),cam(3.5,1.9,4.5),cam(.8,1.1,1)]},
+  {text:'آخر الوردية.. حد خبّط على الإزاز.',rain:true,go:()=>{st.mode='cine';man=S7.person('blackshirt');man.position.copy(S7.ground(cam(1.2,0,2)));man.rotation.y=Math.atan2(c,-s)},cam:()=>[cam(6,2.4,7),cam(3.5,1.9,4.5),cam(.8,1.1,1)]},
   {who:'راجل من رجالة المعلم شحتة',text:'مساء الخير يا أسطى.. فيه راجل عجوز ضايع مننا، ومعاه شنطة. <b>شفته؟</b>',cam:()=>[cam(2.6,1.8,4),cam(2.2,1.7,3.4),cam(1.2,1.4,2)]},
   {who:'حسام',text:'هترد تقول إيه؟',ch:[['«ما شفتش حد يا كابتن»',()=>Q.lied=1],['«يمكن.. ومين اللي بيسأل؟»',()=>Q.lied=0]],cam:()=>[cam(5,1.6,1),cam(4.4,1.6,1),cam(0,1.4,.5)]},
   {who:'راجل شحتة',text:'ماشي يا أسطى.. المعلم ما بينساش الوشوش.',go:()=>{},cam:()=>[cam(2,1.7,3.2),cam(3,2,5),cam(1,1.3,2)]},
@@ -211,17 +214,17 @@ function start(){target=st.t;let best=0;STOPS.forEach((s,i)=>{const m=Math.hypot
  st.t=target;newRoute();total=left=Math.round(best/7+45);safe=100;dmg=st.dmg;on=true;st.cool=2}
 function ask(){busy=true;let her;
  S7.show([
-  {text:'<b style="color:#ffcc33">اليوم الخامس</b><br>واحدة محجبة وقّفت حسام في شارع جانبي.',go:()=>{halt();her=S7.person('hijab_teal');her.position.copy(S7.rel(1.2,0,2.2));her.rotation.y=st.h-Math.PI/2},cam:shot([6,2.4,7],[3.8,2,5],[1,1.1,1.5])},
-  {who:'الراكبة',text:'إنت ابن الأسطى عماد، صح؟ أنا مليكة.. <b>والراجل اللي نسي عندك الشنطة أبويا</b>.',cam:shot([2.8,1.8,4.4],[2.4,1.7,3.6],[1.2,1.3,2.2])},
-  {who:'مليكة',text:'أبويا مستخبي من شحتة. وصّلني ليه.. بس خلي بالك، عيونهم في كل حتة.',cam:shot([2.4,1.7,3.6],[3,2,4.6],[1.2,1.3,2])},
+  {text:'<b style="color:#ffcc33">اليوم الخامس</b><br>واحدة محجبة وقّفت حسام في شارع جانبي.',go:()=>{halt();her=S7.person('hijab_teal');her.position.copy(S7.ground(S7.rel(1.2,0,2.2)));her.rotation.y=st.h-Math.PI/2},cam:shot([6.5,2.3,8],[4.6,1.9,6.2],[1.1,.65,2])},
+  {who:'الراكبة',text:'إنت ابن الأسطى عماد، صح؟ أنا مليكة.. <b>والراجل اللي نسي عندك الشنطة أبويا</b>.',cam:shot([3.8,1.8,6],[3.3,1.7,5.2],[1.2,.7,2.2])},
+  {who:'مليكة',text:'أبويا مستخبي من شحتة. وصّلني ليه.. بس خلي بالك، عيونهم في كل حتة.',cam:shot([3.3,1.7,5.2],[3.8,2,6],[1.2,.7,2.2])},
   {text:'وصّلها قبل الوقت ما يخلص، <b>ومن غير خبط</b> عشان ما تلفتش النظر.',rain:false,go:()=>{if(her)S.remove(her);her=null},cam:shot([-7,3,0],[-10,4.5,0],[0,1,5])}],
   ()=>{if(her)S.remove(her);busy=false;startDrive();start()})}
 function fail(msg){toast(msg+' حاول تاني');start()}
 function win(){on=false;busy=true;box.style.display='none';st.x=BUS.position.x;st.z=BUS.position.z;st.h=BUS.rotation.y;halt();let dad;
  S7.show([
-  {text:'وصلوا.. والراجل العجوز كان مستني في الضلمة.',go:()=>{dad=S7.person('old_gray');dad.position.copy(S7.rel(1.2,0,2.2));dad.rotation.y=st.h-Math.PI/2},cam:shot([6,2.4,7],[3.8,2,5],[1,1.1,1.5])},
-  {who:'الحاج فتحي',text:'الفلوس دي مش فلوسي يا حسام.. دي <b>نصيب أبوك</b>. ولو عايز تعرف الباقي، تعالالي بالليل.',cam:shot([2.8,1.8,4.4],[2.4,1.7,3.6],[1.2,1.3,2.2])},
-  {who:'مليكة',text:Q.taken?'بابا.. الشنطة ناقصة '+Q.taken+' جنيه.':'ما مدّش إيده على جنيه واحد يا بابا.',cam:shot([2.4,1.7,3.6],[3,2,4.6],[1.2,1.3,2])},
+  {text:'وصلوا.. والراجل العجوز كان مستني في الضلمة.',go:()=>{dad=S7.person('old_gray');dad.position.copy(S7.ground(S7.rel(1.2,0,2.2)));dad.rotation.y=st.h-Math.PI/2},cam:shot([6.5,2.3,8],[4.6,1.9,6.2],[1.1,.65,2])},
+  {who:'الحاج فتحي',text:'الفلوس دي مش فلوسي يا حسام.. دي <b>نصيب أبوك</b>. ولو عايز تعرف الباقي، تعالالي بالليل.',cam:shot([3.8,1.8,6],[3.3,1.7,5.2],[1.2,.7,2.2])},
+  {who:'مليكة',text:Q.taken?'بابا.. الشنطة ناقصة '+Q.taken+' جنيه.':'ما مدّش إيده على جنيه واحد يا بابا.',cam:shot([3.3,1.7,5.2],[3.8,2,6],[1.2,.7,2.2])},
   {text:'<b style="color:#ffcc33">اليوم الخامس خلص</b><br>فاضل يومين على القسط.. وسر واحد.',cam:shot([-8,3,0],[-26,20,0],[0,1,4])}],
   ()=>{if(dad)S.remove(dad);Q.day5=1;S7.keep();busy=false;st.cool=4;st.t=(target+1)%STOPS.length;newRoute();startDrive()})}
 const tick=S7.tick;
