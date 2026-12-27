@@ -237,11 +237,18 @@ function bbWalk(m){m.userData.u={uPh:{value:0},uAm:{value:0},uSd:{value:0},uAs:{
   if(vSide>.5&&vPart>1.5)diffuseColor.rgb*=.68;`)};
  m.customProgramCacheKey=()=>'bbw2'}
 function bbSit(t){if(t.userData&&t.userData.sit)return t.userData.sit;const im=t.image,w=im.width,h=Math.round(im.height*.6),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h,0,0,w,h);const st=new THREE.CanvasTexture(c);st.encoding=t.encoding;st.anisotropy=t.anisotropy;t.userData={sit:st};return st}
+/* رِجلين قاعدين (فخد لقدام وساق نازلة) بلون لبس الشخصية */
+function sitLegs(d){const img=d.t.front.image,c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);
+ let col=[60,60,70];for(const fx of[.43,.57,.4,.6,.5]){const q=x.getImageData(img.width*fx|0,img.height*(d.h>1.3&&!d.dress?.68:.72)|0,1,1).data;if(q[3]>200){col=[q[0],q[1],q[2]];break}}
+ const M=v=>new THREE.MeshLambertMaterial({color:new THREE.Color(v).convertSRGBToLinear()}),cloth=M('rgb('+col.join(',')+')'),shoe=M(0x2a221e),g=new THREE.Group(),H=d.h;
+ const box=(w,h,l,m,px,py,pz)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);b.position.set(px,py,pz);g.add(b)};
+ for(const sx of[-.09,.09]){box(.14,.13,H*.25,cloth,sx,H*.4,H*.11);box(.11,H*.24,.12,cloth,sx,H*.29,H*.23);box(.12,.07,.22,shoe,sx,H*.17,H*.26)}
+ g.visible=false;return g}
 function mkPhoto(){const ok=PPL.filter(d=>d.t);if(!PBAG.length){PBAG.push(...ok);for(let i=PBAG.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[PBAG[i],PBAG[j]]=[PBAG[j],PBAG[i]]}}
  const d=PBAG.pop(),H=d.h,g=new THREE.Group(),o=new THREE.Group();g.add(o);
  const m=new THREE.MeshLambertMaterial({map:d.t.front,alphaTest:.5,side:THREE.DoubleSide,emissive:new THREE.Color(.05,.05,.06)});m.color.setRGB(.8,.8,.8);bbWalk(m);
- const hip=HIPS[d.s]||.44;const mesh=new THREE.Mesh(BBG,m);mesh.frustumCulled=false;o.add(mesh);let ph=0,amp=0,sit=0;
- const cw={g,d,set(p,a,wave,s){ph=p;amp=a*(d.dress?.82:1);sit=s?1:0},fp(){},punch(){},hit(){},die(){}};
+ const hip=HIPS[d.s]||.44;const mesh=new THREE.Mesh(BBG,m);mesh.frustumCulled=false;o.add(mesh);const legs=sitLegs(d);o.add(legs);let ph=0,amp=0,sit=0;
+ const cw={g,d,set(p,a,wave,s){ph=p;amp=a*(d.dress?.82:1);sit=s?1:0;legs.visible=!!s},fp(){},punch(){},hit(){},die(){}};
  mesh.onBeforeRender=function(r,sc,cm){_bv.setFromMatrixPosition(cm.matrixWorld);o.worldToLocal(_bv);const lx=_bv.x,lz=_bv.z,an=Math.atan2(-lx,lz),ap=Math.abs(an),v=ap<.785?'front':ap>2.356?'back':(an>0?'R':'L'),tx=d.t[v];
   m.map=sit?bbSit(tx):tx;const asp=tx.image.width/tx.image.height,bob=amp>0?-hip*H*(1-Math.cos(Math.sin(ph)*.5*Math.min(1,amp*1.5)))*((v==='L'||v==='R')?1:0):0,U=m.userData.u;U.uPh.value=ph;U.uAm.value=sit?0:Math.min(1,amp*1.5);U.uSd.value=(v==='L'||v==='R')?1:0;U.uAs.value=asp;U.uDir.value=v==='L'?-1:1;U.uHip.value=sit?0:hip;
   this.scale.set(H*asp,sit?H*.6:H,1);this.position.set(0,(sit?H*.4:0)+bob,0);this.rotation.set(0,Math.atan2(lx,lz),Math.sin(ph)*.03*amp);this.updateMatrix();this.matrixWorld.multiplyMatrices(o.matrixWorld,this.matrix)};
