@@ -122,3 +122,41 @@ const tick=S7.tick;S7.tick=()=>{tick();
  box.style.display='block';box.innerHTML='<b style="color:#ff7b7b">مطاردة!</b><br>المسافة: '+Math.round(gap)+' م '+(gap<12?'⚠️':'')+'<br>فاضل: '+Math.ceil(TIME-t)+' ثانية'};
 window.startDrive=function(){sd();if(Q.day1&&!Q.day2&&!run&&!busy)start()};
 })();
+
+/* ===== اليوم التالت: الشنطة ===== */
+(()=>{
+const S7=window.STORY,Q=S7.Q;
+const box=document.createElement('div');box.id='day3';box.style.cssText='position:fixed;left:10px;top:118px;z-index:20;display:none;direction:rtl;background:rgba(15,17,26,.88);color:#fff;border-right:4px solid #ffcc33;border-radius:10px;padding:6px 10px;font-size:12px;min-width:160px;line-height:1.7;pointer-events:none';document.body.appendChild(box);
+const css=document.createElement('style');css.textContent='body.cining #day3{display:none!important}';document.head.appendChild(css);
+let wait=0,on=false,prev=0,earned=0,busy=false,html='';
+const goal=()=>Q.taken?300:600;
+const shot=(a,b,l)=>()=>[S7.rel(...a),S7.rel(...b),S7.rel(...l)];
+function halt(){st.mode='cine';st.v=0;st.vx=st.vz=0}
+function resume(){busy=false;startDrive()}
+function begin(){on=true;prev=st.money;earned=0}
+function ask(){busy=true;const take=n=>{Q.taken=n;Q.paid=(Q.paid||0)+n;S7.keep()};
+ S7.show([
+  {text:'<b style="color:#ffcc33">اليوم التالت</b><br>التليفون بيرن.. رقم شركة القسط.',go:halt,cam:shot([9,3,6],[6,2.2,4],[0,1.2,0])},
+  {who:'موظف القسط',text:'يا أستاذ حسام، لو ما دفعتش دفعة كبيرة النهارده، هنبعت الونش.',cam:shot([3,1.8,3.6],[2.6,1.7,3],[0,1.4,.3])},
+  {text:'حسام بص على الكنبة.. 💼 الشنطة لسه مكانها.',cam:shot([1,3.2,5],[0,2.6,3.6],[0,1,0])},
+  {who:'حسام',text:'دي مش فلوسي.. بس العربية دي أكل عيشي.',ch:[['💼 آخد ٥٠٠٠ ج وأرجّعهم بعدين',()=>take(5000)],['💼 آخد ٢٠٠٠ ج بس',()=>take(2000)],['✋ مش همد إيدي على حاجة',()=>take(0)]],cam:shot([5,1.6,1],[4.4,1.6,1],[0,1.4,.5])},
+  {text:'القرار اتاخد.. يلا على الشغل.',cam:shot([-8,3,0],[-12,5,0],[0,1,4])}],
+  ()=>{begin();resume()})}
+function end(){on=false;busy=true;box.style.display='none';st.x=BUS.position.x;st.z=BUS.position.z;st.h=BUS.rotation.y;halt();
+ Q.paid=(Q.paid||0)+earned;st.money-=Math.min(st.money,earned);save();
+ S7.show([
+  Q.taken?{who:'رسالة من رقم غريب',text:'«الشنطة ناقصة '+Q.taken+' جنيه يا حسام.. وأنا بعرف أعد كويس.»',cam:shot([6,2.2,4],[4,1.8,3],[0,1.3,0])}
+   :{who:'حسام',text:'ورا صورة أبويا مكتوب: «<b>الموقف ده بتاعنا إحنا الاتنين</b>».. إحنا مين؟',cam:shot([6,2.2,4],[4,1.8,3],[0,1.3,0])},
+  {text:'<b style="color:#ffcc33">اليوم التالت خلص</b><br>دفعت من القسط '+Q.paid+' ج من 30000.. وفاضل ٤ أيام.',cam:shot([-8,3,0],[-26,20,0],[0,1,4])}],
+  ()=>{Q.day3=1;S7.keep();resume()})}
+const tick=S7.tick;let last=performance.now();
+S7.tick=()=>{tick();const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;
+ if(!Q.day2||Q.day3||busy){box.style.display='none';return}
+ const drive=st.mode==='drive';
+ if(!on){wait=drive?wait+dt:0;if(wait>3){wait=0;if(Q.taken===undefined)ask();else begin()}return}
+ const d=st.money-prev;prev=st.money;if(d>0)earned+=d;
+ if(earned>=goal()&&drive){end();return}
+ box.style.display=drive?'block':'none';
+ const h='<b style="color:#ffcc33">اليوم ٣ من ٧</b><br>لمّ للقسط: '+Math.min(earned,goal())+' / '+goal()+' ج<br>💼 أخدت من الشنطة: '+Q.taken+' ج';
+ if(h!==html){html=h;box.innerHTML=h}};
+})();
