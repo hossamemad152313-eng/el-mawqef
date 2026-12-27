@@ -23,3 +23,15 @@ const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C&&st.mode!=='show'){
   const night=L.sun<.5;lamp.intensity=night?7:0;if(night&&BUS){const fx=Math.sin(st.h),fz=Math.cos(st.h);lamp.position.set(st.x+fx*2,1.6,st.z+fz*2);lamp.target.position.set(st.x+fx*18,0,st.z+fz*18);lamp.target.updateMatrixWorld();pool.position.set(st.x+fx*11,.2,st.z+fz*11);pool.rotation.y=st.h;pool.updateMatrixWorld()}pool.visible=night&&!!BUS}
  else{lamp.intensity=0;pool.visible=false}draw(s,c)};
 })();
+
+/* الزحمة: العربيات والناس اللي بعدت بترجع على الشوارع القريبة من اللاعب */
+(()=>{
+let near=[],tn=0;
+function spot(min,max,ahead){const fx=Math.sin(st.h),fz=Math.cos(st.h);for(let t=0;t<30&&near.length;t++){const i=near[Math.random()*near.length|0],L=ECUM[i][ECUM[i].length-1],s=Math.random()*L,p=polyAt(i,s),dx=p.x-st.x,dz=p.z-st.z,d=Math.hypot(dx,dz);
+  if(d<min||d>max)continue;if(ahead&&t<20&&dx*fx+dz*fz<d*.6)continue;return{i,s,d,front:dx*fx+dz*fz>0}}return null}
+setInterval(()=>{if(st.mode!=='drive')return;
+ if(tn--<=0){tn=4;near=[];for(let i=0;i<D.e.length;i++)if(D.e[i][2]>=8&&Math.hypot(EMID[i][0]-st.x,EMID[i][1]-st.z)<170)near.push(i)}
+ let n=0;for(const c of cars){if(n>=4)break;if(Math.hypot(c.x-st.x,c.z-st.z)<150)continue;const q=spot(55,140,n<3);if(!q)break;c.e=q.i;c.s=q.s;c.d=Math.random()<.5?1:-1;c.hold=0;carStep(c,0);n++}
+ const dc=c=>Math.hypot(c.x-st.x,c.z-st.z);if(cars.filter(c=>dc(c)<75).length<10){const far=cars.slice().sort((a,b)=>dc(b)-dc(a)).slice(0,3);for(const c of far){const q=spot(22,70,true);if(!q)break;c.e=q.i;c.s=q.s;c.d=Math.random()<.5?1:-1;c.hold=0;carStep(c,0)}}
+ let m=0;for(const w of WK){if(m>=8)break;if(Math.hypot(w.x-st.x,w.z-st.z)<90)continue;const q=spot(18,80,m<6);if(!q)break;w.e=q.i;w.s=q.s;w.d=Math.random()<.5?1:-1;w.sd=Math.random()<.5?-1:1;walkStep(w,0);m++}},700);
+})();

@@ -479,11 +479,11 @@ function showStep(dt){BUS.position.set(GX,SHF+.2,GZ);BUS.rotation.y+=dt*.5;wheel
 /* ===== ناس ماشية على الأرصفة ===== */
 const WK=[];
 function polyAt(ei,s){const cm=ECUM[ei],q=D.e[ei][3];let k=0;while(k<cm.length-2&&cm[k+1]<s)k++;const u=Math.max(0,Math.min(1,(s-cm[k])/((cm[k+1]-cm[k])||1))),x1=q[k*2],z1=q[k*2+1],x2=q[k*2+2],z2=q[k*2+3],l=Math.hypot(x2-x1,z2-z1)||1;return{x:x1+(x2-x1)*u,z:z1+(z2-z1)*u,fx:(x2-x1)/l,fz:(z2-z1)/l}}
-function walkPick(w){for(let t=0;t<80;t++){const i=(Math.random()*D.e.length)|0,e=D.e[i];if(e[2]<8)continue;const mx=EMID[i];if(Math.hypot(mx[0]-st.x,mx[1]-st.z)>450)continue;w.e=i;w.d=Math.random()<.5?1:-1;w.sd=Math.random()<.5?-1:1;w.s=rnd(0,ECUM[i][ECUM[i].length-1]);return}w.e=0;w.s=0}
+function walkPick(w){for(let t=0;t<80;t++){const i=(Math.random()*D.e.length)|0,e=D.e[i];if(e[2]<8)continue;const mx=EMID[i];if(Math.hypot(mx[0]-st.x,mx[1]-st.z)>(t<50?130:450))continue;w.e=i;w.d=Math.random()<.5?1:-1;w.sd=Math.random()<.5?-1:1;w.s=rnd(0,ECUM[i][ECUM[i].length-1]);return}w.e=0;w.s=0}
 function spawnWalkers(n){for(let i=0;i<n&&NMC.length;i++){const p=mkPerson();S.add(p);const w={g:p,e:0,s:0,d:1,sd:1,sp:rnd(.9,1.35),ph:rnd(0,6),x:0,z:0};walkPick(w);WK.push(w)}}
 function walkStep(w,dt){const L=ECUM[w.e][ECUM[w.e].length-1];w.s+=w.d*w.sp*dt;if(w.s<0||w.s>L){w.d=-w.d;w.s=Math.max(0,Math.min(L,w.s))}
  const P=polyAt(w.e,w.s),off=w.sd*(D.e[w.e][2]/2+1.3);w.x=P.x-P.fz*off;w.z=P.z+P.fx*off;const dd=Math.hypot(w.x-st.x,w.z-st.z);
- if(dd>110||onRoad(w.x,w.z,.3)){w.g.visible=false;if(dd>520)walkPick(w);return}
+ if(dd>110||onRoad(w.x,w.z,.3)){w.g.visible=false;if(dd>190)walkPick(w);return}
  w.g.visible=true;w.g.position.set(w.x,SWH,w.z);w.g.rotation.y=Math.atan2(P.fx*w.d,P.fz*w.d);w.ph+=w.sp*dt/1.35*PI*2;if(dd<70)w.g.userData.cw.set(w.ph,.55,0,0)}
 /* ===== المحطات والكبائن والناس ===== */
 const STN=[]; /* old models2 fixed figures removed: new Instinct characters only */
@@ -552,7 +552,7 @@ function updateBoard(dt){st.btm+=dt;for(const sp of st.seated)if(sp.visible)sp.u
  const rx=-fz,rz=fx,dw=dW(T.door.x,1.1,T.door.z),cp=new THREE.Vector3(dw.x-sx*rx*2.1+fx*3.6,2.35,dw.z-sx*rz*2.1+fz*3.6);C.position.lerp(cp,1-Math.exp(-4*dt));C.lookAt(dw.x-sx*rx*.5-fx*.3,1,dw.z-sx*rz*.5-fz*.3)}
 /* ===== الزحمة: مسارات + فرامل + تصادم ===== */
 const TB=[];function typeBag(){if(TB.length)return TB;for(const k in V3)if(TPL[k]&&!V3[k].nogar)for(let i=0;i<V3[k].w;i++)TB.push(k);for(const k in N2L)if(TPL[k]&&k!=='hiace')TB.push(k);return TB}
-function respawn(c,first){for(let t=0;t<80;t++){const i=(Math.random()*D.e.length)|0,e=D.e[i];if(e[2]<8)continue;const mx=EMID[i],d=Math.hypot(mx[0]-st.x,mx[1]-st.z);if(d>(first?60:200)&&d<(first?450:480)){c.e=i;c.d=Math.random()<.5?1:-1;c.s=rnd(0,ECUM[i][ECUM[i].length-1]);c.hold=0;return}}c.e=0;c.s=0}
+function respawn(c,first){for(let t=0;t<80;t++){const i=(Math.random()*D.e.length)|0,e=D.e[i];if(e[2]<8)continue;const mx=EMID[i],d=Math.hypot(mx[0]-st.x,mx[1]-st.z);if(d>(first?30:110)&&d<(first?260:280)){c.e=i;c.d=Math.random()<.5?1:-1;c.s=rnd(0,ECUM[i][ECUM[i].length-1]);c.hold=0;return}}c.e=0;c.s=0}
 function spawnCar(){const bag=typeBag(),k=bag[(Math.random()*bag.length)|0],I=inst1(k);S.add(I.g);const c={I,g:I.g,e:0,s:0,d:1,sp0:rnd(6,10),sp:0,r:Math.max(1.3,I.l*.36),hold:0,x:0,z:0,fx:0,fz:1,k};respawn(c,true);cars.push(c);carStep(c,0)}
 function carStep(c,dt){const e=D.e[c.e],cum=ECUM[c.e],L=cum[cum.length-1];
  if(c.hold>0){c.hold-=dt;c.sp=0}else{let tv=c.sp0;for(const o of cars){if(o===c)continue;const dx=o.x-c.x,dz=o.z-c.z,dd=Math.hypot(dx,dz);if(dd<14&&dd>.1){const f=dx*c.fx+dz*c.fz;if(f>0&&f/dd>.75&&Math.abs(dx*c.fz-dz*c.fx)<2.6)tv=Math.min(tv,dd<c.r+o.r+2.5?0:Math.max(0,o.sp))}}
@@ -730,7 +730,7 @@ function setup(){buildCity();BUS=new THREE.Group();S.add(BUS);for(const k in V3)
  if(!TPL.micro)throw new Error('موديل الميكروباص مش موجود');
  for(const k in DOORS)if(TPL[k])addDoor(TPL[k]);setupStops();placeProps();buildBumps();buildShow();garSpots().forEach((s,i)=>GARS.push(buildGarage(s,i)));SKY0=S.background;FOG0=S.fog;
  const g0=GARS[0];if(g0){{const di=Math.max(-.4,GD/2-5.3/2-1.2);st.x=g0.sp.x+g0.sp.fx*di;st.z=g0.sp.z+g0.sp.fz*di}st.h=Math.atan2(-g0.sp.fx,-g0.sp.fz)}else{const s0=STOPS[0];st.x=s0.px+s0.rx*s0.w*.2;st.z=s0.pz+s0.rz*s0.w*.2;st.h=Math.atan2(s0.tx,s0.tz)}
- setVeh(SAVE.cur);BUS.position.set(st.x,0,st.z);BUS.rotation.y=st.h;st.t=0;for(let i=0;i<24;i++)spawnCar();spawnWalkers(22);newRoute();st.mode='ready'}
+ setVeh(SAVE.cur);BUS.position.set(st.x,0,st.z);BUS.rotation.y=st.h;st.t=0;for(let i=0;i<38;i++)spawnCar();spawnWalkers(48);newRoute();st.mode='ready'}
 function hud(){if(st.mode!=='drive'&&st.mode!=='board')return;const fx=Math.sin(st.h),fz=Math.cos(st.h),s=STOPS[st.t];rT-=.016;if(rT<=0){rT=4;newRoute()}while(PATH.length>1&&Math.hypot(PATH[0][0]-st.x,PATH[0][1]-st.z)<30)PATH.shift();
  const w=PATH.find(p=>Math.hypot(p[0]-st.x,p[1]-st.z)>40)||[s.px,s.pz],vx=w[0]-st.x,vz=w[1]-st.z,ang=Math.atan2(-vx*fz+vz*fx,vx*fx+vz*fz),dist=Math.hypot(s.px-st.x,s.pz-st.z);
  $('goal').innerHTML='<span id="arrow" style="transform:rotate('+(ang*180/PI)+'deg)">⬆</span> '+s.n+' · '+(dist>1000?(dist/1000).toFixed(1)+' كم':Math.round(dist)+' م');
@@ -779,7 +779,7 @@ function driveStep(dt,rdt){const up=K.w||K.arrowup,dn=K.s||K.arrowdown,l=K.a||K.
  const pr=Math.max(1.3,BINST.l*.36),bp=obbPush(st.x,st.z,st.h,BINST.w/2*.92,BINST.l/2*.92);
  if(bp){st.x+=bp[0];st.z+=bp[1];const bn=Math.hypot(bp[0],bp[1])||1,nx=bp[0]/bn,nz=bp[1]/bn,vn=st.vx*nx+st.vz*nz;if(vn<0){st.vx-=vn*nx*1.4;st.vz-=vn*nz*1.4;st.v=st.vx*fx+st.vz*fz;if(-vn>5&&st.bump<=0)wallCrash(nx,nz,-vn)}}
  const still=bp&&obbPush(st.x,st.z,st.h,BINST.w/2*.92,BINST.l/2*.92);if(still&&st.lx!==undefined){st.x=st.lx;st.z=st.lz;st.vx*=.2;st.vz*=.2;st.v*=.2}else{st.lx=st.x;st.lz=st.z}
- for(const c of cars){const dx=c.x-st.x,dz=c.z-st.z,d=Math.hypot(dx,dz);if(d<pr+c.r){const nx=dx/(d||1),nz=dz/(d||1),pen=pr+c.r-d;st.x-=nx*pen;st.z-=nz*pen;if(st.bump<=0&&Math.abs(st.v)+c.sp>3.5)crash(c);else{st.vx*=.8;st.vz*=.8;st.v*=.8}}if(d>650)respawn(c)}
+ for(const c of cars){const dx=c.x-st.x,dz=c.z-st.z,d=Math.hypot(dx,dz);if(d<pr+c.r){const nx=dx/(d||1),nz=dz/(d||1),pen=pr+c.r-d;st.x-=nx*pen;st.z-=nz*pen;if(st.bump<=0&&Math.abs(st.v)+c.sp>3.5)crash(c);else{st.vx*=.8;st.vz*=.8;st.v*=.8}}if(d>340)respawn(c)}
  st.bump-=dt;st.cool-=dt;st.gcool-=dt;const s=STOPS[st.t];if(st.cool<=0&&Math.hypot(st.x-s.px,st.z-s.pz)<18&&Math.abs(st.v)<3){stopHere();return}
  if(st.gcool<=0)for(const g of GARS){const dx=st.x-g.px,dz=st.z-g.pz;if(dx*dx+dz*dz<121&&Math.abs(st.v)<9&&(Math.sin(st.h)*-g.sp.fx+Math.cos(st.h)*-g.sp.fz)>.5){startGarage(g);return}}
  BUS.position.set(st.x,(st.gy||0)+(st.by||0),st.z);BUS.rotation.y=st.h;BUS.rotation.z=-st.steer*.02*Math.min(1,Math.abs(st.v)/10)-Math.max(-.05,Math.min(.05,nl*.006));wheelStep(BINST,st.v,st.steer,dt);
