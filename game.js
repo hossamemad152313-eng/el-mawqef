@@ -209,26 +209,41 @@ async function setupChars(){try{const jr=await fetch('models3/characters/anims_u
  try{const RG={};for(const f of UEO){const g=GM['models2/'+f.file];if(!g)continue;const J=RG[f.rig]||(RG[f.rig]=await fetch('models3/characters/anims_o_'+f.rig+'.json').then(r=>r.json()));UE.setup(f,g,J);NMC.push(f)}}catch(e){FAILS.push('ueo:'+e.message)}}
 /* الركاب: صور حقيقية من 4 زوايا بتلف مع الكاميرا (منقولة من «على جنب يا اسطى») */
 const PPL=[['abaya',1.62,1],['lavender',1.62,1],['hijabgray',1.6,1],['blackshirt',1.76],['orange',1.74],['tracksuit',1.78],['me_track',1.76],['suit',1.76],['hijab_blue',1.6,1],['hijab_pink',1.6,1],['hijab_teal',1.6,1],['kid_gray',1.2],['old_gray',1.68]].map(a=>({s:a[0],h:a[1],dress:a[2],t:null}));
-const BBV=['front','back','L','R'],PBAG=[];let BBG=null,_bv=null;
+const HIPS={abaya:.13,hijab_teal:.13,lavender:.21,hijabgray:.34,hijab_pink:.36,hijab_blue:.37},BBV=['front','back','L','R'],PBAG=[];let BBG=null,_bv=null;
 async function loadPeople(){const ldr=new THREE.TextureLoader(),lt=u=>new Promise(res=>ldr.load(u,t=>{t.anisotropy=4;if(R.outputEncoding===THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;res(t)},undefined,()=>res(null)));
  await Promise.all(PPL.map(async d=>{const ts=await Promise.all(BBV.map(v=>lt('textures/people/'+d.s+'_'+v+'.webp')));if(ts.every(Boolean)){d.t={};BBV.forEach((v,k)=>d.t[v]=ts[k])}}));
- _bv=new THREE.Vector3();BBG=new THREE.PlaneGeometry(1,1,6,24);BBG.translate(0,.5,0);const na=BBG.attributes.normal;for(let k=0;k<na.count;k++)na.setXYZ(k,0,1,0)}
-function bbWalk(m){m.userData.u={uPh:{value:0},uAm:{value:0},uSd:{value:0},uAs:{value:.3}};
+ _bv=new THREE.Vector3();BBG=bbGeo()}
+/* 0 = الجسم، 1 = رِجل، 2 = الرِجل التانية */
+function bbGeo(){const P=[],U=[],N=[],T=[],I=[];let n=0;for(const[part,z]of[[2,-.012],[1,-.006],[0,0]]){const g=new THREE.PlaneGeometry(1,1,4,12),a=g.attributes.position,ix=g.index;
+  for(let k=0;k<a.count;k++){P.push(a.getX(k),a.getY(k)+.5,z);U.push(a.getX(k)+.5,a.getY(k)+.5);N.push(0,1,0);T.push(part)}for(let k=0;k<ix.count;k++)I.push(ix.getX(k)+n);n+=a.count}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('part',new THREE.Float32BufferAttribute(T,1));g.setIndex(I);return g}
+function bbWalk(m){m.userData.u={uPh:{value:0},uAm:{value:0},uSd:{value:0},uAs:{value:.3},uHip:{value:.44},uDir:{value:1}};
  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,m.userData.u);
-  sh.vertexShader='uniform float uPh;uniform float uAm;uniform float uSd;uniform float uAs;\n'+sh.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);
-  float hy=uv.y,lo=1.-smoothstep(0.,.52,hy),arm=smoothstep(.30,.42,hy)*(1.-smoothstep(.56,.74,hy)),s=sin(uPh);
-  transformed.x+=uSd*uAm*(s*.17*lo-s*.04*arm)/uAs;
-  float sl=1.-smoothstep(.44,.56,uv.x),lift=(sl*max(s,0.)+(1.-sl)*max(-s,0.))*.05*(1.-smoothstep(0.,.28,hy));
-  transformed.y+=(1.-uSd)*uAm*lift;`)};
- m.customProgramCacheKey=()=>'bbw1'}
+  sh.vertexShader='uniform float uPh;uniform float uAm;uniform float uSd;uniform float uAs;uniform float uHip;uniform float uDir;\nattribute float part;varying float vPart;varying float vSide;\n'+sh.vertexShader.replace('#include <begin_vertex>',`vec3 transformed=vec3(position);
+  vPart=part;vSide=uSd;float s=sin(uPh),yy;
+  if(part<.5){yy=uHip+position.y*(1.-uHip);
+    float arm=smoothstep(uHip-.04,uHip+.06,yy)*(1.-smoothstep(.56,.74,yy));
+    transformed.x-=uSd*uDir*uAm*s*.008*arm/uAs;transformed.y=yy;}
+  else{float d=part<1.5?1.:-1.;yy=position.y*(uHip+.015);
+    float a=uSd*uDir*d*uAm*s*.5,knee=uHip*.52,bend=uSd*uDir*uAm*max(0.,d*cos(uPh))*.75;
+    vec2 q=vec2(position.x*uAs,yy);
+    if(yy<knee){float w=smoothstep(knee,knee-.05,yy),b=-bend*w;vec2 k=q-vec2(0.,knee);q=vec2(k.x*cos(b)-k.y*sin(b),k.x*sin(b)+k.y*cos(b))+vec2(0.,knee);}
+    vec2 h=q-vec2(0.,uHip);q=vec2(h.x*cos(a)-h.y*sin(a),h.x*sin(a)+h.y*cos(a))+vec2(0.,uHip);
+    float lift=(1.-uSd)*uAm*max(0.,d*s)*uHip*.2;q.y+=lift*(1.-smoothstep(0.,uHip,yy));
+    transformed.x=q.x/uAs;transformed.y=q.y;}
+  vUv.y=yy;`);
+  sh.fragmentShader='varying float vPart;varying float vSide;\n'+sh.fragmentShader.replace('#include <map_fragment>',`if(vSide<.5&&((vPart>1.5&&vUv.x<.5)||(vPart>.5&&vPart<1.5&&vUv.x>=.5)))discard;
+  #include <map_fragment>
+  if(vSide>.5&&vPart>1.5)diffuseColor.rgb*=.68;`)};
+ m.customProgramCacheKey=()=>'bbw2'}
 function bbSit(t){if(t.userData&&t.userData.sit)return t.userData.sit;const im=t.image,w=im.width,h=Math.round(im.height*.6),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h,0,0,w,h);const st=new THREE.CanvasTexture(c);st.encoding=t.encoding;st.anisotropy=t.anisotropy;t.userData={sit:st};return st}
 function mkPhoto(){const ok=PPL.filter(d=>d.t);if(!PBAG.length){PBAG.push(...ok);for(let i=PBAG.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[PBAG[i],PBAG[j]]=[PBAG[j],PBAG[i]]}}
  const d=PBAG.pop(),H=d.h,g=new THREE.Group(),o=new THREE.Group();g.add(o);
  const m=new THREE.MeshLambertMaterial({map:d.t.front,alphaTest:.5,side:THREE.DoubleSide,emissive:new THREE.Color(.05,.05,.06)});m.color.setRGB(.8,.8,.8);bbWalk(m);
- const mesh=new THREE.Mesh(BBG,m);mesh.frustumCulled=false;o.add(mesh);let ph=0,amp=0,sit=0;
+ const hip=HIPS[d.s]||.44;const mesh=new THREE.Mesh(BBG,m);mesh.frustumCulled=false;o.add(mesh);let ph=0,amp=0,sit=0;
  const cw={g,d,set(p,a,wave,s){ph=p;amp=a*(d.dress?.82:1);sit=s?1:0},fp(){},punch(){},hit(){},die(){}};
  mesh.onBeforeRender=function(r,sc,cm){_bv.setFromMatrixPosition(cm.matrixWorld);o.worldToLocal(_bv);const lx=_bv.x,lz=_bv.z,an=Math.atan2(-lx,lz),ap=Math.abs(an),v=ap<.785?'front':ap>2.356?'back':(an>0?'R':'L'),tx=d.t[v];
-  m.map=sit?bbSit(tx):tx;const asp=tx.image.width/tx.image.height,bob=amp>0?Math.abs(Math.sin(ph))*.03*H*amp:0,U=m.userData.u;U.uPh.value=ph;U.uAm.value=sit?0:Math.min(1,amp*1.5);U.uSd.value=(v==='L'||v==='R')?1:0;U.uAs.value=asp;
+  m.map=sit?bbSit(tx):tx;const asp=tx.image.width/tx.image.height,bob=amp>0?-hip*H*(1-Math.cos(Math.sin(ph)*.5*Math.min(1,amp*1.5)))*((v==='L'||v==='R')?1:0):0,U=m.userData.u;U.uPh.value=ph;U.uAm.value=sit?0:Math.min(1,amp*1.5);U.uSd.value=(v==='L'||v==='R')?1:0;U.uAs.value=asp;U.uDir.value=v==='L'?-1:1;U.uHip.value=sit?0:hip;
   this.scale.set(H*asp,sit?H*.6:H,1);this.position.set(0,(sit?H*.4:0)+bob,0);this.rotation.set(0,Math.atan2(lx,lz),Math.sin(ph)*.03*amp);this.updateMatrix();this.matrixWorld.multiplyMatrices(o.matrixWorld,this.matrix)};
  g.userData.cw=cw;g.userData.ph=0;return g}
 function mkPersonOf(d,oi){if(PPL.some(q=>q.t))return mkPhoto();const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
