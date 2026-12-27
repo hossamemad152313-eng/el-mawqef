@@ -198,3 +198,42 @@ S7.tick=()=>{tick();const now=performance.now(),dt=Math.min(.2,(now-last)/1000);
   if(him>=2){him=me=0;st.money=Math.max(0,st.money-200);save();toast('خسرت الجولة.. دفعت 200 ج. حاول تاني')}return}
  box.style.display='block';const h='<b style="color:#ff7b7b">سباق الموقف</b><br>إنت '+me+' — '+him+' هو<br>فاضل له: '+Math.round(len-d)+' م';if(h!==html){html=h;box.innerHTML=h}};
 })();
+
+/* ===== اليوم الخامس: توصيلة مريم ===== */
+(()=>{
+const S7=window.STORY,Q=S7.Q;
+const box=document.createElement('div');box.id='day5';box.style.cssText='position:fixed;left:10px;top:118px;z-index:20;display:none;direction:rtl;background:rgba(15,17,26,.88);color:#fff;border-right:4px solid #6cc;border-radius:10px;padding:6px 10px;font-size:12px;min-width:160px;line-height:1.7;pointer-events:none';document.body.appendChild(box);
+const css=document.createElement('style');css.textContent='body.cining #day5{display:none!important}';document.head.appendChild(css);
+let on=false,busy=false,wait=0,left=0,total=0,safe=100,dmg=0,target=0,html='',last=performance.now();
+const shot=(a,b,l)=>()=>[S7.rel(...a),S7.rel(...b),S7.rel(...l)];
+function halt(){st.mode='cine';st.v=0;st.vx=st.vz=0}
+function start(){target=st.t;let best=0;STOPS.forEach((s,i)=>{const m=Math.hypot(s.px-st.x,s.pz-st.z);if(m>best){best=m;target=i}});
+ st.t=target;newRoute();total=left=Math.round(best/7+45);safe=100;dmg=st.dmg;on=true;st.cool=2}
+function ask(){busy=true;let her;
+ S7.show([
+  {text:'<b style="color:#ffcc33">اليوم الخامس</b><br>واحدة محجبة وقّفت حسام في شارع جانبي.',go:()=>{halt();her=S7.person('hijab_teal');her.position.copy(S7.rel(1.2,0,2.2));her.rotation.y=st.h-Math.PI/2},cam:shot([6,2.4,7],[3.8,2,5],[1,1.1,1.5])},
+  {who:'الراكبة',text:'إنت ابن الأسطى صلاح، صح؟ أنا مريم.. <b>والراجل اللي نسي عندك الشنطة أبويا</b>.',cam:shot([2.8,1.8,4.4],[2.4,1.7,3.6],[1.2,1.3,2.2])},
+  {who:'مريم',text:'أبويا مستخبي من شحتة. وصّلني ليه.. بس خلي بالك، عيونهم في كل حتة.',cam:shot([2.4,1.7,3.6],[3,2,4.6],[1.2,1.3,2])},
+  {text:'وصّلها قبل الوقت ما يخلص، <b>ومن غير خبط</b> عشان ما تلفتش النظر.',rain:false,go:()=>{if(her)S.remove(her);her=null},cam:shot([-7,3,0],[-10,4.5,0],[0,1,5])}],
+  ()=>{if(her)S.remove(her);busy=false;startDrive();start()})}
+function fail(msg){toast(msg+' حاول تاني');start()}
+function win(){on=false;busy=true;box.style.display='none';st.x=BUS.position.x;st.z=BUS.position.z;st.h=BUS.rotation.y;halt();let dad;
+ S7.show([
+  {text:'وصلوا.. والراجل العجوز كان مستني في الضلمة.',go:()=>{dad=S7.person('old_gray');dad.position.copy(S7.rel(1.2,0,2.2));dad.rotation.y=st.h-Math.PI/2},cam:shot([6,2.4,7],[3.8,2,5],[1,1.1,1.5])},
+  {who:'الحاج فتحي',text:'الفلوس دي مش فلوسي يا حسام.. دي <b>نصيب أبوك</b>. ولو عايز تعرف الباقي، تعالالي بالليل.',cam:shot([2.8,1.8,4.4],[2.4,1.7,3.6],[1.2,1.3,2.2])},
+  {who:'مريم',text:Q.taken?'بابا.. الشنطة ناقصة '+Q.taken+' جنيه.':'ما مدّش إيده على جنيه واحد يا بابا.',cam:shot([2.4,1.7,3.6],[3,2,4.6],[1.2,1.3,2])},
+  {text:'<b style="color:#ffcc33">اليوم الخامس خلص</b><br>فاضل يومين على القسط.. وسر واحد.',cam:shot([-8,3,0],[-26,20,0],[0,1,4])}],
+  ()=>{if(dad)S.remove(dad);Q.day5=1;S7.keep();busy=false;st.cool=4;st.t=(target+1)%STOPS.length;newRoute();startDrive()})}
+const tick=S7.tick;
+S7.tick=()=>{tick();const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;
+ if(!Q.day4||Q.day5||busy){box.style.display='none';return}
+ const drive=st.mode==='drive';
+ if(!on){wait=drive?wait+dt:0;if(wait>3){wait=0;ask()}return}
+ if(!drive){box.style.display='none';return}
+ st.cool=2;if(st.dmg>dmg){safe=Math.max(0,safe-(st.dmg-dmg)*150)}dmg=st.dmg;left-=dt;
+ const s=STOPS[target],m=Math.hypot(st.x-s.px,st.z-s.pz);
+ if(m<20&&Math.abs(st.v)<3){win();return}
+ if(safe<=0){fail('لفتّ النظر والرجالة وقفوكم!');return}
+ if(left<=0){fail('الوقت خلص!');return}
+ box.style.display='block';const h='<b style="color:#8ee">وصّل مريم</b><br>'+s.n+': '+Math.round(m)+' م<br>الوقت: '+Math.ceil(left)+' ث<br>الأمان: '+Math.round(safe)+'%';if(h!==html){html=h;box.innerHTML=h}};
+})();
