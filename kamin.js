@@ -55,7 +55,7 @@ function scene(){busy=true;let me,outFrom,pick=0;const R7=(f,r)=>S7.ground(S7.re
  const t0=side.tick;side.tick=k=>{t0(k);doorSet(Math.min(1,Math.max(0,k*2-.6)));if(me)me.visible=false};
  const done=step('أمين الشرطة','«..(بيبص جوه كتير).. <b>هدوم غسيل؟</b> ماشي. اتوكل على الله، والمرة الجاية مش هعدّيها.»',move(()=>R7(1,3.6),()=>S7.rel(0,0,0),2,2),shot([5,2,7],[6,2.4,8],[0,1,1]));
  S7.show([stop,walk,out,ask,reply,front,side,done],()=>{doorSet(0);drv(0);if(me)S.remove(me);clear();busy=false;acc=0;st.mode='drive';toast('عدّيت الكمين 😮‍💨')})}
-const mission=()=>[...document.querySelectorAll('#chase,#day4,#day5,.s67')].some(e=>e.style.display==='block');
+const mission=()=>[...document.querySelectorAll('#chase,#day4,#day5,#wanted,.s67')].some(e=>e.style.display==='block');
 const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C){const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;carve();
   if(!POSTS.length&&STOPS.length&&D&&st.mode!=='show')placePosts();
   const on=Math.floor(now/250)%2;for(const p of POSTS){p.red.visible=!!on;p.blue.visible=!on}

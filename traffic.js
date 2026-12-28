@@ -16,6 +16,10 @@ function build(j){const G=new THREE.Group(),lamps=[],pole=L(0x2c2f33),white=L(0x
  return{j,G,lamps,cw,cop}}
 const whistle=()=>{if(window.SND&&SND.whistle)SND.whistle()};
 function fine(n,msg){st.money=Math.max(0,st.money-n);save();toast(msg+'  -'+n+' ج');whistle()}
+/* خبطة: خفيفة يقع ويقوم، جامدة (فوق 25 كم/س) تقلب إسعاف ومطاردة */
+function strike(q,arr,light){const mission=['chase','day4','day5'].some(i=>{const e=document.getElementById(i);return e&&e.style.display==='block'});
+ if(Math.abs(st.v)>7&&window.WANTED&&!mission){if(WANTED.busy)return;const i=arr.indexOf(q);if(i>=0)arr.splice(i,1);WANTED.kill(q.g,q.x,q.z);return}
+ knock(q);fine(light,'خبطت واحد! 🚑');st.v*=.4;st.vx*=.4;st.vz*=.4}
 /* العربيات تقف على الأحمر */
 const step0=window.carStep;window.carStep=function(c,dt){if(dt&&ready&&c.hold<=0){for(const j of J){const dx=j.x-c.x,dz=j.z-c.z;if(Math.abs(dx)>24||Math.abs(dz)>24)continue;const d=Math.hypot(dx,dz);
    if(d>j.r+2.4&&d<j.r+8&&(dx*c.fx+dz*c.fz)/d>.85&&phase(j,j.axis(c.fx,c.fz))!=='g'){c.sp=0;return}}}step0(c,dt)};
@@ -23,12 +27,12 @@ const step0=window.carStep;window.carStep=function(c,dt){if(dt&&ready&&c.hold<=0
 function knock(q){if(q.down>0)return;q.down=4;if(window.SND)SND.scrape(9);if(AU.ready)try{auSay(Math.random()<.5?'m':'f')}catch(e){}}
 function fallAnim(q,dt){if(!(q.down>0))return false;q.down-=dt;const t=4-q.down,f=t<.35?t/.35:q.down<.9?Math.max(0,q.down/.9):1;q.g.userData.cw.fall=f;q.g.userData.cw.set(0,0,0,0);return true}
 function busHits(x,z){if(!BINST)return false;const fx=Math.sin(st.h),fz=Math.cos(st.h),dx=x-st.x,dz=z-st.z;return Math.abs(dx*fx+dz*fz)<BINST.l*.48+.25&&Math.abs(dx*fz-dz*fx)<BINST.w*.48+.25}
-const walk0=window.walkStep;window.walkStep=function(w,dt){if(w.down>0){fallAnim(w,dt);return}if(dt&&w.g.visible&&st.mode==='drive'&&Math.abs(st.v)>1.5&&busHits(w.x,w.z)){knock(w);fine(150,'خبطت واحد من المارّة! 🚑');st.v*=.4;st.vx*=.4;st.vz*=.4;return}walk0(w,dt)};
+const walk0=window.walkStep;window.walkStep=function(w,dt){if(w.down>0){fallAnim(w,dt);return}if(dt&&w.g.visible&&st.mode==='drive'&&Math.abs(st.v)>1.5&&busHits(w.x,w.z)){strike(w,WK,150);return}walk0(w,dt)};
 function spawnPed(sig){const a=sig.j.arms[Math.random()*sig.j.arms.length|0],j=sig.j;if(phase(j,a.axis)!=='r')return;const g=mkPerson();S.add(g);const side=Math.random()<.5?1:-1,d=j.r+1.6,half=a.w/2+1.4;
  peds.push({g,cx:j.x+a.dx*d,cz:j.z+a.dz*d,sx:a.dz*side,sz:-a.dx*side,s:-half,half,ph:0,down:0,sp:1.6+Math.random()*.5,x:0,z:0})}
 function pedStep(dt){for(let i=peds.length-1;i>=0;i--){const q=peds[i];if(!fallAnim(q,dt)){const blocked=st.mode==='drive'&&busHits(q.cx+q.sx*(q.s+.6),q.cz+q.sz*(q.s+.6))&&Math.abs(st.v)<1.5;if(!blocked){q.s+=q.sp*dt;q.ph+=q.sp*dt*4.6}q.g.userData.cw.set(q.ph,blocked?0:.55,0,0)}
   q.x=q.cx+q.sx*q.s;q.z=q.cz+q.sz*q.s;q.g.position.set(q.x,.06,q.z);q.g.rotation.y=Math.atan2(q.sx,q.sz);
-  if(!(q.down>0)&&st.mode==='drive'&&Math.abs(st.v)>1.5&&busHits(q.x,q.z)){knock(q);fine(200,'خبطت واحد بيعدّي! 🚑');st.v*=.35;st.vx*=.35;st.vz*=.35}
+  if(!(q.down>0)&&st.mode==='drive'&&Math.abs(st.v)>1.5&&busHits(q.x,q.z)){strike(q,peds,200);if(!peds.includes(q))continue}
   if(q.s>q.half||Math.hypot(q.x-st.x,q.z-st.z)>160){S.remove(q.g);peds.splice(i,1)}}}
 /* سواق وراكب في التوكتوك */
 function riders(obj,seed){if(obj.userData.riders)return;obj.userData.riders=1;if(!PPL.some(p=>p.t))return;

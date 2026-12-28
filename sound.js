@@ -42,6 +42,6 @@ function tick(){init();if(!A)return;const now=performance.now(),dt=Math.min(.1,(
  siren-=dt;const kp=window.KAMIN&&KAMIN.near();if(kp!==undefined&&kp!==null&&kp<70&&siren<=0&&st.mode!=='show'){siren=1.1;const t=A.currentTime,vol=.09*(1-kp/80);hit(t,.55,vol,'sawtooth',620,0,950);hit(t+.55,.55,vol,'sawtooth',950,0,620)}
  const d=st.door>.5?1:0;if(d!==door){door=d;const t=A.currentTime;hit(t,.35,.25,'noise',500,1);hit(t+.3,.12,.4,'sine',110,0,60)}}
 const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C)tick();draw(s,c)};
-window.SND={whistle(){if(!A)return;const t=A.currentTime;for(const d of[0,.22]){hit(t+d,.18,.14,'square',2350,0,2500);hit(t+d,.18,.1,'sine',2800)}},get on(){return !!A},get music(){return pref.music},setMusic(v){pref.music=v?1:0;try{localStorage.setItem('mawqef.music',v?'1':'0')}catch(e){}if(A)set(musG.gain,v?.32:0,.1)},
+window.SND={siren(v){if(!A)return;const t=A.currentTime;hit(t,.55,v,'sawtooth',620,0,950);hit(t+.55,.55,v,'sawtooth',950,0,620)},whistle(){if(!A)return;const t=A.currentTime;for(const d of[0,.22]){hit(t+d,.18,.14,'square',2350,0,2500);hit(t+d,.18,.1,'sine',2800)}},get on(){return !!A},get music(){return pref.music},setMusic(v){pref.music=v?1:0;try{localStorage.setItem('mawqef.music',v?'1':'0')}catch(e){}if(A)set(musG.gain,v?.32:0,.1)},
  scrape(p){if(!A)return;const t=A.currentTime;hit(t,.35,Math.min(.5,.15+p*.08),'noise',1800,3);hit(t,.1,.3,'sine',90,0,50)}};
 })();
