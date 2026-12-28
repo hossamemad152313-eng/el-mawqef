@@ -37,14 +37,20 @@ function frame(){const now=performance.now(),dt=Math.min(.1,(now-last)/1000);las
  g.strokeStyle='rgba(190,210,255,.45)';g.beginPath();for(const d of drops){d[1]=(d[1]+dt*d[2]*1.6)%1;const x=d[0]*W,y=d[1]*H;g.moveTo(x,y);g.lineTo(x-4,y+18*d[2])}g.stroke()}
 const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C){frame();if(window.STORY.tick)window.STORY.tick()}draw(s,c)};
 function person(name){const d=PPL.find(p=>p.s===name&&p.t);if(!d)return new THREE.Group();PBAG.push(d);const p=mkPhoto();S.add(p);return p}
-function place(){const s=STOPS[0];envShow(false);$('garage').style.display='none';st.mode='cine';st.x=s.px;st.z=s.pz;st.h=Math.atan2(s.tx,s.tz);st.v=0;BUS.position.set(st.x,0,st.z);BUS.rotation.y=st.h}
+/* أقرب شارع طويل ومستقيم للموقف، عشان المشهد يبقى على الأسفلت في الحارة اليمين */
+let lane=null;
+function lanePos(s){const i=lane.i,a=polyAt(i,s),b=polyAt(i,s+1.5),dx=(b.x-a.x)*lane.d,dz=(b.z-a.z)*lane.d,n=Math.hypot(dx,dz)||1,fx=dx/n,fz=dz/n,o=D.e[i][2]/4;return{x:a.x-fz*o,z:a.z+fx*o,h:Math.atan2(fx,fz)}}
+function findLane(){const t=STOPS[0];let best=1e9;D.e.forEach((e,i)=>{const L=ECUM[i][ECUM[i].length-1];if(e[2]<8||L<80)return;const p=polyAt(i,15),q=polyAt(i,17),u=polyAt(i,60),w=polyAt(i,62),turn=Math.abs(Math.atan2(Math.sin(Math.atan2(w.x-u.x,w.z-u.z)-Math.atan2(q.x-p.x,q.z-p.z)),Math.cos(Math.atan2(w.x-u.x,w.z-u.z)-Math.atan2(q.x-p.x,q.z-p.z))));
+  const m=Math.hypot(p.x-t.px,p.z-t.pz)+turn*600;if(m<best){best=m;lane={i,d:1,s:15}}})}
+function setBus(p){st.x=p.x;st.z=p.z;st.h=p.h;st.v=0;st.vx=st.vz=0;BUS.position.set(p.x,0,p.z);BUS.rotation.y=p.h}
+function place(){envShow(false);$('garage').style.display='none';st.mode='cine';findLane();setBus(lanePos(lane.s))}
 function intro(end){place();const look=(y=1.2,f=0,r=0)=>rel(f,y,r);let p0;
  show([
   {text:'القاهرة.. الساعة ٢ بالليل.',cam:()=>[rel(-40,32,26),rel(-16,14,14),look(1)]},
   {who:'حسام',text:'تلاتين ألف جنيه.. وسبع أيام. لو القسط ما اتدفعش، عربية أبويا هتتسحب.',cam:()=>[rel(9,2.2,5),rel(6,1.7,3.4),look(1.2)]},
   {who:'راجل عجوز',text:'اطلع يا ابني.. ومتبصش وراك!',dur:2600,go:()=>{actor=person('old_gray');p0=ground(rel(-9,0,3.2))},
    tick:k=>{const b=rel(.3,0,1.6);b.y=p0.y;actor.position.lerpVectors(p0,b,k);actor.rotation.y=Math.atan2(b.x-p0.x,b.z-p0.z);actor.userData.cw.set(k*26,k<1?.6:0,0,0)},cam:()=>[rel(5,2.4,7),rel(4,2,5.5),look(1.1,-2,1.5)]},
-  {who:'حسام',text:'على فين يا حاج؟',dur:3500,go:()=>{if(actor)S.remove(actor);base=[st.x,st.z]},tick:k=>{st.x=base[0]+Math.sin(st.h)*k*18;st.z=base[1]+Math.cos(st.h)*k*18;BUS.position.set(st.x,0,st.z)},cam:()=>[rel(-9,3.4,-1),rel(-7,2.6,1),look(1.2,4)]},
+  {who:'حسام',text:'على فين يا حاج؟',dur:3500,go:()=>{if(actor)S.remove(actor)},tick:k=>setBus(lanePos(lane.s+k*28)),cam:()=>[rel(-9,3.4,-1),rel(-7,2.6,1),look(1.2,4)]},
   {who:'راجل عجوز',text:'أي حتة.. بعيدة.',cam:()=>[rel(7,1.9,-2.5),rel(5.5,1.8,-2),look(1.5)]},
   {text:'نزل بعد محطتين من غير ما يدفع.. ونسي على الكنبة شنطة 💼',cam:()=>[rel(2,3,7),rel(.5,2.4,4.5),look(1)]},
   {who:'حسام',text:'فلوس تسدد القسط عشر مرات!.. وإيه دي؟ <b>صورة أبويا؟!</b>',cam:()=>[rel(6,1.6,1.5),rel(3.8,1.6,1),look(1.4)]},

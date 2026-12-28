@@ -583,7 +583,11 @@ function dent(wp,nx,nz,power){BUS.position.set(st.x,(st.gy||0)+(st.by||0),st.z);
 function impact(rel,nx,nz){const power=Math.min(1,Math.max(.15,(rel-3)/16)),h=st.h,bf=[Math.sin(h),Math.cos(h)],bs=[Math.cos(h),-Math.sin(h)],ext=Math.abs(nx*bs[0]+nz*bs[1])*BINST.w/2+Math.abs(nx*bf[0]+nz*bf[1])*BINST.l/2,P=new THREE.Vector3(st.x+nx*ext,.85,st.z+nz*ext);
  st.dmg=Math.min(1,st.dmg+power*.4);dent(P,nx,nz,power);debris(P,power);sparks(P.x,P.y,P.z,power);if(st.dmg>.5&&!st.warned){st.warned=1;setTimeout(()=>toast('العربية اتبهدلت 😬 — روح أي جراج تتصلح'),1800)}}
 function wallCrash(nx,nz,sp){st.bump=2;st.crashT=1.3;st.slow=.25;st.slowT=1;st.cx=st.x-nx*2.2;st.cz=st.z-nz*2.2;st.cnx=-nx;st.cnz=-nz;st.money=Math.max(0,st.money-10);toast('خبطة في المبنى! 💥  -10 ج');impact(sp||8,-nx,-nz);const f=$('flash');f.style.opacity=.6;setTimeout(()=>f.style.opacity=0,140)}
-function crash(c){const rel=Math.abs(st.v)+c.sp;st.bump=2;st.crashT=1.5;st.slow=.25;st.slowT=1.1;st.cx=(st.x+c.x)/2;st.cz=(st.z+c.z)/2;const dx=c.x-st.x,dz=c.z-st.z,d=Math.hypot(dx,dz)||1;st.cnx=dx/d;st.cnz=dz/d;c.hold=2.6;c.g.rotation.y+=rnd(-.3,.3);
+/* تصادم حقيقي: مستطيل العربية ضد مستطيل العربية (بدل الدواير الكبيرة) */
+function boxHit(c){const A={x:st.x,z:st.z,fx:Math.sin(st.h),fz:Math.cos(st.h),w:BINST.w*.45,l:BINST.l*.46},B={x:c.x,z:c.z,fx:c.fx,fz:c.fz,w:(c.I.w||1.9)*.45,l:c.I.l*.46};let best=1e9,bx=0,bz=0;const dx=B.x-A.x,dz=B.z-A.z;
+ for(const[ax,az]of[[A.fx,A.fz],[A.fz,-A.fx],[B.fx,B.fz],[B.fz,-B.fx]]){const ra=A.l*Math.abs(A.fx*ax+A.fz*az)+A.w*Math.abs(A.fz*ax-A.fx*az),rb=B.l*Math.abs(B.fx*ax+B.fz*az)+B.w*Math.abs(B.fz*ax-B.fx*az),dp=dx*ax+dz*az,ov=ra+rb-Math.abs(dp);
+  if(ov<=0)return null;if(ov<best){best=ov;const s=dp<0?-1:1;bx=ax*s;bz=az*s}}return[bx,bz,best]}
+function crash(c,closing){const rel=closing||Math.abs(st.v)+c.sp;st.bump=2;st.crashT=1.5;st.slow=.25;st.slowT=1.1;st.cx=(st.x+c.x)/2;st.cz=(st.z+c.z)/2;const dx=c.x-st.x,dz=c.z-st.z,d=Math.hypot(dx,dz)||1;st.cnx=dx/d;st.cnz=dz/d;c.hold=2.6;c.g.rotation.y+=rnd(-.3,.3);
  st.vx*=-.3;st.vz*=-.3;st.v*=-.3;st.money=Math.max(0,st.money-20);toast('خبطة! 💥  -20 ج');impact(rel,st.cnx,st.cnz);const f=$('flash');f.style.opacity=.7;setTimeout(()=>f.style.opacity=0,140)}
 /* ===== كابينة القيادة (نفس تابلوه لعبتك التانية: صورة + عدّادات + دركسيون بيلف) ===== */
 const CPK={m:getJSON('textures/cockpit/cockpit.json'),cur:'',shown:false,cv:null,g:null};
@@ -803,7 +807,8 @@ function driveStep(dt,rdt){const up=K.w||K.arrowup,dn=K.s||K.arrowdown,l=K.a||K.
  const pr=Math.max(1.3,BINST.l*.36),bp=obbPush(st.x,st.z,st.h,BINST.w/2*.92,BINST.l/2*.92);
  if(bp){st.x+=bp[0];st.z+=bp[1];const bn=Math.hypot(bp[0],bp[1])||1,nx=bp[0]/bn,nz=bp[1]/bn,vn=st.vx*nx+st.vz*nz;if(vn<0){st.vx-=vn*nx*1.4;st.vz-=vn*nz*1.4;st.v=st.vx*fx+st.vz*fz;if(-vn>5&&st.bump<=0)wallCrash(nx,nz,-vn)}}
  const still=bp&&obbPush(st.x,st.z,st.h,BINST.w/2*.92,BINST.l/2*.92);if(still&&st.lx!==undefined){st.x=st.lx;st.z=st.lz;st.vx*=.2;st.vz*=.2;st.v*=.2}else{st.lx=st.x;st.lz=st.z}
- for(const c of cars){const dx=c.x-st.x,dz=c.z-st.z,d=Math.hypot(dx,dz);if(d<pr+c.r){const nx=dx/(d||1),nz=dz/(d||1),pen=pr+c.r-d;st.x-=nx*pen;st.z-=nz*pen;if(st.bump<=0&&Math.abs(st.v)+c.sp>3.5)crash(c);else{st.vx*=.8;st.vz*=.8;st.v*=.8}}if(d>340)respawn(c)}
+ for(const c of cars){const d=Math.hypot(c.x-st.x,c.z-st.z);if(d<12){const hit=boxHit(c);if(hit){const[nx,nz,pen]=hit;st.x-=nx*pen;st.z-=nz*pen;const closing=(st.vx-c.fx*c.sp)*nx+(st.vz-c.fz*c.sp)*nz;
+   if(closing>4&&st.bump<=0)crash(c,closing);else{if(closing>0){st.vx-=nx*closing;st.vz-=nz*closing;st.v=st.vx*fx+st.vz*fz}if(st.bump<=0&&closing>.6){st.bump=.8;if(window.SND)SND.scrape(closing);toast('حكّيت فيه.. خلّي بالك')}}}}if(d>340)respawn(c)}
  st.bump-=dt;st.cool-=dt;st.gcool-=dt;const s=STOPS[st.t];if(st.cool<=0&&Math.hypot(st.x-s.px,st.z-s.pz)<18&&Math.abs(st.v)<3){stopHere();return}
  if(st.gcool<=0)for(const g of GARS){const dx=st.x-g.px,dz=st.z-g.pz;if(dx*dx+dz*dz<121&&Math.abs(st.v)<9&&(Math.sin(st.h)*-g.sp.fx+Math.cos(st.h)*-g.sp.fz)>.5){startGarage(g);return}}
  BUS.position.set(st.x,(st.gy||0)+(st.by||0),st.z);BUS.rotation.y=st.h;BUS.rotation.z=-st.steer*.02*Math.min(1,Math.abs(st.v)/10)-Math.max(-.05,Math.min(.05,nl*.006));wheelStep(BINST,st.v,st.steer,dt);
