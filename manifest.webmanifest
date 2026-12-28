@@ -1,7 +1,7 @@
 {
- "name": "على جنب يا اسطى",
- "short_name": "على جنب",
- "description": "لعبة قيادة ميكروباص في شوارع القاهرة المفتوحة",
+ "name": "الموقف",
+ "short_name": "الموقف",
+ "description": "لعبة ميكروباص في شوارع القاهرة",
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
@@ -10,8 +10,8 @@
   "standalone"
  ],
  "orientation": "landscape",
- "background_color": "#1b1a22",
- "theme_color": "#f2b705",
+ "background_color": "#120d09",
+ "theme_color": "#15110d",
  "lang": "ar",
  "dir": "rtl",
  "categories": [

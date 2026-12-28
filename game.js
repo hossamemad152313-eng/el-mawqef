@@ -1,5 +1,5 @@
 /* الموقف — لعبة ميكروباص في مدينة السلام (Three.js r128) */
-const getJSON=u=>{const x=new XMLHttpRequest();x.open('GET',u,false);x.send();return JSON.parse(x.responseText)};
+const getJSON=u=>{if(window.PRE&&PRE[u])return PRE[u];const x=new XMLHttpRequest();x.open('GET',u,false);x.send();return JSON.parse(x.responseText)};
 const $=id=>document.getElementById(id),PI=Math.PI,rnd=(a,b)=>a+Math.random()*(b-a);
 const D=getJSON('data/map.json');D.nm=D.nm||[];const WHL=getJSON('data/whl.json'),VEHN=getJSON('data/veh.json');
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
