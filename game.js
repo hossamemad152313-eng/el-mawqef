@@ -673,6 +673,30 @@ function ribbon(wf,y,tile,of){const G=newG();D.e.forEach(e=>{const q=e[3],w=wf(e
   if(k)L+=Math.hypot(q[k*2]-q[k*2-2],q[k*2+1]-q[k*2-1]);const sh=of?of(e):0;V.push([q[k*2]+nx*(o+sh),q[k*2+1]+nz*(o+sh),q[k*2]-nx*(o-sh),q[k*2+1]-nz*(o-sh),L])}
  const uw=w/tile;for(let k=0;k<m-1;k++){const A=V[k],B=V[k+1];quad(G,[[A[0],y,A[1]],[A[2],y,A[3]],[B[2],y,B[3]],[B[0],y,B[1]]],[0,1,0],[[0,A[4]/tile],[uw,A[4]/tile],[uw,B[4]/tile],[0,B[4]/tile]])}});return G}
 const FACN=['n1','n2','n5','n6','n7','n8'];
+/* واجهة طوب أحمر: 3 أدوار بأعمدة خرسانة وشبابيك */
+function brickFacade(v){const c=document.createElement('canvas');c.width=512;c.height=576;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+ const tint=['#b4593a','#a84e33','#bd6441','#9f4a32','#b86b48','#aa5538'][v%6],shut=['#2f6b5e','#6b4a2f','#2d4f7c','#7a2f2a','#4a4a50','#c2a15a'][v%6];
+ const draw=img=>{g.fillStyle=tint;g.fillRect(0,0,512,576);if(img){g.globalAlpha=.8;g.globalCompositeOperation='multiply';for(let x=0;x<512;x+=192)for(let y=0;y<576;y+=192)g.drawImage(img,x,y,192,192);g.globalCompositeOperation='source-over';g.globalAlpha=1}
+  else{g.strokeStyle='rgba(230,200,170,.45)';for(let y=0;y<576;y+=12){g.beginPath();g.moveTo(0,y);g.lineTo(512,y);for(let x=(y%24?0:14);x<512;x+=28){g.moveTo(x,y);g.lineTo(x,y+12)}g.stroke()}}
+  for(let f=0;f<3;f++){const y=f*192;g.fillStyle='#b9ada0';g.fillRect(0,y,512,16);
+   for(let k=0;k<3;k++){const x=38+k*170+((v+f)%2)*8;g.fillStyle='#d8cdbb';g.fillRect(x-6,y+46,108,112);g.fillStyle='#1d2630';g.fillRect(x,y+52,96,100);
+    g.fillStyle=shut;const open=(v+f*2+k)%3;g.fillRect(x,y+52,open?30:47,100);g.fillRect(x+96-(open===2?47:30),y+52,open===2?47:30,100);g.strokeStyle='rgba(0,0,0,.35)';for(let q=y+60;q<y+150;q+=10){g.beginPath();g.moveTo(x,q);g.lineTo(x+30,q);g.moveTo(x+66,q);g.lineTo(x+96,q);g.stroke()}
+    if((v+f+k)%4===0){g.fillStyle='#6d6a66';g.fillRect(x-14,y+150,124,12);for(let q=x-12;q<x+110;q+=10)g.fillRect(q,y+126,3,26);g.fillRect(x-14,y+124,124,4)}}}
+  g.fillStyle='#a89c90';for(const x of[0,500])g.fillRect(x,0,12,576);t.needsUpdate=true};
+ draw(null);const im=new Image();im.onload=()=>draw(im);im.src='textures/walls/brick_wall.jpg';return t}
+/* محلات بيفط على الوشوش اللي على الشارع */
+const SHOPS=['market','coffee','pharmacy','barber','butcher','ceramic','electric','library'];
+function buildShops(){const Sg=SHOPS.map(()=>newG()),dark=newG(),awn=newG();let k=0;
+ D.b.forEach(q=>{const[x,z,r,w,d]=q,th=-r*PI/180,c=Math.cos(th),s=Math.sin(th),hw=w/2,hd=d/2,co=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([a,b])=>[x+a*c+b*s,z-a*s+b*c]);
+  for(let i=0;i<4;i++){const p1=co[i],p2=co[(i+1)%4],dx=p2[0]-p1[0],dz=p2[1]-p1[1],fw=Math.hypot(dx,dz);if(fw<6)continue;let nx=dz/fw,nz=-dx/fw;if(nx*(p1[0]-x)+nz*(p1[1]-z)<0){nx=-nx;nz=-nz}
+   const mx=(p1[0]+p2[0])/2,mz=(p1[1]+p2[1])/2;if(![3,5,7,9].some(u=>onRoad(mx+nx*u,mz+nz*u,0)))continue;
+   /* a = شمال المحل وهو باصصله من الشارع */
+   let ux=dx/fw,uz=dz/fw;if(ux*nz-uz*nx<0){ux=-ux;uz=-uz}
+   const n=Math.min(3,Math.floor(fw/6)),seg=fw/n;for(let j=0;j<n;j++){const off=-fw/2+seg*(j+.5),sw=Math.min(6.4,seg-.5),cx=mx+ux*off,cz=mz+uz*off,
+     Q=(y0,y1,o,wd)=>[[cx-ux*wd/2+nx*o,y0,cz-uz*wd/2+nz*o],[cx+ux*wd/2+nx*o,y0,cz+uz*wd/2+nz*o],[cx+ux*wd/2+nx*o,y1,cz+uz*wd/2+nz*o],[cx-ux*wd/2+nx*o,y1,cz-uz*wd/2+nz*o]],UV=[[0,0],[1,0],[1,1],[0,1]];
+    quad(dark,Q(0,2.55,.05,sw-.6),[nx,0,nz],UV);quad(Sg[k++%SHOPS.length],Q(2.6,2.6+sw/4,.14,sw),[nx,0,nz],UV)}}});
+ Sg.forEach((G,i)=>{if(!G.p||G.p.length!==0)mk(G,new THREE.MeshLambertMaterial({map:tex('textures/shops/'+SHOPS[i]+'.jpg'),emissive:0x222222,side:THREE.DoubleSide}),false)});
+ mk(dark,new THREE.MeshLambertMaterial({color:0x2a211c,side:THREE.DoubleSide}),false)}
 function buildCity(){maskBuild();
  const gm=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshLambertMaterial({map:sandTex(),color:0xffffff}));gm.rotation.x=-PI/2;gm.position.set(1500,0,-500);gm.receiveShadow=true;S.add(gm);
  const M=(map,c)=>new THREE.MeshLambertMaterial({map,color:c||0xffffff});
@@ -686,7 +710,7 @@ function buildCity(){maskBuild();
   for(let i=0;i<4;i++){const p1=co[i],p2=co[(i+1)%4],dx=p2[0]-p1[0],dz=p2[1]-p1[1],fw=Math.hypot(dx,dz);let n=[dz/fw,0,-dx/fw];if(n[0]*(p1[0]-x)+n[2]*(p1[1]-z)<0)n=[-n[0],0,-n[2]];
    quad(G,[[p1[0],0,p1[1]],[p2[0],0,p2[1]],[p2[0],h,p2[1]],[p1[0],h,p1[1]]],n,[[0,0],[fw/9,0],[fw/9,h/10.2],[0,h/10.2]])}
   quad(Roof,[[co[0][0],h,co[0][1]],[co[1][0],h,co[1][1]],[co[2][0],h,co[2][1]],[co[3][0],h,co[3][1]]],[0,1,0],[[0,0],[1,0],[1,1],[0,1]])});
- Gs.forEach((G,i)=>mk(G,M(tex('textures/facades/fac_'+FACN[i]+'.jpg'),0xdcdcdc),false));
+ Gs.forEach((G,i)=>mk(G,M(brickFacade(i),0xdcdcdc),false));buildShops();
  mk(Roof,M(tex('textures/ground/asphalt.jpg'),0x6f6f6f),true);
  {const Apron=newG(),Par=newG(),tanks=[];
   D.b.forEach((q,bi)=>{const[x,z,r,w,d,h]=q,th=-r*PI/180,c=Math.cos(th),sn=Math.sin(th),hw=w/2,hd=d/2,A=3.4,yA=SWH-.03+(bi%9)*.003;
