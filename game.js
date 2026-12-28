@@ -251,7 +251,7 @@ function mkPhoto(){const ok=PPL.filter(d=>d.t&&d.s!=='me_track');if(!PBAG.length
  const cw={g,d,set(p,a,wave,s){ph=p;amp=a*(d.dress?.82:1);sit=s?1:0;legs.visible=!!s},fp(){},punch(){},hit(){},die(){}};
  mesh.onBeforeRender=function(r,sc,cm){_bv.setFromMatrixPosition(cm.matrixWorld);o.worldToLocal(_bv);const lx=_bv.x,lz=_bv.z,an=Math.atan2(-lx,lz),ap=Math.abs(an),v=ap<.785?'front':ap>2.356?'back':(an>0?'R':'L'),tx=d.t[v];
   m.map=sit?bbSit(tx):tx;const asp=tx.image.width/tx.image.height,bob=amp>0?-hip*H*(1-Math.cos(Math.sin(ph)*.5*Math.min(1,amp*1.5)))*((v==='L'||v==='R')?1:0):0,U=m.userData.u;U.uPh.value=ph;U.uAm.value=sit?0:Math.min(1,amp*1.5);U.uSd.value=(v==='L'||v==='R')?1:0;U.uAs.value=asp;U.uDir.value=v==='L'?-1:1;U.uHip.value=sit?0:hip;
-  this.scale.set(H*asp,sit?H*.6:H,1);this.position.set(0,(sit?H*.4:0)+bob,0);this.rotation.set(0,Math.atan2(lx,lz),Math.sin(ph)*.03*amp);this.updateMatrix();this.matrixWorld.multiplyMatrices(o.matrixWorld,this.matrix)};
+  this.scale.set(H*asp,sit?H*.6:H,1);this.position.set(0,(sit?H*.4:0)+bob,0);this.rotation.set(0,Math.atan2(lx,lz),g.userData.cw.fall?g.userData.cw.fall*1.5:Math.sin(ph)*.03*amp);this.position.y+=g.userData.cw.fall?.22*g.userData.cw.fall:0;this.updateMatrix();this.matrixWorld.multiplyMatrices(o.matrixWorld,this.matrix)};
  g.userData.cw=cw;g.userData.ph=0;return g}
 function mkPersonOf(d,oi){if(PPL.some(q=>q.t))return mkPhoto();const cw=UE.make(d,oi);cw.g.userData.cw=cw;cw.g.userData.ph=0;return cw.g}
 function mkPerson(){return mkPersonOf(NMC[(Math.random()*NMC.length)|0])}
