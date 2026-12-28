@@ -16,17 +16,23 @@ function carve(){if(carved||!TPL.micro||!BUS)return;carved=true;try{carveDriver(
 const drv=o=>{BINST&&BINST.g.traverse(d=>{if(d.name==='DRVDOOR')d.rotation.y=-o*1.15})};
 function glowSprite(col){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,32);r.addColorStop(0,col);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.scale.set(2.2,2.2,1);return s}
-let K=null,busy=false,acc=0,last=performance.now();
-function setup(x,z,h){const G=new THREE.Group(),car=inst1('policeE').g,fx=Math.sin(h),fz=Math.cos(h),lx=fz,lz=-fx;
+let K=null,busy=false,last=performance.now();const POSTS=[];
+/* 5 كماين موزعين على الطرق العريضة، بعيد عن المواقف والجراجات */
+function placePosts(){const c=[];D.e.forEach((e,i)=>{const L=ECUM[i][ECUM[i].length-1];if(e[2]<11||L<90)return;const p=polyAt(i,L/2),q=polyAt(i,L/2+1),h=Math.atan2(q.x-p.x,q.z-p.z),
+  d=Math.min(...STOPS.map(s=>Math.hypot(p.x-s.px,p.z-s.pz)),...GARS.map(g=>Math.hypot(p.x-g.px,p.z-g.pz)));if(d>130)c.push({x:p.x,z:p.z,h})});
+ const o=D.s[0];while(POSTS.length<5&&c.length){let best=null,bv=-1e9;for(const p of c){const v=POSTS.length?Math.min(...POSTS.map(k=>Math.hypot(p.x-k.x,p.z-k.z))):-Math.abs(Math.hypot(p.x-o[0],p.z-o[1])-260);if(v>bv){bv=v;best=p}}
+  if(POSTS.length&&bv<180)break;POSTS.push(setup(best.x,best.z,best.h));c.splice(c.indexOf(best),1)}}
+function setup(x,z,h){const keep=K;const G=new THREE.Group(),car=inst1('policeE').g,fx=Math.sin(h),fz=Math.cos(h),lx=fz,lz=-fx;
  car.position.set(x+lx*2.8,0,z+lz*2.8);car.rotation.y=h+1.1;G.add(car);
  const red=glowSprite('rgba(255,40,40,1)'),blue=glowSprite('rgba(50,90,255,1)');red.position.set(car.position.x-fz*.3,1.75,car.position.z+fx*.3);blue.position.set(car.position.x+fz*.3,1.75,car.position.z-fx*.3);G.add(red,blue);
  const cone=new THREE.MeshLambertMaterial({color:0xff6a00}),white=new THREE.MeshLambertMaterial({color:0xffffff});
  for(const[f,l]of[[-5,4],[-2,3],[2,-3.6],[4,-3.6]]){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.7,10),cone);c.position.set(x+fx*f+lx*l,.35,z+fz*f+lz*l);const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.1,10),white);b.position.y=.02;c.add(b);G.add(c)}
  const cw=UE.make(Object.assign({},NMC[0],{pants:0x1b1d24,shirt:0x1b1d24}),0),cop=cw.g;cop.userData.cw=cw;const cap=new THREE.Mesh(new THREE.CylinderGeometry(.105,.115,.05,14),new THREE.MeshLambertMaterial({color:0x0c0d10}));cap.position.y=1.71;cop.add(cap);
- cop.position.set(x+lx*1.6,0,z+lz*1.6);cop.rotation.y=h+Math.PI;G.add(cop);S.add(G);K={G,cop,cw,car,red,blue,x,z,h,ph:0}}
+ cop.position.set(x+lx*1.6,0,z+lz*1.6);cop.rotation.y=h+Math.PI;G.add(cop);S.add(G);K={G,cop,cw,car,red,blue,x,z,h,ph:0,wait:0};K.home={car:car.position.clone(),cr:car.rotation.y,cop:cop.position.clone(),pr:cop.rotation.y,red:red.position.clone(),blue:blue.position.clone()};const n=K;K=keep;return n}
+function reset(k){const h=k.home;k.car.position.copy(h.car);k.car.rotation.y=h.cr;k.cop.position.copy(h.cop);k.cop.rotation.y=h.pr;k.red.position.copy(h.red);k.blue.position.copy(h.blue);k.wait=150}
 /* عربية الشرطة تقف قدام الميكروباص وقت المشهد */
 function parkPolice(){const p=S7.rel(9.5,0,-1.2),fx=Math.sin(st.h),fz=Math.cos(st.h);K.car.position.copy(p);K.car.rotation.y=st.h+1.25;K.red.position.set(p.x-fz*.3,1.75,p.z+fx*.3);K.blue.position.set(p.x+fz*.3,1.75,p.z-fx*.3)}
-function clear(){if(K){S.remove(K.G);K=null}}
+function clear(){if(K){reset(K);K=null}}
 /* حركة أمين الشرطة: يمشي لنقطة أو يشاور */
 function move(to,face,wave,dur){let from;return{go:()=>{from=K.cop.position.clone()},tick:k=>{const t=Math.min(1,k*dur),p=to(),walking=t<1&&from.distanceTo(p)>.3;K.cop.position.lerpVectors(from,p,t);
  const d=walking?p.clone().sub(from):face().clone().sub(K.cop.position);K.cop.rotation.y=Math.atan2(d.x,d.z);K.ph+=walking?.16:0;K.cw.set(K.ph,walking?.6:0,walking?0:wave,0)}}}
@@ -51,10 +57,14 @@ function scene(){busy=true;let me,outFrom,pick=0;const R7=(f,r)=>S7.ground(S7.re
  S7.show([stop,walk,out,ask,reply,front,side,done],()=>{doorSet(0);drv(0);if(me)S.remove(me);clear();busy=false;acc=0;st.mode='drive';toast('عدّيت الكمين 😮‍💨')})}
 const mission=()=>[...document.querySelectorAll('#chase,#day4,#day5,.s67')].some(e=>e.style.display==='block');
 const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C){const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;carve();
-  if(K){const on=Math.floor(now/250)%2;K.red.visible=!!on;K.blue.visible=!on}
-  if(!busy&&st.mode==='drive'){const fx=Math.sin(st.h),fz=Math.cos(st.h);
-   if(K){const dx=K.x-st.x,dz=K.z-st.z,d=Math.hypot(dx,dz);K.cw.set(0,0,2,0);if(d<16&&!mission())scene();else if(d>220)clear()}
-   else{acc+=Math.abs(st.v)*dt;if(acc>600&&Math.abs(st.v)>4&&!mission()){const x=st.x+fx*60,z=st.z+fz*60,s=STOPS[st.t];if(onRoad(x,z,0)&&!inBld(x,z,0)&&Math.hypot(x-s.px,z-s.pz)>70){setup(x,z,st.h);acc=0;toast('🚨 كمين قدامك.. هدّي!')}}}}}
+  if(!POSTS.length&&STOPS.length&&D&&st.mode!=='show')placePosts();
+  const on=Math.floor(now/250)%2;for(const p of POSTS){p.red.visible=!!on;p.blue.visible=!on}
+  if(!busy&&st.mode==='drive'){for(const p of POSTS){p.wait-=dt;const d=Math.hypot(p.x-st.x,p.z-st.z);if(d<60)p.cw.set(0,0,d<35?2:0,0);
+     if(d<13&&p.wait<=0&&!mission()){K=p;scene();break}}}}
  draw(s,c)};
-window.KAMIN={test(){setup(st.x+Math.sin(st.h)*14,st.z+Math.cos(st.h)*14,st.h)}};
+window.KAMIN={posts:POSTS,near(){let m=null;for(const p of POSTS){const d=Math.hypot(p.x-st.x,p.z-st.z);if(m===null||d<m)m=d}return m}};
+/* علامة الكمين على الخريطة الصغيرة والكبيرة */
+const mm0=window.drawMap;window.drawMap=function(){mm0();const g=$('mm').getContext('2d'),fx=Math.sin(st.h),fz=Math.cos(st.h),sc=.7;for(const p of POSTS){const dx=p.x-st.x,dz=p.z-st.z;let x=(-dx*fz+dz*fx)*sc,y=-(dx*fx+dz*fz)*sc;const d=Math.hypot(x,y);if(d>130){x*=130/d;y*=130/d}
+ g.save();g.translate(150+x,150+y);g.fillStyle='#d62828';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(0,0,13,0,7);g.fill();g.stroke();g.font='15px Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText('🚓',0,1);g.restore()}};
+const bg0=window.drawBig;window.drawBig=function(){bg0();const b=$('bigmap')||null,cv=b&&b.getContext?b:bm,g=cv.getContext('2d');for(const p of POSTS){const x=(p.x-BM.cx)*BM.z+cv.width/2,y=(p.z-BM.cz)*BM.z+cv.height/2;g.fillStyle='#d62828';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(x,y,13,0,7);g.fill();g.stroke();g.font='14px Tahoma';g.textAlign='center';g.textBaseline='middle';g.fillText('🚓',x,y+1)}g.textBaseline='alphabetic'};
 })();
