@@ -15,7 +15,22 @@ function init(){if(A||!AU.ready)return;A=AU.ctx;M=AU.m;noise=auNoiseBuf();
  const sg=G(0),fs=[[980,22,1],[1430,30,.7],[2150,18,.35]].map(([f,q,v])=>{const g=G(v*3.2,sg),b=F('bandpass',f,q,g);nz(b);return[b,f]});const hiss=G(.12,sg),hf=F('highpass',2500,.5,hiss);nz(hf);SK={g:sg,fs};
  /* عربيات حواليك */
  for(let i=0;i<3;i++){const g=G(0),l=F('lowpass',220,1,g),o=osc('sawtooth',55,l);TR.push({g,o})}
- loadRec()}
+ loadRec();street()}
+/* صوت الشارع: زحمة بعيدة، عربيات بتعدّي، كلاكسات، موتوسيكلات، ولغط ناس */
+let SG=null,VOX=[];
+async function street(){SG=G(0);const roar=(f,q,v,type)=>{const g=G(v,SG),b=F(type||'lowpass',f,q,g);nz(b);const l=osc('sine',.07+Math.random()*.11,G(v*.45,g.gain));};roar(240,.4,.55);roar(900,.6,.09,'bandpass');roar(3200,.5,.012,'bandpass');
+ for(const n of['m1','m2','m3','f1','f2','f3'])try{const r=await fetch('audio/voice_'+n+'.ogg');VOX.push(await A.decodeAudioData(await r.arrayBuffer()))}catch(e){}
+ setInterval(event,420)}
+const pan=(x,to)=>{if(!A.createStereoPanner)return to;const p=A.createStereoPanner();p.pan.value=x;p.connect(to);return p};
+function honk(t,vol,to){const f=300+Math.random()*170,l=F('lowpass',2100,.8,to),g=A.createGain();g.connect(l);const pat=[[0,.45],[0,.12,.2,.12],[0,.1,.16,.1,.32,.3]][Math.random()*3|0];g.gain.value=0;
+ for(let i=0;i<pat.length;i+=2){g.gain.setValueAtTime(0,t+pat[i]);g.gain.linearRampToValueAtTime(vol,t+pat[i]+.015);g.gain.setValueAtTime(vol,t+pat[i]+pat[i+1]);g.gain.linearRampToValueAtTime(0,t+pat[i]+pat[i+1]+.03)}
+ for(const m of[1,1.19,2.01]){const o=A.createOscillator();o.type='sawtooth';o.frequency.value=f*m;o.detune.value=Math.random()*14-7;o.connect(g);o.start(t);o.stop(t+1)}}
+function passby(t,moto){const d=moto?3.2:2.4,g=A.createGain(),side=Math.random()<.5?-1:1,p=A.createStereoPanner?A.createStereoPanner():null;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(moto?.11:.2,t+d*.5);g.gain.exponentialRampToValueAtTime(.001,t+d);if(p){p.pan.setValueAtTime(-side,t);p.pan.linearRampToValueAtTime(side,t+d);g.connect(p);p.connect(SG)}else g.connect(SG);
+ const f=F('lowpass',moto?900:600,1,g);if(moto){const o=A.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.linearRampToValueAtTime(130,t+d*.5);o.frequency.linearRampToValueAtTime(80,t+d);const am=A.createGain();am.gain.value=.6;const l=A.createOscillator();l.type='square';l.frequency.value=34;const lg=A.createGain();lg.gain.value=.4;l.connect(lg);lg.connect(am.gain);o.connect(am);am.connect(f);o.start(t);l.start(t);o.stop(t+d);l.stop(t+d)}
+ else{const s=A.createBufferSource();s.buffer=noise;s.loop=true;s.connect(f);s.start(t,Math.random());s.stop(t+d)}}
+function event(){if(!A||!SG)return;const out=st.mode==='drive'||st.mode==='board'||st.mode==='cine';set(SG.gain,out?(st.mode==='cine'?.35:.7):0,.6);if(!out)return;const t=A.currentTime,r=Math.random();
+ if(r<.07)honk(t,.03+Math.random()*.05,pan(Math.random()*1.8-.9,SG));else if(r<.13)passby(t,false);else if(r<.16)passby(t,true);
+ else if(r<.34&&VOX.length){const s=A.createBufferSource(),g=A.createGain();s.buffer=VOX[Math.random()*VOX.length|0];s.playbackRate.value=.85+Math.random()*.3;g.gain.value=.05+Math.random()*.08;s.connect(g);g.connect(pan(Math.random()*2-1,F('lowpass',2600,.5,SG)));s.start(t)}}
 /* ضربة قصيرة */
 function hit(t,dur,vol,type,f,q,f2,dest){const g=A.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);g.connect(dest||M);
  if(type==='noise'){const b=F('bandpass',f,q,g),s=A.createBufferSource();s.buffer=noise;s.connect(b);s.start(t,Math.random());s.stop(t+dur)}else{const o=A.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);o.connect(g);o.start(t);o.stop(t+dur)}}

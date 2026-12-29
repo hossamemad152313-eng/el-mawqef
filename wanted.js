@@ -19,10 +19,12 @@ function kill(g,x,z){if(busy)return false;busy=true;on=false;box.style.display='
  const around=()=>{for(const q of[...WK,...TRAFFIC.peds])if(Math.hypot(q.g.position.x-x,q.g.position.z-z)<22)q.g.visible=false};const hider=setInterval(around,200);around();
  const W=(f,y,r)=>new THREE.Vector3(x+fx*f-fz*r,y||0,z+fz*f+fx*r),cam=(a,b,l)=>()=>[W(...a),W(...b),W(...l)];
  st.v=0;st.vx=st.vz=0;st.mode='cine';if(window.SND)SND.scrape(12);
- let amb,docs=[],bed,sheet,cars2=[],a0,a1;const Q=(o)=>Object.assign({rain:false},o);
+ let amb,docs=[],bed,sheet,cars2=[],a0,a1,riders=false;const Q=(o)=>Object.assign({rain:false},o);
+ /* الركاب بينزلوا يتفرجوا */
+ const getOff=()=>{if(riders)return;riders=true;const n=Math.min(6,st.pax);if(n&&window.TALK)TALK('ped');for(let i=0;i<n;i++){const p=add(mkPhoto()),q=S7.ground(S7.rel(1.2-i*.8,0,2.2+(i%2)*.55));p.position.copy(q);p.rotation.y=Math.atan2(x-q.x,z-q.z);p.userData.cw.set(0,0,0,0)}};
  S7.show([
-  Q({who:'حسام',text:'يا نهار أسود.. <b>ده مابيتحركش!</b>',dur:4200,cam:cam([3,3.5,2.6],[2.2,2.4,2],[0,.2,0])}),
-  Q({text:'🚑 الإسعاف وصلت.',dur:4200,go:()=>{amb=add(inst1('ambuE').g);lights(amb);amb.rotation.y=h+Math.PI;a0=W(34,0,1.2);a1=W(8,0,1.2);amb.position.copy(a0)},tick:(k,dt)=>{amb.position.lerpVectors(a0,a1,Math.min(1,k*1.25));siren(.12,dt)},cam:cam([-3,2.6,6],[-2,2.2,5],[9,1,0])}),
+  Q({who:'حسام',text:'يا نهار أسود.. <b>ده مابيتحركش!</b>',dur:4200,cam:cam([3,3.5,2.6],[2.2,2.4,2],[0,.2,0]),go:()=>setTimeout(getOff,900)}),
+  Q({text:'🚑 الإسعاف وصلت.',dur:4200,go:()=>{getOff();amb=add(inst1('ambuE').g);lights(amb);amb.rotation.y=h+Math.PI;a0=W(34,0,1.2);a1=W(8,0,1.2);amb.position.copy(a0)},tick:(k,dt)=>{amb.position.lerpVectors(a0,a1,Math.min(1,k*1.25));siren(.12,dt)},cam:cam([-3,2.6,6],[-2,2.2,5],[9,1,0])}),
   Q({who:'الدكتور',text:'بسرعة.. هاتوا النقالة!',dur:4200,go:()=>{docs=[person(0xf2f5f7),person(0x9fd0e8)];bed=add(new THREE.Group());bed.add(new THREE.Mesh(new THREE.BoxGeometry(.75,.1,1.95),L(0xc9ced6)));bed.position.copy(W(1,.55,-.9))},
     tick:k=>{docs.forEach((d,i)=>walk(d,W(7,0,2.4+i*.5),W(i?-1.2:1.2,0,-.2),k*1.2))},cam:cam([4,2.6,7],[2.5,2,5],[1,.8,0])}),
   Q({text:'غطّوه.. وشالوه على النقالة.',dur:4600,go:()=>{g.visible=false;sheet=new THREE.Mesh(new THREE.BoxGeometry(.6,.32,1.75),L(0xffffff));sheet.position.y=.2;bed.add(sheet)},
