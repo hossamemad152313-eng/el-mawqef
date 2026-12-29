@@ -1,0 +1,48 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Copy game files
+        run: |
+          mkdir www
+          node -e "const fs=require('fs'),p=require('path');for(const f of require('./offline.json')){if(fs.existsSync(f)){fs.mkdirSync(p.dirname('www/'+f),{recursive:true});fs.copyFileSync(f,'www/'+f)}}"
+          cp offline.json www/
+          printf '{"appId":"com.mawqef.microbus","appName":"الموقف","webDir":"www","server":{"androidScheme":"https"}}' > capacitor.config.json
+          npm init -y >/dev/null
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap add android
+      - name: Icon, landscape, fullscreen
+        run: |
+          res=android/app/src/main/res
+          rm -rf $res/mipmap-anydpi-v26
+          for s in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do convert icon-512.png -resize ${s#*:}x${s#*:} $res/mipmap-${s%:*}/$n.png; done
+          done
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</style>#<item name="android:windowFullscreen">true</item></style>#g' $res/values/styles.xml
+          sed -i "s/versionCode 1/versionCode ${GITHUB_RUN_NUMBER}/" android/app/build.gradle
+      # نفس مفتاح التوقيع كل مرة عشان التحديث يتثبّت فوق القديم
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: mawqef-debug-keystore-v1 }
+      - name: Build APK
+        run: |
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../mawqef.apk
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android >/dev/null 2>&1 || gh release create android --title "تطبيق الموقف للأندرويد" --notes "نزّل mawqef.apk وثبّته"
+          gh release upload android mawqef.apk --clobber
