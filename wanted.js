@@ -13,6 +13,9 @@ const police=()=>{const c=inst1('policeE').g;return add(c)};
 function kill(g,x,z){if(busy)return false;busy=true;on=false;box.style.display='none';cleanup();cops=[];
  const h=st.h,fx=Math.sin(h),fz=Math.cos(h),thr=(BINST?BINST.l:4.5)/2+2.4;x=st.x+fx*thr;z=st.z+fz*thr;   /* اتقذف قدام العربية */
  g.userData.cw.fall=1;g.userData.cw.set(0,0,0,0);g.position.set(x,.08,z);objs.push(g);
+ let bloodOn=true;try{bloodOn=localStorage.getItem('mawqef.blood')!=='0'}catch(e){}
+ if(bloodOn){const pool=add(new THREE.Group()),bm=new THREE.MeshBasicMaterial({color:0x5a0307,transparent:true,opacity:.9,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8});
+  [[0,0,.55],[.45,.2,.33],[-.35,.3,.26],[.2,-.42,.22],[.85,-.1,.12]].forEach(([a,b,r])=>{const d=new THREE.Mesh(new THREE.CircleGeometry(r,18),bm);d.rotation.x=-Math.PI/2;d.position.set(a,0,b);pool.add(d)});pool.position.set(x-fz*.2,.11,z+fx*.2);pool.scale.setScalar(.2);const gr=setInterval(()=>{const k=Math.min(1.25,pool.scale.x+.06);pool.scale.setScalar(k);if(k>=1.25||!pool.parent)clearInterval(gr)},200)}
  const around=()=>{for(const q of[...WK,...TRAFFIC.peds])if(Math.hypot(q.g.position.x-x,q.g.position.z-z)<22)q.g.visible=false};const hider=setInterval(around,200);around();
  const W=(f,y,r)=>new THREE.Vector3(x+fx*f-fz*r,y||0,z+fz*f+fx*r),cam=(a,b,l)=>()=>[W(...a),W(...b),W(...l)];
  st.v=0;st.vx=st.vz=0;st.mode='cine';if(window.SND)SND.scrape(12);

@@ -17,12 +17,13 @@ function apply(h){let i=0;while(i<K.length-2&&K[i+1][0]<=h)i++;const a=K[i],b=K[
  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#'+mix(a[1],b[1],t).getHexString());gr.addColorStop(.8,'#'+mix(a[2],b[2],t).getHexString());g.fillStyle=gr;g.fillRect(0,0,2,256);sky.needsUpdate=true;
  fog.color.copy(mix(a[3],b[3],t));return{hemi:a[4]+(b[4]-a[4])*t,sun:a[5]+(b[5]-a[5])*t,col:mix(a[6],b[6],t)}}
 let L=null,MODE='auto';try{MODE=localStorage.getItem('mawqef.dn')||'auto'}catch(e){}
-/* إعدادات: الوقت والمزيكا */
+/* إعدادات */
 function row(label,id,list,cur,pick){const r=document.createElement('div');r.className='srow';r.innerHTML='<label>'+label+'</label><div class="seg" id="'+id+'">'+list.map(o=>'<button data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
  const box=document.getElementById('setbox');box.insertBefore(r,box.lastElementChild);const mark=v=>r.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));mark(cur);r.querySelectorAll('button').forEach(b=>b.onclick=()=>{mark(b.dataset.v);pick(b.dataset.v)})}
 row('الوقت','sDn',[['auto','تلقائي'],['day','نهار'],['night','ليل']],MODE,v=>{MODE=v;cur=-1;L=null;try{localStorage.setItem('mawqef.dn',v)}catch(e){}});
-let mu='1';try{mu=localStorage.getItem('mawqef.music')==='0'?'0':'1'}catch(e){}
-row('المزيكا','sMus',[['1','شغالة'],['0','مقفولة']],mu,v=>{if(window.SND)SND.setMusic(v==='1');else try{localStorage.setItem('mawqef.music',v)}catch(e){}});
+let bl='1',tk='1';try{bl=localStorage.getItem('mawqef.blood')==='0'?'0':'1';tk=localStorage.getItem('mawqef.talk')==='0'?'0':'1'}catch(e){}
+row('كلام الناس','sTalk',[['1','شغال'],['0','مقفول']],tk,v=>{try{localStorage.setItem('mawqef.talk',v)}catch(e){}});
+row('الدم في الحوادث','sBlood',[['1','ظاهر'],['0','مخفي']],bl,v=>{try{localStorage.setItem('mawqef.blood',v)}catch(e){}});
 const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C&&st.mode!=='show'){const d=new Date(),h=window.DN_HOUR!==undefined?window.DN_HOUR:MODE==='day'?12:MODE==='night'?22:d.getHours()+d.getMinutes()/60;
   if(Math.abs(h-cur)>.02||!L){cur=h;L=apply(h)}
   S.background=sky;S.fog=fog;R.toneMappingExposure=.5+.45*Math.min(1,Math.max(0,L.sun-.16)/1.2);HEMI.intensity=L.hemi;sun.intensity=L.sun;sun.color.copy(L.col);

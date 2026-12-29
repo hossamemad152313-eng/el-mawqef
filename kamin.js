@@ -52,9 +52,12 @@ function scene(){busy=true;let me,outFrom,pick=0;const R7=(f,r)=>S7.ground(S7.re
   go:()=>{if(pick===1){st.money=Math.max(0,st.money-200);save()}},tick:()=>K.cw.set(0,0,pick===2?2:1,0),cam:shot([2.8,1.75,-4.4],[2.5,1.7,-4],[1.3,1.4,-2.6])});
  const front=step('','(بيلف حوالين العربية.. خطوة خطوة)',move(()=>R7(5,0),busAt,0,1.1),shot([11,3,3],[9,2.6,4],[2,1,0]),3000);
  const side=step('','الباب بيتفتح.. حسام ماسك نفسه.',move(()=>R7(-.3,2.7),()=>S7.rel(-.3,0,0),1,1.4),shot([4,2,6.5],[2.6,1.8,5],[-.3,1,1]),4200);
- const t0=side.tick;side.tick=k=>{t0(k);doorSet(Math.min(1,Math.max(0,k*2-.6)));if(me)me.visible=false};
+ let riders=[];const g0=side.go;side.go=()=>{g0();const n=Math.min(6,st.pax);for(let i=0;i<n;i++){const p=mkPhoto();p.visible=false;S.add(p);riders.push({p,a:S7.ground(S7.rel(-.3,0,1.1)),b:S7.ground(S7.rel(1.6-i*.85,0,2.3+(i%2)*.5))})}if(n&&window.TALK)TALK('kaminOut')};
+ const ride=(k,back)=>riders.forEach((r,i)=>{const u=Math.max(0,Math.min(1,k*2.2-i*.18)),from=back?r.b:r.a,to=back?r.a:r.b;r.p.visible=back?u<.98:u>0;r.p.position.lerpVectors(from,to,u);const d=u>0&&u<1?to.clone().sub(from):S7.rel(0,0,0).sub(r.p.position);r.p.rotation.y=Math.atan2(d.x,d.z);r.p.userData.cw.set(u*14,u>0&&u<1?.6:0,0,0)});
+ const t0=side.tick;side.tick=k=>{t0(k);ride(Math.max(0,k-.35)*1.5,false);doorSet(Math.min(1,Math.max(0,k*2-.6)));if(me)me.visible=false};
  const done=step('أمين الشرطة','«..(بيبص جوه كتير).. <b>هدوم غسيل؟</b> ماشي. اتوكل على الله، والمرة الجاية مش هعدّيها.»',move(()=>R7(1,3.6),()=>S7.rel(0,0,0),2,2),shot([5,2,7],[6,2.4,8],[0,1,1]));
- S7.show([stop,walk,out,ask,reply,front,side,done],()=>{doorSet(0);drv(0);if(me)S.remove(me);clear();busy=false;acc=0;st.mode='drive';toast('عدّيت الكمين 😮‍💨')})}
+ done.tick=(()=>{const d0=done.tick;return k=>{d0(k);ride(k,true)}})();
+ S7.show([stop,walk,out,ask,reply,front,side,done],()=>{riders.forEach(r=>S.remove(r.p));doorSet(0);drv(0);if(me)S.remove(me);clear();busy=false;acc=0;st.mode='drive';toast('عدّيت الكمين 😮‍💨')})}
 const mission=()=>[...document.querySelectorAll('#chase,#day4,#day5,#wanted,.s67')].some(e=>e.style.display==='block');
 const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C){const now=performance.now(),dt=Math.min(.2,(now-last)/1000);last=now;carve();
   if(!POSTS.length&&STOPS.length&&D&&st.mode!=='show')placePosts();

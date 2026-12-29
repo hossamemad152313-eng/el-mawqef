@@ -30,6 +30,10 @@ function busHits(x,z){if(!BINST)return false;const fx=Math.sin(st.h),fz=Math.cos
 const walk0=window.walkStep;window.walkStep=function(w,dt){if(w.down>0){fallAnim(w,dt);return}if(dt&&w.g.visible&&st.mode==='drive'&&Math.abs(st.v)>1.5&&busHits(w.x,w.z)){strike(w,WK,150);return}walk0(w,dt)};
 function spawnPed(sig){const a=sig.j.arms[Math.random()*sig.j.arms.length|0],j=sig.j;if(phase(j,a.axis)!=='r')return;const g=mkPerson();S.add(g);const side=Math.random()<.5?1:-1,d=j.r+1.6,half=a.w/2+1.4;
  peds.push({g,cx:j.x+a.dx*d,cz:j.z+a.dz*d,sx:a.dz*side,sz:-a.dx*side,s:-half,half,ph:0,down:0,sp:1.6+Math.random()*.5,x:0,z:0})}
+/* ناس بتعدّي قدامك في نص الشارع (من غير إشارة) */
+let jwT=9;
+function jaywalk(dt){if(st.mode!=='drive'||Math.abs(st.v)<5)return;jwT-=dt;if(jwT>0)return;const fx=Math.sin(st.h),fz=Math.cos(st.h),d=32+Math.random()*16,x=st.x+fx*d,z=st.z+fz*d;if(!onRoad(x,z,0)){jwT=1;return}jwT=11+Math.random()*10;
+ const g=mkPerson();S.add(g);const side=Math.random()<.5?1:-1,sx=-fz*side,sz=fx*side;peds.push({g,cx:x,cz:z,sx,sz,s:-7,half:8,ph:0,down:0,sp:1.9,x,z});if(window.TALK)TALK('jay')}
 function pedStep(dt){for(let i=peds.length-1;i>=0;i--){const q=peds[i];if(!fallAnim(q,dt)){const blocked=st.mode==='drive'&&busHits(q.cx+q.sx*(q.s+.6),q.cz+q.sz*(q.s+.6))&&Math.abs(st.v)<1.5;if(!blocked){q.s+=q.sp*dt;q.ph+=q.sp*dt*4.6}q.g.userData.cw.set(q.ph,blocked?0:.55,0,0)}
   q.x=q.cx+q.sx*q.s;q.z=q.cz+q.sz*q.s;q.g.position.set(q.x,.06,q.z);q.g.rotation.y=Math.atan2(q.sx,q.sz);
   if(!(q.down>0)&&st.mode==='drive'&&Math.abs(st.v)>1.5&&busHits(q.x,q.z)){strike(q,peds,200);if(!peds.includes(q))continue}
@@ -46,7 +50,7 @@ const draw=R.render.bind(R);R.render=(s,c)=>{if(s===S&&c===C){const now=performa
    for(const l of live){for(const m of l.lamps){const p=phase(l.j,m.axis),on=p==='r'?0:p==='y'?1:2;m.l.forEach((x,i)=>x.s.material.color.copy(x.c).multiplyScalar(i===on?1:.16))}
      const d=Math.hypot(l.j.x-st.x,l.j.z-st.z);if(d<100){const go=phase(l.j,0)==='g';l.cw.set(0,0,go?1:2,0);l.cop.rotation.y=Math.atan2(l.j.arms[0].dx,l.j.arms[0].dz)+(go?Math.PI/2:0)}}
    const free=st.mode==='drive';if(free&&peds.length<10&&Math.random()<dt*1.4){const near=live.filter(l=>Math.hypot(l.j.x-st.x,l.j.z-st.z)<110);if(near.length)spawnPed(near[Math.random()*near.length|0])}
-   pedStep(dt);
+   jaywalk(dt);pedStep(dt);
    /* كسر الإشارة */
    for(const l of live){const j=l.j,dx=j.x-st.x,dz=j.z-st.z,d=Math.hypot(dx,dz),stop=j.r+2.4,fx=Math.sin(st.h),fz=Math.cos(st.h);
     if(free&&j.prev!==undefined&&j.prev>=stop&&d<stop&&st.v>3&&(dx*fx+dz*fz)/d>.8&&phase(j,j.axis(fx,fz))==='r')fine(100,'🚦 كسرت الإشارة!');j.prev=d}}}

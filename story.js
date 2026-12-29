@@ -329,3 +329,12 @@ S7.tick=()=>{tick();const now=performance.now(),dt=Math.min(.2,(now-last)/1000);
  if(run===7&&far<20&&Math.abs(st.v)<4){finale();return}
  box.style.display='block';const h='<b style="color:#ff7b7b">'+(run===6?'اهرب بالعقد!':'وصّل العقد للقسم')+'</b><br>المسافة منهم: '+Math.round(gap)+' م '+(gap<12?'⚠️':'')+'<br>'+(run===6?'فاضل: '+Math.ceil(40-t)+' ثانية':'للقسم: '+Math.round(far)+' م');if(h!==html){html=h;box.innerHTML=h}};
 })();
+
+/* آخر حفظ أو من الأول: من شاشة البداية ومن الإعدادات */
+(()=>{const Q=window.STORY.Q,day=()=>{let d=1;while(d<7&&Q['day'+d])d++;return d},label=()=>Q.day7?'القصة خلصت':Q.intro?'آخر حفظ: اليوم '+day():'لسه ما بدأتش';
+ const restart=()=>{try{localStorage.removeItem('mawqef.story')}catch(e){}location.reload()};
+ /* تأكيد بالضغط مرتين */
+ const twice=b=>{let armed=0;b.onclick=e=>{e.preventDefault();if(armed)return restart();armed=1;b.textContent='متأكد؟ دوس تاني';setTimeout(()=>{armed=0;b.textContent='🔁 ابدأ القصة من الأول'},3000)}};
+ const go=document.getElementById('go');if(Q.intro){go.textContent='▶️ كمّل ('+label()+')';const b=document.createElement('button');b.id='again';b.textContent='🔁 ابدأ القصة من الأول';b.style.cssText='margin-top:8px;background:rgba(0,0,0,.55);color:#fff;border:2px solid #fff6;border-radius:12px;padding:6px 16px;font:inherit;font-size:13px';go.insertAdjacentElement('afterend',b);twice(b)}
+ const box=document.getElementById('setbox'),r=document.createElement('div');r.className='srow';r.innerHTML='<label>'+label()+'</label><div class="seg"><button id="sAgain">🔁 ابدأ القصة من الأول</button></div>';box.insertBefore(r,box.lastElementChild);twice(r.querySelector('button'));
+ document.getElementById('gearbtn').addEventListener('click',()=>r.querySelector('label').textContent=label())})();
