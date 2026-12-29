@@ -195,6 +195,7 @@ function upgrade(o){
   if(isMap(m,'ground/asphalt.jpg'))kind='asphalt';
   else if(isMap(m,'ground/stone.jpg'))kind='stone';
   if(!kind)return;
+  if(kind==='asphalt')return;   /* الأسفلت زي ما هو في اللعبة — مش بنلمسه */
   var key=m.uuid+kind;
   var nm=MADE[key];
   if(!nm){
@@ -211,7 +212,7 @@ function upgrade(o){
       nm.roughness=.95;nm.color.multiplyScalar(.85);
     }else{
       nm.normalMap=MM.pavN;nm.normalMap.repeat.set(1,1);
-      nm.roughness=.9;nm.color.multiplyScalar(.62);
+      nm.roughness=.9;nm.color.multiplyScalar(.82);
     }
     /* ننقل إعدادات مهمة من المادة القديمة */
     nm.side=m.side;nm.transparent=m.transparent;nm.opacity=m.opacity;
