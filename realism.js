@@ -200,7 +200,7 @@ function upgrade(o){
   if(!nm){
     var MM=maps();
     nm=new THREE.MeshStandardMaterial({
-      map:m.map,
+      map:(kind==='asphalt'?MM.asp:MM.pav),
       color:m.color?m.color.clone():new THREE.Color(0xffffff),
       metalness:0, roughness:1,
       envMapIntensity:.35
@@ -208,10 +208,10 @@ function upgrade(o){
     if(kind==='asphalt'){
       nm.normalMap=MM.aspN;nm.normalMap.repeat.set(3,3);
       nm.roughnessMap=MM.aspR;nm.roughnessMap.repeat.set(2,2);
-      nm.roughness=.95;nm.color.multiplyScalar(.95);
+      nm.roughness=.95;nm.color.multiplyScalar(.85);
     }else{
       nm.normalMap=MM.pavN;nm.normalMap.repeat.set(1,1);
-      nm.roughness=.9;nm.color.multiplyScalar(.8);
+      nm.roughness=.9;nm.color.multiplyScalar(.62);
     }
     /* ننقل إعدادات مهمة من المادة القديمة */
     nm.side=m.side;nm.transparent=m.transparent;nm.opacity=m.opacity;
