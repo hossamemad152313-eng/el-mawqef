@@ -320,7 +320,7 @@ function stationSign(s){
     var p=o.geometry.parameters;
     if(p&&Math.abs(p.width-3.4)<.01&&Math.abs(p.height-.85)<.01)old=o;
   });
-  if(old)old.visible=false;
+  if(false&&old)old.visible=false;
   var W=768,H=256,c=CV(W,H),g=c.getContext('2d');
   g.fillStyle='#0a3a86';g.fillRect(0,0,W,H);
   var gr=g.createLinearGradient(0,0,0,H);
