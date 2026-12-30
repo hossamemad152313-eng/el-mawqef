@@ -387,7 +387,7 @@ function buildWet(){
 
 /* ---------- الضباب ---------- */
 function fogApply(){
- if(!W.fog)return;
+ if(!W.on||!W.fog)return;
  if(!S.fog||!S.fog.isFog)return;
  var m=st&&st.mode;
  if(m==='show'||m==='garout'||m==='load')return;   /* مشهد الجراج/القصة له ضبابه */
