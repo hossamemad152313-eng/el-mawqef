@@ -623,7 +623,7 @@ window.__REAL={
 (function(){
  if(typeof window.SKY_DATA!=='string')return;
  var q=(new URLSearchParams(location.search)).get('sky');
- var on=q!=='0';
+ var on=q==='1';
  var origBg=S.background, origEnv=S.environment, pm=null;
  var img=new Image();
  img.onload=function(){
