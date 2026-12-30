@@ -554,15 +554,15 @@ var AOTEX=null,AOMAT=null,_aoV=new THREE.Vector3();
 function aoTexMake(){
  var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');
  var r=g.createRadialGradient(64,64,6,64,64,62);
- r.addColorStop(0,'rgba(0,0,0,0.80)');r.addColorStop(.45,'rgba(0,0,0,0.42)');r.addColorStop(1,'rgba(0,0,0,0)');
+ r.addColorStop(0,'rgba(0,0,0,0.92)');r.addColorStop(.32,'rgba(0,0,0,0.50)');r.addColorStop(.72,'rgba(0,0,0,0.12)');r.addColorStop(1,'rgba(0,0,0,0)');
  g.fillStyle=r;g.fillRect(0,0,128,128);var t2=new THREE.CanvasTexture(c);t2.needsUpdate=true;return t2;
 }
 function aoAdd(root,w,d,gy){
  if(!AOTEX){AOTEX=aoTexMake();}
- if(!AOMAT){AOMAT=new THREE.MeshBasicMaterial({map:AOTEX,transparent:true,depthWrite:false,color:0x000000,opacity:0.72,fog:true});}
+ if(!AOMAT){AOMAT=new THREE.MeshBasicMaterial({map:AOTEX,transparent:true,depthWrite:false,color:0x000000,opacity:0.66,fog:true});}
  var h=new THREE.Object3D();
  var m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),AOMAT);
- m.rotation.x=-Math.PI/2;m.scale.set(Math.max(1.1,w*1.30),Math.max(1.1,d*1.30),1);
+ m.rotation.x=-Math.PI/2;m.scale.set(Math.min(4.5,Math.max(0.8,w*0.80)),Math.min(4.5,Math.max(0.8,d*0.80)),1);
  m.renderOrder=1;m.frustumCulled=false;
  h.add(m);h.position.y=(gy||0)+0.012;h.visible=AO.on;S.add(h);
  AO.list.push({root:root,h:h,gy:(gy||0)});return h;
