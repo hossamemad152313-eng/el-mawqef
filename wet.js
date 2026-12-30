@@ -212,10 +212,10 @@ var rayRT=null,raysMat=null,compMat=null,qScene=null,qCam=null,qMesh=null;
 function raysBuild(){
  raysMat=new THREE.ShaderMaterial({
   uniforms:{tSrc:{value:null},uSun:{value:new THREE.Vector2(.5,.8)},uStr:{value:0.9},
-   uThr:{value:0.72},uTint:{value:new THREE.Color(0xffe6b8)}},
+   uThr:{value:0.55},uVis:{value:0},uTint:{value:new THREE.Color(0xffe6b8)}},
   vertexShader:VS_Q,
   fragmentShader:[
-  'varying vec2 vUv;uniform sampler2D tSrc;uniform vec2 uSun;uniform float uStr;uniform float uThr;uniform vec3 uTint;',
+  'varying vec2 vUv;uniform sampler2D tSrc;uniform vec2 uSun;uniform float uStr;uniform float uThr;uniform float uVis;uniform vec3 uTint;',
   'void main(){',
   ' vec2 d=uSun-vUv;',
   ' vec2 st=d/9.0;',
@@ -229,7 +229,7 @@ function raysBuild(){
   '  acc+=c*k*w; wsum+=w;',
   ' }',
   ' acc/=max(wsum,0.001);',
-  ' float vis=smoothstep(uThr-0.10,uThr+0.14,dot(texture2D(tSrc,uSun).rgb,vec3(0.299,0.587,0.114)));',
+  ' float vis=uVis;',
   ' float fall=1.0-clamp(length(d)*1.25,0.0,1.0);',
   ' gl_FragColor=vec4(acc*uTint*uStr*vis*fall,1.0);',
   '}'].join('\n'),
@@ -276,7 +276,7 @@ function sunUpdate(){
  _sv.project(C);
  var front=_sv.z<1;
  raysMat.uniforms.uSun.value.set(_sv.x*0.5+0.5,_sv.y*0.5+0.5);
- sunVis=front?Math.max(0,Math.min(1,(sun.intensity-0.35)/1.1)):0;
+ sunVis=front?Math.max(0,Math.min(1,(sun.intensity-0.35)/1.1)):0; if(raysMat)raysMat.uniforms.uVis.value=sunVis;
  if(sunSprite){
   sunSprite.visible=front&&sunVis>0.01;
   sunSprite.position.copy(C.position).addScaledVector(sunDir,420);
@@ -506,7 +506,7 @@ var inner=R.render.bind(R);
 R.render=function(sc,cc){
  var t0=performance.now();
  try{frame(sc,cc);}catch(e){err('frame: '+(e&&e.message))}
- var useRays=W.ok&&W.on&&W.rays&&raysMat&&sunVis>0.01;
+ var useRays=W.ok&&W.rays&&raysMat&&sunVis>0.01;
  if(!useRays){ inner(sc,cc); if(W.showRT)try{dbgBlit()}catch(e){}; return; }
  /* نجيب صورة الفريم في رتشر بدل الشاشة، نحسب الأشعة، وبعدين نطلعها */
  try{
