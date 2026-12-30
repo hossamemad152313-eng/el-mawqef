@@ -484,6 +484,7 @@ function boot(){
   window.__REAL_ERR=[];
   function step(n,f){try{f()}catch(e){window.__REAL_ERR.push(n+': '+(e&&e.message))}}
   step('grade',grade);
+  step('soft',function(){softApply();softUI();});
   step('env',buildEnv);
   step('ground',upgradeGround);
 
@@ -518,6 +519,34 @@ if(P.get('fps')==='1'){
 var draw=R.render.bind(R);
 R.render=function(sc,cc){ try{tick()}catch(e){} draw(sc,cc); };
 
+/* ===================== 9) soft shadows (toggle, off by default) ===================== */
+var SOFT={on:P.get('soft')==='1'};
+function softApply(){
+ var on=SOFT.on;
+ var type=on?THREE.VSMShadowMap:THREE.PCFSoftShadowMap;
+ try{
+  if(R.shadowMap.type!==type){
+   R.shadowMap.type=type;R.shadowMap.needsUpdate=true;
+   sun.shadow.radius=on?4.5:1;
+   if('blurSamples' in sun.shadow)sun.shadow.blurSamples=on?12:1;
+   sun.shadow.mapSize.set(on?2048:1536,on?2048:1536);
+   if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+   S.traverse(function(o){if(o.isMesh&&o.material){var a=Array.isArray(o.material)?o.material:[o.material];for(var i=0;i<a.length;i++)if(a[i])a[i].needsUpdate=true;}});
+  }
+ }catch(e){if(window.__REAL_ERR)window.__REAL_ERR.push('soft: '+(e&&e.message))}
+}
+function softUI(){
+ try{
+  var b=document.createElement('button');
+  b.id='softbtn';
+  b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 14px);top:calc(280px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;border:3px solid #ffc61a;background:rgba(20,22,28,.72);color:#fff;font:bold 11px Tahoma,Arial;z-index:7;padding:0';
+  function paint(){b.textContent='ظل ناعم';b.style.opacity=SOFT.on?'1':'.38';}
+  b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();SOFT.on=!SOFT.on;softApply();paint();};
+  paint();document.body.appendChild(b);
+ }catch(e){}
+}
+window.__SOFT={state:function(){return {on:SOFT.on,type:R.shadowMap.type,map:sun.shadow.mapSize.x,radius:sun.shadow.radius};},
+ set:function(v){SOFT.on=!!v;softApply();return this.state();}};
 window.__REAL={
   on:true, counts:COUNT,
   fps:function(){return {fps:FPS,calls:R.info.render.calls,tris:R.info.render.triangles,pr:R.getPixelRatio()};},
