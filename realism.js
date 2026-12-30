@@ -631,7 +631,7 @@ window.__REAL={
   t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;
   var mat=new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false,toneMapped:false});
   var dome=new THREE.Mesh(new THREE.SphereGeometry(1700,40,20),mat);
-  dome.rotation.y=1.893;dome.frustumCulled=false;dome.renderOrder=-1;S.add(dome);
+  dome.rotation.y=5.305;dome.frustumCulled=false;dome.renderOrder=-1;S.add(dome);
   function apply(v){
    on=v;dome.visible=v;
    if(v){S.background=null;
