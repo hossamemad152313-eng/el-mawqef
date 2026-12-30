@@ -26,6 +26,7 @@ jobs:
       - name: Icon, landscape, fullscreen
         run: |
           res=android/app/src/main/res
+          command -v convert >/dev/null || { sudo apt-get update && sudo apt-get install -y imagemagick; }
           rm -rf $res/mipmap-anydpi-v26
           for s in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             for n in ic_launcher ic_launcher_round ic_launcher_foreground; do convert icon-512.png -resize ${s#*:}x${s#*:} $res/mipmap-${s%:*}/$n.png; done
