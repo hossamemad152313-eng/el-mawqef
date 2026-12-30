@@ -631,15 +631,15 @@ window.__REAL={
   t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;
   var mat=new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false});
   var dome=new THREE.Mesh(new THREE.SphereGeometry(1700,40,20),mat);
-  dome.rotation.y=Math.PI;dome.frustumCulled=false;dome.renderOrder=-1;S.add(dome);
+  dome.rotation.y=1.893;dome.frustumCulled=false;dome.renderOrder=-1;S.add(dome);
   function apply(v){
    on=v;dome.visible=v;
    if(v){S.background=null;
-    try{if(!pm){pm=new THREE.PMREMGenerator(R);pm.compileEquirectangularShader();}
-     if(!S.userData._sky)S.userData._sky=pm.fromEquirectangular(t).texture;
-     S.environment=S.userData._sky;
+    try{
+     
+     
     }catch(e){window.__SKY_ERR=e.message;}
-   } else {S.background=origBg;S.environment=origEnv;}
+   } else {S.background=origBg;}
    if(window.__SKYB)window.__SKYB.style.background=v?'rgba(60,120,200,.75)':'rgba(0,0,0,.35)';
   }
   var b=document.createElement('button');b.id='skybtn';b.textContent='سما';
