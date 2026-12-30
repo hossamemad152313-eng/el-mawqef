@@ -618,3 +618,37 @@ window.__REAL={
   });}
 };
 })();
+
+/* ===================== 4) سما حقيقية ===================== */
+(function(){
+ if(typeof window.SKY_DATA!=='string')return;
+ var q=(new URLSearchParams(location.search)).get('sky');
+ var on=q!=='0';
+ var origBg=S.background, origEnv=S.environment, pm=null;
+ var img=new Image();
+ img.onload=function(){
+  var t=new THREE.Texture(img);t.needsUpdate=true;t.mapping=THREE.EquirectangularReflectionMapping;
+  t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;
+  var mat=new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false,depthWrite:false});
+  var dome=new THREE.Mesh(new THREE.SphereGeometry(1700,40,20),mat);
+  dome.rotation.y=Math.PI;dome.frustumCulled=false;dome.renderOrder=-1;S.add(dome);
+  function apply(v){
+   on=v;dome.visible=v;
+   if(v){S.background=null;
+    try{if(!pm){pm=new THREE.PMREMGenerator(R);pm.compileEquirectangularShader();}
+     if(!S.userData._sky)S.userData._sky=pm.fromEquirectangular(t).texture;
+     S.environment=S.userData._sky;
+    }catch(e){window.__SKY_ERR=e.message;}
+   } else {S.background=origBg;S.environment=origEnv;}
+   if(window.__SKYB)window.__SKYB.style.background=v?'rgba(60,120,200,.75)':'rgba(0,0,0,.35)';
+  }
+  var b=document.createElement('button');b.id='skybtn';b.textContent='سما';
+  b.style.cssText='position:fixed;left:8px;top:400px;z-index:99;width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font-size:14px;font-weight:bold';
+  b.onclick=function(){apply(!on);};
+  document.body.appendChild(b);window.__SKYB=b;
+  window.__SKY={state:function(){return {ok:1,on:on,ready:true,w:img.width,h:img.height}},set:function(v){apply(v);}};
+  apply(on);
+ };
+ img.onerror=function(){window.__SKY={state:function(){return {ok:0,err:'img load failed'}}};};
+ img.src=window.SKY_DATA;
+})();
