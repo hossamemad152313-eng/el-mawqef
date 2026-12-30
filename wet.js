@@ -23,7 +23,7 @@ var W={on:Q('wet','1')!=='0',
  FOGN:80, FOGF:500,
  reflScale:2, rayScale:4,       /* انعكاس بنص العرض، أشعة بربع العرض */
  reflFar:160, reflEvery:1, frameNo:0,
- planeSZ:400, tile:40, showRT:Q('showrt',''),
+ planeSZ:400, tile:40, showRT:Q('showrt',''),look:null,
  reflAlpha:1.0,
  lastCam:new THREE.Vector3(1e9,1e9,1e9), lastQuat:new THREE.Quaternion(),
  reflSkip:0, reflDrawn:0, lastReflT:0, measure:Q('measure','0')==='1',
@@ -298,6 +298,12 @@ function camLock(){
   camSet=true;
  }
  var fx=Math.sin(st.h), fz=Math.cos(st.h);
+ if(W.look&&W.look.length===6){
+  C.position.set(W.look[0],W.look[1],W.look[2]);
+  C.lookAt(W.look[3],W.look[4],W.look[5]);
+  C.updateMatrixWorld();
+  return;
+ }
  if(W.camLock==='st1'){
   /* نجمّد كاميرا اللعبة نفسها على أول فريم سواقة — نفس الكادر بالحرف قبل/بعد */
   if(!camFrozen&&st.mode==='drive'){
