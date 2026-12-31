@@ -608,7 +608,7 @@ window.__AO={state:function(){return {on:AO.on,n:AO.list.length};},
    الحل هنا: طبقة تباين إجرائية (بقع رطوبة + خطوط مطر + حبيبة) بتتضارب
    (multiply) جوّه خامة الوش نفسها — صفر تكلفة وقت الرسم، نفس عدد الـ draw calls.
    ?gr=0 يطفيها. */
-var GR={on:P.get('gr')==='1',M:{},N:null,tex:[],done:0};   /* مقفول افتراضياً — قوة التباين لسه مش متظبطة */
+var GR={on:P.get('gr')!=='0',M:{},N:null,tex:[],done:0,k:0.45,st:0.2};  /* k=قوة الطبقة، st=وزن خطوط المطر (متظبطة 31 ديسمبر) */
 function grNoise(){
   var S=512,c=CV(S,S),g=c.getContext('2d');
   g.fillStyle='#ffffff';g.fillRect(0,0,S,S);
@@ -617,7 +617,7 @@ function grNoise(){
   for(i=0;i<110;i++){x=Math.random()*S;y=Math.random()*S;r=rr(8,64);
     blob(g,S,x,y,r,'rgba(0,0,0,'+rr(.05,.17).toFixed(3)+')');}
   /* خطوط مطر نازلة */
-  for(i=0;i<80;i++){x=Math.random()*S;var w=rr(1.5,7),y0=Math.random()*S,h=rr(40,300),a=rr(.04,.13);
+  for(i=0;i<80;i++){x=Math.random()*S;var w=rr(1.5,7),y0=Math.random()*S,h=rr(40,300),a=rr(.04,.13)*GR.st;
     var lg=g.createLinearGradient(0,y0,0,y0+h);
     lg.addColorStop(0,'rgba(0,0,0,'+a.toFixed(3)+')');lg.addColorStop(1,'rgba(0,0,0,0)');
     g.fillStyle=lg;g.fillRect(x,y0,w,h);g.fillRect(x-S,y0,w,h);}
@@ -634,7 +634,7 @@ function grComposite(src){
   var c=CV(w,h),g=c.getContext('2d');
   g.drawImage(src,0,0,w,h);
   if(!GR.N)GR.N=grNoise();
-  g.globalCompositeOperation='multiply';g.globalAlpha=.9;
+  g.globalCompositeOperation='multiply';g.globalAlpha=GR.k;
   for(var yy=0;yy<2;yy++)for(var xx=0;xx<2;xx++)g.drawImage(GR.N,xx*w/2,yy*h/2,w/2,h/2);
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
   return c;
@@ -702,7 +702,7 @@ function grUI(){
     document.body.appendChild(b);GRB=b;
   }catch(e){}
 }
-window.__GR={state:function(){return {on:GR.on,n:GR.done,tex:GR.tex.length};},
+window.__GR={state:function(){return {on:GR.on,n:GR.done,tex:GR.tex.length,k:GR.k,st:GR.st};},
   set:grSet,scan:function(){grScan();return this.state();}};
 
 window.__REAL={
