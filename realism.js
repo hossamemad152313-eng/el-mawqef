@@ -608,7 +608,7 @@ window.__AO={state:function(){return {on:AO.on,n:AO.list.length};},
    الحل هنا: طبقة تباين إجرائية (بقع رطوبة + خطوط مطر + حبيبة) بتتضارب
    (multiply) جوّه خامة الوش نفسها — صفر تكلفة وقت الرسم، نفس عدد الـ draw calls.
    ?gr=0 يطفيها. */
-var GR={on:P.get('gr')!=='0',M:{},N:null,tex:[],done:0};
+var GR={on:P.get('gr')==='1',M:{},N:null,tex:[],done:0};   /* مقفول افتراضياً — قوة التباين لسه مش متظبطة */
 function grNoise(){
   var S=512,c=CV(S,S),g=c.getContext('2d');
   g.fillStyle='#ffffff';g.fillRect(0,0,S,S);
