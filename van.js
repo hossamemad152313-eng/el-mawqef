@@ -106,8 +106,9 @@ function build(){
   V.info={w:+w.toFixed(2),h:+h.toFixed(2),l:+ln.toFixed(2),z0:+z0.toFixed(2),z1:+z1.toFixed(2),y0:+y0.toFixed(2)};
   V.done=1;
 }
-function run(){ if(!V.on)return; if(V.done)return; try{build()}catch(e){V.err=e&&e.message} }
+function run(){ if(!V.on)return; try{build()}catch(e){V.err=e&&e.message} }
 window.__VAN={state:function(){return {on:V.on,done:V.done,info:V.info||null,err:V.err||null}},
   rebuild:function(){V.done=0;run();return this.state()}};
-var n=0,iv=setInterval(function(){n++;run();if(V.done||n>80)clearInterval(iv);},300);
+/* اللعبة بتعيد بناء العربية لما تغيّر العربية، فبنعيد التطبيق على طول (رخيص: ١٢ ميش) */
+setInterval(function(){ if(V.on)run(); },400);
 })();
