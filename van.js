@@ -3,7 +3,7 @@
    ?van=0 يرجّع العربية زي ما كانت. */
 (function(){
 var P=new URLSearchParams(location.search);
-var V={on:P.get('van')!=='0',done:0};
+var V={on:P.get('van')!=='0',done:0,painted:0};
 if(window.__VAN_RAN)return; window.__VAN_RAN=1;
 
 function rimTex(){
@@ -33,6 +33,16 @@ function glowTex(){
   g.fillStyle=r;g.fillRect(0,0,S,S);
   var t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t;
 }
+/* عدسة ورا مطفيّة: أحمر غامق مش لامع، من غير إطار */
+function tailLensTex(){
+  var S=128,c=document.createElement('canvas');c.width=S;c.height=64;
+  var g=c.getContext('2d');
+  var gr=g.createLinearGradient(0,0,0,64);
+  gr.addColorStop(0,'#8a2f26');gr.addColorStop(.45,'#6f231c');gr.addColorStop(1,'#4e1712');
+  g.fillStyle=gr;g.fillRect(0,0,S,64);
+  g.fillStyle='rgba(255,255,255,.10)';g.fillRect(0,4,S,10);
+  var t=new THREE.CanvasTexture(c);t.anisotropy=4;t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t;
+}
 function clearOld(root){
   var kill=[];
   root.traverse(function(o){if(o.name==='VANL')kill.push(o);});
@@ -48,25 +58,55 @@ function build(){
   root.traverse(function(o){
     if(!o.isMesh)return;
     var m=o.material;if(!m)return;
-    var hex=m.color?m.color.getHexString():'';
     if((o.name==='Object_2'||o.name==='SLIDEDOOR')&&!body)body=o;
-    if(hex==='8d949c')hubs.push(o);
-    if(hex==='141517')tyres.push(o);
+    /* الجنط والكاوتش بنعرفهم من مقاسهم، مش من لون الخامة (اللون بيتغيّر بعد أول تطبيق) */
+    if(o.parent&&/^wheel_/.test(o.parent.name)&&o.geometry&&o.geometry.parameters){
+      var r=o.geometry.parameters.radiusTop;
+      if(r>0.25)tyres.push(o);
+      else if(r>0.10&&r<0.25)hubs.push(o);
+    }
   });
   if(!body||hubs.length<4||tyres.length<4)return;
   /* ١) البوية */
-  var painted=0,seen={};
+  /* ١) بوية حقيقية: بنعدّل خريطة الجسم نفسها — تدرّج من فوق لتحت، ميل أصفر وتراب في الأطراف */
+  var doneMats=[];
   root.traverse(function(o){
     if(!o.isMesh||!o.material)return;
     var arr=Array.isArray(o.material)?o.material:[o.material];
     arr.forEach(function(m){
-      if(!m||!m.color)return;
-      var hx=m.color.getHexString();
-      seen[hx]=(seen[hx]||0)+1;
-      if(hx==='ffffff'){m.color.setHex(0xc6c2ba);m.needsUpdate=true;painted++;}
+      if(!m||!m.map||!m.map.image||m.__vanPaint)return;
+      var img=m.map.image;
+      if(!img.width||!img.height)return;
+      if(doneMats.indexOf(m)>=0)return; doneMats.push(m);
+      var w=img.width,h=img.height;
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var g=c.getContext('2d');
+      g.drawImage(img,0,0,w,h);
+      var gr=g.createLinearGradient(0,0,0,h);
+      gr.addColorStop(0,'rgba(240,238,232,1)');
+      gr.addColorStop(.40,'rgba(228,224,214,1)');
+      gr.addColorStop(.72,'rgba(212,203,183,1)');
+      gr.addColorStop(1,'rgba(188,175,148,1)');
+      g.globalCompositeOperation='multiply';
+      g.fillStyle=gr;g.fillRect(0,0,w,h);
+      g.globalCompositeOperation='source-over';
+      for(var i=0;i<70;i++){
+        var x=Math.random()*w,y=h*(.55+Math.random()*.45),r=w*(.012+Math.random()*.05);
+        var a=.025+Math.random()*.06;
+        var rad=g.createRadialGradient(x,y,0,x,y,r);
+        rad.addColorStop(0,'rgba(118,106,84,'+a+')');
+        rad.addColorStop(1,'rgba(118,106,84,0)');
+        g.fillStyle=rad;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();
+      }
+      var nt=new THREE.CanvasTexture(c);
+      nt.flipY=m.map.flipY;nt.wrapS=m.map.wrapS;nt.wrapT=m.map.wrapT;
+      nt.encoding=THREE.sRGBEncoding;nt.anisotropy=4;nt.needsUpdate=true;
+      m.map=nt;m.color.setHex(0xffffff);
+      if('roughness' in m)m.roughness=Math.max(.62,m.roughness);
+      if('metalness' in m)m.metalness=Math.min(.08,m.metalness||0);
+      m.needsUpdate=true;m.__vanPaint=1;V.painted++;
     });
   });
-  V.paint={painted:painted,seen:seen,bodyCol:body.material&&body.material.color?body.material.color.getHexString():null};
   /* ٢) الجنوط */
   var RM=new THREE.MeshStandardMaterial({map:rimTex(),color:0xffffff,roughness:0.55,metalness:0.35});
   hubs.forEach(function(h){h.material=RM;});
@@ -81,7 +121,8 @@ function build(){
   var GT=glowTex();
   function glow(col,op){return new THREE.MeshBasicMaterial({map:GT,color:col,transparent:true,opacity:op,
     blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});}
-  var headM=glow(0xfff2d0,.78), tailM=glow(0xd0402c,.62), indM=glow(0xd08a20,.55);
+  var headM=glow(0xfff2d0,.78), indM=glow(0xd08a20,.55);
+  var tailM=new THREE.MeshLambertMaterial({map:tailLensTex(),color:0xffffff});
   function add(geo,mat,x,y,z,ry){
     var m=new THREE.Mesh(geo,mat);m.name='VANL';
     m.position.set(x,y,z);if(ry)m.rotation.y=ry;root.add(m);return m;
@@ -100,7 +141,7 @@ function build(){
   var tx=x1-0.30;
   for(var s=-1;s<=1;s+=2){
     var zr=surfZ(s*tx,y0+0.86,false); if(zr===null)zr=z0;
-    add(new THREE.PlaneGeometry(0.24,0.50),tailM, s*tx, y0+0.86, zr+0.010, Math.PI);
+    add(new THREE.PlaneGeometry(0.19,0.40),tailM, s*tx, y0+0.86, zr-0.008, Math.PI);
   }
   /* قدام: النور المرسوم في الموديل بيقرا كويس، فمفيش حاجة مزوّدة عليه */
   V.info={w:+w.toFixed(2),h:+h.toFixed(2),l:+ln.toFixed(2),z0:+z0.toFixed(2),z1:+z1.toFixed(2),y0:+y0.toFixed(2)};
