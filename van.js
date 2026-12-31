@@ -68,43 +68,32 @@ function build(){
   });
   if(!body||hubs.length<4||tyres.length<4)return;
   /* ١) البوية */
-  /* ١) بوية حقيقية: بنعدّل خريطة الجسم نفسها — تدرّج من فوق لتحت، ميل أصفر وتراب في الأطراف */
-  var doneMats=[];
+  /* ١) بوية: التدرّج بيتحسب من ارتفاع العربية وقت الرسم، مش متخبّى في الخريطة،
+        عشان مفيش حدود UV تكسر اللون */
+  var baseY=0; try{var wp=new THREE.Vector3();root.getWorldPosition(wp);baseY=wp.y;}catch(e){}
   root.traverse(function(o){
     if(!o.isMesh||!o.material)return;
     var arr=Array.isArray(o.material)?o.material:[o.material];
     arr.forEach(function(m){
-      if(!m||!m.map||!m.map.image||m.__vanPaint)return;
-      var img=m.map.image;
-      if(!img.width||!img.height)return;
-      if(doneMats.indexOf(m)>=0)return; doneMats.push(m);
-      var w=img.width,h=img.height;
-      var c=document.createElement('canvas');c.width=w;c.height=h;
-      var g=c.getContext('2d');
-      g.drawImage(img,0,0,w,h);
-      var gr=g.createLinearGradient(0,0,0,h);
-      gr.addColorStop(0,'rgba(240,238,232,1)');
-      gr.addColorStop(.40,'rgba(228,224,214,1)');
-      gr.addColorStop(.72,'rgba(212,203,183,1)');
-      gr.addColorStop(1,'rgba(188,175,148,1)');
-      g.globalCompositeOperation='multiply';
-      g.fillStyle=gr;g.fillRect(0,0,w,h);
-      g.globalCompositeOperation='source-over';
-      for(var i=0;i<70;i++){
-        var x=Math.random()*w,y=h*(.55+Math.random()*.45),r=w*(.012+Math.random()*.05);
-        var a=.025+Math.random()*.06;
-        var rad=g.createRadialGradient(x,y,0,x,y,r);
-        rad.addColorStop(0,'rgba(118,106,84,'+a+')');
-        rad.addColorStop(1,'rgba(118,106,84,0)');
-        g.fillStyle=rad;g.beginPath();g.arc(x,y,r,0,6.283);g.fill();
-      }
-      var nt=new THREE.CanvasTexture(c);
-      nt.flipY=m.map.flipY;nt.wrapS=m.map.wrapS;nt.wrapT=m.map.wrapT;
-      nt.encoding=THREE.sRGBEncoding;nt.anisotropy=4;nt.needsUpdate=true;
-      m.map=nt;m.color.setHex(0xffffff);
+      if(!m||!m.map||m.__vanShader)return;
+      m.__vanShader=1;
+      m.color.setHex(0xffffff);
       if('roughness' in m)m.roughness=Math.max(.62,m.roughness);
       if('metalness' in m)m.metalness=Math.min(.08,m.metalness||0);
-      m.needsUpdate=true;m.__vanPaint=1;V.painted++;
+      m.onBeforeCompile=function(sh){
+        sh.uniforms.uVanY0={value:baseY+0.35};
+        sh.uniforms.uVanY1={value:baseY+1.85};
+        sh.vertexShader='varying float vVanWy;\n'+sh.vertexShader.replace(
+          '#include <project_vertex>',
+          '#include <project_vertex>\n vVanWy=(modelMatrix*vec4(transformed,1.0)).y;');
+        sh.fragmentShader='varying float vVanWy;\nuniform float uVanY0;uniform float uVanY1;\n'+sh.fragmentShader.replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\n {float t=clamp((vVanWy-uVanY0)/(uVanY1-uVanY0),0.0,1.0);'+
+          'vec3 lo=vec3(0.70,0.645,0.545);vec3 hi=vec3(0.97,0.962,0.945);'+
+          'diffuseColor.rgb*=mix(lo,hi,t);}');
+      };
+      m.customProgramCacheKey=function(){return 'vanpaint1';};
+      m.needsUpdate=true;V.painted++;
     });
   });
   /* ٢) الجنوط */
