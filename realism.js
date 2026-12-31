@@ -486,6 +486,7 @@ function boot(){
   step('grade',grade);
   step('ao',function(){aoUI();aoScan();setTimeout(aoScan,2500);setTimeout(aoScan,7000);setTimeout(aoScan,14000);tickFns.push(aoStep);});
   step('soft',function(){softApply();softUI();});
+  step('gr',function(){grUI();grScan();setTimeout(grScan,2500);setTimeout(grScan,7000);setTimeout(grScan,14000);});
   step('env',buildEnv);
   step('ground',upgradeGround);
 
@@ -601,6 +602,109 @@ function aoUI(){
 window.__AO={state:function(){return {on:AO.on,n:AO.list.length};},
  set:function(v){AO.on=!!v;for(var i=0;i<AO.list.length;i++)AO.list[i].h.visible=AO.on;return this.state();},
  scan:function(){aoScan();return this.state();}};
+/* ===================== ١١) خشونة (تباين في خامة الأسطح) =====================
+   المواد في اللعبة كلها MeshLambert — مفيش فيها قناة roughness أصلاً، فالخامة
+   بتبقى لون واحد نضيف على كل وش، وده اللي بيخلي العمارة تبان كرتون.
+   الحل هنا: طبقة تباين إجرائية (بقع رطوبة + خطوط مطر + حبيبة) بتتضارب
+   (multiply) جوّه خامة الوش نفسها — صفر تكلفة وقت الرسم، نفس عدد الـ draw calls.
+   ?gr=0 يطفيها. */
+var GR={on:P.get('gr')!=='0',M:{},N:null,tex:[],done:0};
+function grNoise(){
+  var S=512,c=CV(S,S),g=c.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,S,S);
+  var i,x,y,r;
+  /* بقع رطوبة / وصاخة */
+  for(i=0;i<110;i++){x=Math.random()*S;y=Math.random()*S;r=rr(8,64);
+    blob(g,S,x,y,r,'rgba(0,0,0,'+rr(.05,.17).toFixed(3)+')');}
+  /* خطوط مطر نازلة */
+  for(i=0;i<80;i++){x=Math.random()*S;var w=rr(1.5,7),y0=Math.random()*S,h=rr(40,300),a=rr(.04,.13);
+    var lg=g.createLinearGradient(0,y0,0,y0+h);
+    lg.addColorStop(0,'rgba(0,0,0,'+a.toFixed(3)+')');lg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=lg;g.fillRect(x,y0,w,h);g.fillRect(x-S,y0,w,h);}
+  /* حبيبة ناعمة */
+  var im=g.getImageData(0,0,S,S),d=im.data;
+  for(i=0;i<d.length;i+=4){var n=(Math.random()*15)|0;d[i]-=n;d[i+1]-=n;d[i+2]-=n;}
+  g.putImageData(im,0,0);
+  return c;
+}
+function grComposite(src){
+  var iw=src.width||512,ih=src.height||512;
+  var cap=512,sc=Math.min(1,cap/Math.max(iw,ih));
+  var w=Math.max(64,Math.round(iw*sc)),h=Math.max(64,Math.round(ih*sc));
+  var c=CV(w,h),g=c.getContext('2d');
+  g.drawImage(src,0,0,w,h);
+  if(!GR.N)GR.N=grNoise();
+  g.globalCompositeOperation='multiply';g.globalAlpha=.9;
+  for(var yy=0;yy<2;yy++)for(var xx=0;xx<2;xx++)g.drawImage(GR.N,xx*w/2,yy*h/2,w/2,h/2);
+  g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  return c;
+}
+function grTarget(m){
+  var im=m.map&&m.map.image;if(!im)return 0;
+  var s=((im.src||im.currentSrc||'')+'');
+  if(s.indexOf('ground/asphalt')>=0)return 0;      /* الأسفلت مش بنلمسه */
+  if(s.indexOf('facades/fac_')>=0)return 3;         /* واجهات العمارة */
+  if(s.indexOf('shops/')>=0)return 2;               /* واجهات المحلات */
+  if(s.indexOf('mosque_stone')>=0)return 2;
+  if(s.indexOf('walls/brick_wall')>=0)return 2;     /* جراج */
+  if(s.indexOf('ground/stone')>=0)return 1;         /* رصيف / كوبري / برجولات */
+  return 0;
+}
+function grApply(m){
+  if(!m||!m.isMaterial||!m.map)return;
+  if(m.userData&&m.userData.__gr)return;
+  var k=grTarget(m);if(!k)return;
+  var key=m.map.uuid+'|'+k,nm=GR.M[key];
+  if(!nm){
+    var img=m.map.image;if(!img||!img.width)return;
+    try{
+      nm=new THREE.CanvasTexture(grComposite(img));
+      nm.wrapS=m.map.wrapS;nm.wrapT=m.map.wrapT;
+      nm.repeat.copy(m.map.repeat);nm.offset.copy(m.map.offset);
+      nm.center.copy(m.map.center);nm.rotation=m.map.rotation;
+      nm.encoding=m.map.encoding;nm.anisotropy=m.map.anisotropy;
+      nm.flipY=m.map.flipY;nm.needsUpdate=true;
+      GR.M[key]=nm;GR.tex.push(nm);
+    }catch(e){window.__GR_ERR=(e&&e.message)||'composite';return;}
+  }
+  m.__grOld=m.map;m.__grNew=nm;
+  m.map=GR.on?nm:m.__grOld;
+  if(!m.userData)m.userData={};
+  m.userData.__gr=1;m.needsUpdate=true;GR.done++;
+}
+function grScan(){
+  S.traverse(function(o){
+    if(!o.isMesh||!o.material)return;
+    if(Array.isArray(o.material)){for(var i=0;i<o.material.length;i++)grApply(o.material[i]);return;}
+    grApply(o.material);
+  });
+}
+function grSet(v){
+  GR.on=!!v;
+  S.traverse(function(o){
+    if(!o.isMesh||!o.material)return;
+    var ms=Array.isArray(o.material)?o.material:[o.material];
+    for(var i=0;i<ms.length;i++){var m=ms[i];
+      if(!m||!m.userData||!m.userData.__gr)continue;
+      m.map=GR.on?m.__grNew:m.__grOld;m.needsUpdate=true;}
+  });
+  if(GRB)GRB.style.opacity=GR.on?'1':'.38';
+  return {on:GR.on,n:GR.done};
+}
+var GRB=null;
+function grUI(){
+  try{
+    var b=document.createElement('button');b.id='grbtn';
+    b.style.cssText='position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(460px + env(safe-area-inset-top,0px));width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:bold 11px Tahoma,Arial;z-index:99;padding:0';
+    b.textContent='خشونة';
+    b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();grSet(!GR.on);};
+    b.style.opacity=GR.on?'1':'.38';
+    document.body.appendChild(b);GRB=b;
+  }catch(e){}
+}
+window.__GR={state:function(){return {on:GR.on,n:GR.done,tex:GR.tex.length};},
+  set:grSet,scan:function(){grScan();return this.state();}};
+
 window.__REAL={
   on:true, counts:COUNT,
   fps:function(){return {fps:FPS,calls:R.info.render.calls,tris:R.info.render.triangles,pr:R.getPixelRatio()};},
