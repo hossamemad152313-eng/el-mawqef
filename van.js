@@ -100,7 +100,7 @@ function build(){
   var tx=x1-0.30;
   for(var s=-1;s<=1;s+=2){
     var zr=surfZ(s*tx,y0+0.86,false); if(zr===null)zr=z0;
-    add(new THREE.PlaneGeometry(0.24,0.50),tailM, s*tx, y0+0.86, zr-0.012, Math.PI);
+    add(new THREE.PlaneGeometry(0.24,0.50),tailM, s*tx, y0+0.86, zr+0.010, Math.PI);
   }
   /* قدام: النور المرسوم في الموديل بيقرا كويس، فمفيش حاجة مزوّدة عليه */
   V.info={w:+w.toFixed(2),h:+h.toFixed(2),l:+ln.toFixed(2),z0:+z0.toFixed(2),z1:+z1.toFixed(2),y0:+y0.toFixed(2)};
