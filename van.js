@@ -44,6 +44,8 @@ function lensTex(kind){
 function build(){
   if(typeof BINST==='undefined'||!BINST||!BINST.g)return;
   var root=BINST.g;
+  if(!root.children.length)return;
+  root.updateMatrixWorld(true);
   var body=null,hubs=[],tyres=[];
   root.traverse(function(o){
     if(!o.isMesh)return;
@@ -53,6 +55,7 @@ function build(){
     if(hex==='8d949c')hubs.push(o);
     if(hex==='141517')tyres.push(o);
   });
+  if(!body)return;
   /* ١) البوية: مش بيضا خالص عشان متبيضش في الشمس */
   root.traverse(function(o){
     if(!o.isMesh||!o.material)return;
@@ -78,6 +81,7 @@ function build(){
     var bb=body.geometry.boundingBox.clone().applyMatrix4(rel);
     var x0=bb.min.x,x1=bb.max.x,y0=bb.min.y,y1=bb.max.y,z0=bb.min.z,z1=bb.max.z;
     var w=x1-x0,h=y1-y0,ln=z1-z0;
+    if(ln<2.5)return;
     var headM=new THREE.MeshBasicMaterial({map:lensTex('head'),toneMapped:false});
     var tailM=new THREE.MeshBasicMaterial({map:lensTex('tail'),toneMapped:false});
     var lw=w*0.24,lh=h*0.13;
