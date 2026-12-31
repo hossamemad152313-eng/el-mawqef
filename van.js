@@ -53,7 +53,7 @@ function build(){
     if(hex==='8d949c')hubs.push(o);
     if(hex==='141517')tyres.push(o);
   });
-  if(!body)return;
+  if(!body||hubs.length<4||tyres.length<4)return;
   /* ١) البوية */
   var painted=0,seen={};
   root.traverse(function(o){
