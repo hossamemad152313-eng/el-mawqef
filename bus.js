@@ -51,7 +51,7 @@ function build(){
   for(var i=1;i<pts.length;i++)sh.lineTo(pts[i][0],pts[i][1]);
   sh.closePath();
   var geo=new THREE.ExtrudeGeometry(sh,{depth:W,bevelEnabled:true,bevelThickness:.05,bevelSize:.045,bevelSegments:2,steps:1,curveSegments:6});
-  geo.rotateY(-Math.PI/2);geo.translate(-W/2,0,0);
+  geo.rotateY(-Math.PI/2);geo.translate(W/2,0,0);
   geo.computeVertexNormals();
   var body=new THREE.Mesh(geo,paint);body.castShadow=true;body.receiveShadow=true;g.add(body);
   /* --- قزاز --- */
@@ -147,9 +147,8 @@ function attach(){
 function tick(dt){
   if(!B.on){if(B.g)B.g.visible=false;return;}
   if(!B.g){attach();if(!B.g)return;}
-  /* اللعبة بتفضّي BUS لما تغيّر العربية — نرجّعه */
-  if(B.g.parent!==BUS){try{BUS.add(B.g);}catch(e){}}
   if(st&&st.veh!=='micro'){B.g.visible=false;return;}
+  if(B.g.parent!==BUS){try{BUS.add(B.g);}catch(e){}}
   B.g.visible=true;
   try{if(BINST&&BINST.g)BINST.g.visible=false;}catch(e){}
   /* كاوتش بيلف مع السرعة */
