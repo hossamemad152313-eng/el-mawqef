@@ -148,7 +148,7 @@ setTimeout(function(){if(!w.__m)w.__err('اللعبة ما اشتغلتش بعد
 <script>__prog(30,'بقرأ الخريطة…')</script>
 <script>window.__m=1</script>
 <script>/* نجيب ملفات البيانات الأول (عشان تشتغل من غير نت) وبعدين نشغّل اللعبة بالترتيب */
-(function(){var files=['game.js?v=140', 'world.js?v=6', 'story.js?v=19', 'sound.js?v=5', 'kamin.js?v=6', 'traffic.js?v=4', 'wanted.js?v=5', 'talk.js?v=1', 'post.js?v=1', 'skytex.js?v=1', 'realism.js?v=5', 'wet.js?v=1', 'cam.js?v=1', 'van.js?v=1'];
+(function(){var files=['game.js?v=140', 'world.js?v=6', 'story.js?v=19', 'sound.js?v=5', 'kamin.js?v=6', 'traffic.js?v=4', 'wanted.js?v=5', 'talk.js?v=1', 'post.js?v=1', 'skytex.js?v=1', 'realism.js?v=5', 'wet.js?v=1', 'cam.js?v=1', 'van.js?v=2'];
 var go=function(){files.forEach(function(f){var s=document.createElement("script");s.src=f;s.async=false;document.body.appendChild(s)})};
 Promise.all(["data/map.json","data/whl.json","data/veh.json","textures/cockpit/cockpit.json"].map(function(u){return fetch(u).then(function(r){return r.json()}).then(function(j){(window.PRE=window.PRE||{})[u]=j})})).then(go,go)})();</script>
 </body></html>
